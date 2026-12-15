@@ -8,6 +8,7 @@ import {
   useTransform,
 } from 'motion/react';
 import type React from 'react';
+import { CardSetArtwork } from '@/components/cards/CardSetArtwork';
 import { SUIT_META, SuitIcon } from '@/components/common/SuitIcon';
 import { getCardEffectiveValue } from '@/engine/cardEngine';
 import { getCardSet } from '@/theme/cosmetics';
@@ -124,27 +125,41 @@ export function AnswerCardView({
   const hoverLiftY = inHandFan ? fanY - 28 : selected ? -8 : -9;
   const dealDelay = reducedMotion ? 0 : Math.min(dealIndex, 10) * 0.025;
 
+  const activeSurfaceClass =
+    cardSet.suitSurfaceClasses?.[card.suit] ?? cardSet.cardClass;
+  const activeDarkSurface =
+    cardSet.suitDarkMap?.[card.suit] ?? cardSet.isDarkSurface;
+  const activeInkClass =
+    cardSet.suitInkClasses?.[card.suit] ?? cardSet.inkClass;
+  const activeSubInkClass =
+    cardSet.suitSubInkClasses?.[card.suit] ?? cardSet.subInkClass;
+
   const surfaceClass = isWildcard
     ? 'card-wildcard border-2'
     : scoringActive
       ? 'flashcard-scoring-pop'
       : selected
-        ? `${cardSet.cardClass} ${cardSet.selectedClass}`
-        : cardSet.cardClass;
+        ? `${activeSurfaceClass} ${cardSet.selectedClass}`
+        : activeSurfaceClass;
 
   const useLightCardContrast =
-    !isWildcard && !scoringActive && cardSet.isDarkSurface;
-  const suitSurface = useLightCardContrast ? 'dark' : 'light';
+    !isWildcard && !scoringActive && activeDarkSurface;
+  const suitSurface =
+    !isWildcard && !scoringActive && cardSet.id === 'polaroid_film'
+      ? 'light'
+      : useLightCardContrast
+        ? 'dark'
+        : 'light';
   const charInkClass = isWildcard
     ? 'text-[#F5C451]'
     : scoringActive
       ? 'text-[#101521]'
-      : cardSet.inkClass;
+      : activeInkClass;
   const subLabelClass = isWildcard
     ? 'text-[#55DDE0]'
     : scoringActive
       ? 'text-[#475569]'
-      : cardSet.subInkClass;
+      : activeSubInkClass;
   const ruleClass = isWildcard
     ? 'border-[#9B6DFF]/55'
     : scoringActive
@@ -284,15 +299,28 @@ export function AnswerCardView({
             />
           )}
 
+          {/* Bespoke Deck Set Illustration / Seasonal Motif */}
+          {!isWildcard && !scoringActive && (
+            <CardSetArtwork
+              cardSetId={cardSet.id}
+              suit={card.suit}
+              reducedMotion={reducedMotion}
+            />
+          )}
+
           {/* Card inner double-rule frame */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-[3px] rounded-[2px] border ${ruleClass}`}
-          />
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-1.5 top-[21px] sm:top-[25px] xl:top-[28px] border-t ${ruleClass}`}
-          />
+          {!cardSet.hideDefaultRules && (
+            <>
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-[3px] z-[3] rounded-[2px] border ${ruleClass}`}
+              />
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-1.5 z-[3] top-[21px] sm:top-[25px] xl:top-[28px] border-t ${ruleClass}`}
+              />
+            </>
+          )}
 
           {/* Selection order badge */}
           {selectionOrder !== undefined && (

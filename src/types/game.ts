@@ -259,7 +259,15 @@ export type PlaymatId =
   | 'royal_sapphire'
   | 'cyber_obsidian'
   | 'gilded_artdeco'
-  | 'astral_plum';
+  | 'astral_plum'
+  | 'velvet_ribbon'
+  | 'aurora_prism'
+  | 'cassette_booth'
+  | 'tarot_altar'
+  | 'meadow_spring'
+  | 'solstice_summer'
+  | 'harvest_autumn'
+  | 'frost_winter';
 
 export type CardSetId =
   | 'vintage_ivory'
@@ -267,7 +275,17 @@ export type CardSetId =
   | 'royal_gilded'
   | 'arcade_crt'
   | 'blueprint_study'
-  | 'imperial_crimson';
+  | 'imperial_crimson'
+  | 'ribbon_blush'
+  | 'prism_aurora'
+  | 'ember_forge'
+  | 'polaroid_film'
+  | 'cassette_tape'
+  | 'tarot_relic'
+  | 'season_spring'
+  | 'season_summer'
+  | 'season_autumn'
+  | 'season_winter';
 
 export interface GameSettings {
   sfxVolume: number;

@@ -64,4 +64,31 @@ describe('cosmetics unlock system', () => {
     );
     expect(secondUnlocks.some((u) => u.id === 'vegas_noir')).toBe(false);
   });
+
+  it('provides 14 playmats and 16 unique card sets including pink ribbon, non-card formats, FX, and multi-color seasonal sets', () => {
+    expect(PLAYMAT_DEFINITIONS).toHaveLength(14);
+    expect(CARD_SET_DEFINITIONS).toHaveLength(16);
+
+    expect(new Set(PLAYMAT_DEFINITIONS.map((p) => p.id)).size).toBe(14);
+    expect(new Set(CARD_SET_DEFINITIONS.map((c) => c.id)).size).toBe(16);
+
+    const ribbon = CARD_SET_DEFINITIONS.find((c) => c.id === 'ribbon_blush')!;
+    const spring = CARD_SET_DEFINITIONS.find((c) => c.id === 'season_spring')!;
+    const ribbonMat = PLAYMAT_DEFINITIONS.find((p) => p.id === 'velvet_ribbon')!;
+    expect(isCosmeticUnlocked(ribbon, DEFAULT_STATS)).toBe(true);
+    expect(isCosmeticUnlocked(spring, DEFAULT_STATS)).toBe(true);
+    expect(isCosmeticUnlocked(ribbonMat, DEFAULT_STATS)).toBe(true);
+
+    for (const id of [
+      'season_spring',
+      'season_summer',
+      'season_autumn',
+      'season_winter',
+    ] as const) {
+      const set = CARD_SET_DEFINITIONS.find((c) => c.id === id)!;
+      const surfaces = Object.values(set.suitSurfaceClasses ?? {});
+      expect(surfaces).toHaveLength(4);
+      expect(new Set(surfaces).size).toBe(4);
+    }
+  });
 });

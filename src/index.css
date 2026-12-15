@@ -900,6 +900,139 @@
   box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.8), inset 0 0 0 3px rgba(155, 109, 255, 0.24);
 }
 
+/* Extended Custom Playmats (Pink Ribbon, Novelty & Seasonal) */
+.playmat-rail-rosewood {
+  background: linear-gradient(180deg, #521B35 0%, #2E0D1D 100%);
+  border: 2px solid #F9A8D4;
+  box-shadow: inset 0 2px 0 rgba(252, 231, 243, 0.35), 0 10px 26px rgba(4, 3, 10, 0.72);
+}
+
+.playmat-ribbon {
+  background-color: #5C1A3B;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(249, 168, 212, 0.08) 0px, rgba(249, 168, 212, 0.08) 2px, transparent 2px, transparent 18px),
+    repeating-linear-gradient(-45deg, rgba(249, 168, 212, 0.08) 0px, rgba(249, 168, 212, 0.08) 2px, transparent 2px, transparent 18px),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #9D2B63 0%, #6B1D43 58%, #3B0C23 100%);
+  border: 2px solid #FBCFE8;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.72), inset 0 0 0 3px rgba(249, 168, 212, 0.26);
+}
+
+.playmat-rail-bamboo {
+  background: linear-gradient(180deg, #3D5E3C 0%, #213624 100%);
+  border: 2px solid #F9A8D4;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.28), 0 10px 26px rgba(4, 3, 10, 0.7);
+}
+
+.playmat-spring {
+  background-color: #194235;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(244, 114, 182, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 80% 70%, rgba(253, 224, 71, 0.12) 0%, transparent 45%),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #24614D 0%, #174033 58%, #0C241C 100%);
+  border: 2px solid #65D6A6;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.72), inset 0 0 0 3px rgba(249, 168, 212, 0.22);
+}
+
+.playmat-rail-teak {
+  background: linear-gradient(180deg, #6E3619 0%, #3D1C0B 100%);
+  border: 2px solid #F5C451;
+  box-shadow: inset 0 2px 0 rgba(254, 240, 138, 0.3), 0 10px 26px rgba(4, 3, 10, 0.72);
+}
+
+.playmat-summer {
+  background-color: #134E5E;
+  background-image:
+    linear-gradient(145deg, rgba(251, 146, 60, 0.28) 0%, rgba(20, 184, 166, 0.24) 55%, rgba(14, 116, 144, 0.36) 100%),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #1E6E7D 0%, #124859 60%, #092938 100%);
+  border: 2px solid #F5C451;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.75), inset 0 0 0 3px rgba(245, 196, 81, 0.2);
+}
+
+.playmat-rail-chrome {
+  background: linear-gradient(180deg, #4B5568 0%, #1F2633 100%);
+  border: 2px solid #55DDE0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 10px 26px rgba(4, 3, 10, 0.78);
+}
+
+.playmat-cassette {
+  background-color: #171D29;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(85, 221, 224, 0.06) 0px, rgba(85, 221, 224, 0.06) 2px, transparent 2px, transparent 16px),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #242D40 0%, #161C29 60%, #0B0F17 100%);
+  border: 2px solid #EF6461;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.85), inset 0 0 0 3px rgba(85, 221, 224, 0.18);
+}
+
+.playmat-rail-chestnut {
+  background: linear-gradient(180deg, #4A2110 0%, #261006 100%);
+  border: 2px solid #F59E0B;
+  box-shadow: inset 0 2px 0 rgba(253, 224, 71, 0.25), 0 10px 26px rgba(4, 3, 10, 0.75);
+}
+
+.playmat-autumn {
+  background-color: #4D1E0E;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(245, 158, 11, 0.07) 0px, rgba(245, 158, 11, 0.07) 3px, transparent 3px, transparent 20px),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #7D3316 0%, #521E0C 60%, #2D0F05 100%);
+  border: 2px solid #F59E0B;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.78), inset 0 0 0 3px rgba(245, 158, 11, 0.22);
+}
+
+@keyframes aurora-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.playmat-rail-prism {
+  background: linear-gradient(120deg, #1E1B4B 0%, #134E4A 50%, #4C1D95 100%);
+  border: 2px solid #65D6A6;
+  box-shadow: 0 0 20px rgba(85, 221, 224, 0.28), 0 10px 26px rgba(4, 3, 10, 0.8);
+}
+
+.playmat-aurora {
+  background: linear-gradient(125deg, #0D2936 0%, #134E4A 28%, #2E1065 55%, #0F3B4D 80%, #113C30 100%);
+  background-size: 240% 240%;
+  animation: aurora-shift 12s ease-in-out infinite;
+  border: 2px solid #65D6A6;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.75), inset 0 0 0 3px rgba(85, 221, 224, 0.22);
+}
+
+.playmat-rail-frost {
+  background: linear-gradient(180deg, #25476E 0%, #11243B 100%);
+  border: 2px solid #BAE6FD;
+  box-shadow: inset 0 2px 0 rgba(224, 242, 254, 0.4), 0 10px 26px rgba(4, 3, 10, 0.75);
+}
+
+.playmat-winter {
+  background-color: #0E2B47;
+  background-image:
+    repeating-linear-gradient(60deg, rgba(186, 230, 253, 0.06) 0px, rgba(186, 230, 253, 0.06) 1px, transparent 1px, transparent 16px),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #1B4E7A 0%, #103252 58%, #071A2E 100%);
+  border: 2px solid #BAE6FD;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.78), inset 0 0 0 3px rgba(186, 230, 253, 0.24);
+}
+
+.playmat-rail-arcane {
+  background: linear-gradient(180deg, #2D1B4E 0%, #150B29 100%);
+  border: 2px solid #F5C451;
+  box-shadow: inset 0 2px 0 rgba(245, 196, 81, 0.35), 0 10px 26px rgba(4, 3, 10, 0.8);
+}
+
+.playmat-tarot {
+  background-color: #160D2E;
+  background-image:
+    radial-gradient(rgba(245, 196, 81, 0.14) 1px, transparent 0),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #2A1952 0%, #180E33 60%, #0C061C 100%);
+  background-size: 22px 22px, 100% 100%;
+  border: 2px solid #F5C451;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.82), inset 0 0 0 3px rgba(245, 196, 81, 0.2);
+}
+
 /* Unlockable Card Sets */
 .cardset-vintage {
   background:
@@ -945,6 +1078,192 @@
   box-shadow: inset 0 1px 0 rgba(245, 196, 81, 0.3), 0 6px 0 #24040B, 0 12px 22px rgba(4, 3, 10, 0.72);
 }
 
+/* Pink Silk Ribbon Deck (Per-Suit Variations) */
+.cardset-ribbon-hearts {
+  background: linear-gradient(165deg, #FFE4F2 0%, #FBCFE8 65%, #F9A8D4 100%);
+  border: 2px solid #DB2777;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #9D174D, 0 12px 22px rgba(6, 5, 14, 0.6);
+}
+
+.cardset-ribbon-diamonds {
+  background: linear-gradient(165deg, #FFF1F7 0%, #FCE7F3 60%, #FBCFE8 100%);
+  border: 2px solid #EC4899;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #BE185D, 0 12px 22px rgba(6, 5, 14, 0.6);
+}
+
+.cardset-ribbon-clubs {
+  background: linear-gradient(165deg, #FFF0F3 0%, #FFE4E6 60%, #FECDD3 100%);
+  border: 2px solid #E11D48;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #9F1239, 0 12px 22px rgba(6, 5, 14, 0.6);
+}
+
+.cardset-ribbon-spades {
+  background: linear-gradient(165deg, #FAE8FF 0%, #F5D0FE 60%, #F9A8D4 100%);
+  border: 2px solid #C026D3;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #86198F, 0 12px 22px rgba(6, 5, 14, 0.6);
+}
+
+/* Multi-Color Blooming Spring Meadow Set */
+.cardset-spring-hearts {
+  background: linear-gradient(165deg, #FFF0F5 0%, #FDE2E9 55%, #FBCFE8 100%);
+  border: 2px solid #EC4899;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #9D174D, 0 12px 20px rgba(6, 5, 14, 0.58);
+}
+
+.cardset-spring-diamonds {
+  background: linear-gradient(165deg, #FEFCE8 0%, #FEF08A 60%, #FDE047 100%);
+  border: 2px solid #CA8A04;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #854D0E, 0 12px 20px rgba(6, 5, 14, 0.58);
+}
+
+.cardset-spring-clubs {
+  background: linear-gradient(165deg, #ECFDF5 0%, #D1FAE5 60%, #A7F3D0 100%);
+  border: 2px solid #059669;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #065F46, 0 12px 20px rgba(6, 5, 14, 0.58);
+}
+
+.cardset-spring-spades {
+  background: linear-gradient(165deg, #F5F3FF 0%, #EDE9FE 60%, #DDD6FE 100%);
+  border: 2px solid #7C3AED;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #5B21B6, 0 12px 20px rgba(6, 5, 14, 0.58);
+}
+
+/* Multi-Color Summer Solstice Set */
+.cardset-summer-hearts {
+  background: linear-gradient(165deg, #FFF1F2 0%, #FECDD3 55%, #FDA4AF 100%);
+  border: 2px solid #E11D48;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #881337, 0 12px 20px rgba(6, 5, 14, 0.6);
+}
+
+.cardset-summer-diamonds {
+  background: linear-gradient(165deg, #FFFBEB 0%, #FDE68A 55%, #FDBA74 100%);
+  border: 2px solid #D97706;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #78350F, 0 12px 20px rgba(6, 5, 14, 0.6);
+}
+
+.cardset-summer-clubs {
+  background: linear-gradient(165deg, #ECFEFF 0%, #A5F3FC 55%, #67E8F9 100%);
+  border: 2px solid #0891B2;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #155E75, 0 12px 20px rgba(6, 5, 14, 0.6);
+}
+
+.cardset-summer-spades {
+  background: linear-gradient(165deg, #1E1B4B 0%, #312E81 60%, #0F172A 100%);
+  border: 2px solid #55DDE0;
+  box-shadow: inset 0 1px 0 rgba(85, 221, 224, 0.3), 0 6px 0 #090D16, 0 12px 20px rgba(4, 3, 10, 0.72);
+}
+
+/* Multi-Color Autumn Harvest Set */
+.cardset-autumn-hearts {
+  background: linear-gradient(165deg, #9A3412 0%, #6B1E08 100%);
+  border: 2px solid #F59E0B;
+  box-shadow: inset 0 1px 0 rgba(251, 146, 60, 0.35), 0 6px 0 #3B0D03, 0 12px 20px rgba(4, 3, 10, 0.72);
+}
+
+.cardset-autumn-diamonds {
+  background: linear-gradient(165deg, #FEF3C7 0%, #FCD34D 55%, #F59E0B 100%);
+  border: 2px solid #92400E;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 0 #451A03, 0 12px 20px rgba(4, 3, 10, 0.65);
+}
+
+.cardset-autumn-clubs {
+  background: linear-gradient(165deg, #1E4631 0%, #0E291B 100%);
+  border: 2px solid #D97706;
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.25), 0 6px 0 #06170E, 0 12px 20px rgba(4, 3, 10, 0.72);
+}
+
+.cardset-autumn-spades {
+  background: linear-gradient(165deg, #4A1D3D 0%, #270D21 100%);
+  border: 2px solid #F59E0B;
+  box-shadow: inset 0 1px 0 rgba(245, 196, 81, 0.25), 0 6px 0 #140510, 0 12px 20px rgba(4, 3, 10, 0.72);
+}
+
+/* Multi-Color Winter Frost Set */
+.cardset-winter-hearts {
+  background: linear-gradient(165deg, #881337 0%, #4C0519 100%);
+  border: 2px solid #BAE6FD;
+  box-shadow: inset 0 1px 0 rgba(254, 205, 211, 0.3), 0 6px 0 #2B020E, 0 12px 20px rgba(4, 3, 10, 0.72);
+}
+
+.cardset-winter-diamonds {
+  background: linear-gradient(165deg, #F0F9FF 0%, #E0F2FE 58%, #BAE6FD 100%);
+  border: 2px solid #0284C7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 0 #075985, 0 12px 20px rgba(4, 3, 10, 0.62);
+}
+
+.cardset-winter-clubs {
+  background: linear-gradient(165deg, #14533D 0%, #08291E 100%);
+  border: 2px solid #6EE7B7;
+  box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.28), 0 6px 0 #041710, 0 12px 20px rgba(4, 3, 10, 0.72);
+}
+
+.cardset-winter-spades {
+  background: linear-gradient(165deg, #0C4A6E 0%, #082F49 100%);
+  border: 2px solid #55DDE0;
+  box-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.35), 0 6px 0 #041826, 0 12px 20px rgba(4, 3, 10, 0.74);
+}
+
+/* Special Effects Sets (Aurora & Ember Forge) */
+.cardset-aurora {
+  background: linear-gradient(135deg, #0F384A 0%, #115E59 35%, #4C1D95 70%, #0E7490 100%);
+  background-size: 240% 240%;
+  animation: aurora-shift 7s ease-in-out infinite;
+  border: 2px solid #65D6A6;
+  box-shadow: inset 0 0 14px rgba(85, 221, 224, 0.3), 0 6px 0 #06282E, 0 12px 22px rgba(4, 3, 10, 0.74);
+}
+
+@keyframes ember-glow-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 16px rgba(234, 88, 12, 0.45), 0 6px 0 #260902, 0 10px 20px rgba(249, 115, 22, 0.3);
+  }
+  50% {
+    box-shadow: inset 0 0 24px rgba(250, 204, 21, 0.55), 0 6px 0 #260902, 0 12px 26px rgba(239, 68, 68, 0.52);
+  }
+}
+
+.cardset-ember {
+  background: radial-gradient(circle at 50% 60%, #431407 0%, #1C0A05 70%, #0F0502 100%);
+  border: 2px solid #FB923C;
+  animation: ember-glow-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.cardset-sparkle-mote {
+  animation: sparkle-twinkle 2.2s ease-in-out infinite;
+}
+
+/* Non-Playing-Card Formats (Polaroid, Cassette, Tarot) */
+.cardset-polaroid {
+  background: linear-gradient(180deg, #FAF8F2 0%, #EFECE3 100%);
+  border: 2px solid #334155;
+  border-radius: 3px !important;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 6px 0 #1E293B, 0 12px 22px rgba(4, 3, 10, 0.68);
+}
+
+.cardset-cassette {
+  background: linear-gradient(175deg, #273043 0%, #151B26 100%);
+  border: 2px solid #94A3B8;
+  border-radius: 4px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 0 #090D14, 0 12px 22px rgba(4, 3, 10, 0.74);
+}
+
+.cardset-tarot {
+  background: linear-gradient(170deg, #241347 0%, #120829 100%);
+  border: 2px solid #F5C451;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 14px rgba(167, 139, 250, 0.22), 0 6px 0 #090317, 0 12px 22px rgba(4, 3, 10, 0.76);
+}
+
 .cardset-selected-gold {
   border-color: #F5C451 !important;
   box-shadow: 0 7px 0 #946809, 0 0 22px rgba(245, 196, 81, 0.55) !important;
@@ -953,6 +1272,11 @@
 .cardset-selected-cyan {
   border-color: #55DDE0 !important;
   box-shadow: 0 7px 0 #15747B, 0 0 22px rgba(85, 221, 224, 0.55) !important;
+}
+
+.cardset-selected-pink {
+  border-color: #F472B6 !important;
+  box-shadow: 0 7px 0 #9D174D, 0 0 22px rgba(244, 114, 182, 0.6) !important;
 }
 
 /* Authentic Vegas Casino Slot Machine Cabinet */

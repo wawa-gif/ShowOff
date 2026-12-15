@@ -1,10 +1,11 @@
 import { Check, Lock, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
 import { Modal } from '@/components/common/Modal';
 import { createLetterCard, createNumberCard } from '@/engine/cardEngine';
 import {
   CARD_SET_DEFINITIONS,
+  type CosmeticCategory,
   getCosmeticProgress,
   PLAYMAT_DEFINITIONS,
 } from '@/theme/cosmetics';
@@ -25,10 +26,23 @@ interface WardrobeModalProps {
   onClose: () => void;
 }
 
-const SAMPLE_LETTER = createLetterCard('wardrobe_a', 'A', 'hearts');
-const SAMPLE_DIGIT = createNumberCard('wardrobe_7', '7', 'spades');
+const SAMPLE_CARDS = [
+  createLetterCard('wardrobe_a', 'A', 'hearts'),
+  createLetterCard('wardrobe_k', 'K', 'diamonds'),
+  createLetterCard('wardrobe_q', 'Q', 'clubs'),
+  createNumberCard('wardrobe_7', '7', 'spades'),
+] as const;
 
 type WardrobeTab = 'playmats' | 'card_sets';
+type CategoryFilter = 'all' | CosmeticCategory;
+
+const FILTER_OPTIONS: Array<{ id: CategoryFilter; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'seasonal', label: 'Seasonal' },
+  { id: 'novelty', label: 'Novelty & Pink' },
+  { id: 'effects', label: 'Special FX' },
+  { id: 'classic', label: 'Classic' },
+];
 
 export function WardrobeModal({
   open,
@@ -38,7 +52,8 @@ export function WardrobeModal({
   onSelectCardSet,
   onClose,
 }: WardrobeModalProps) {
-  const [tab, setTab] = useState<WardrobeTab>('playmats');
+  const [tab, setTab] = useState<WardrobeTab>('card_sets');
+  const [filter, setFilter] = useState<CategoryFilter>('all');
 
   const unlockedPlaymatsCount = PLAYMAT_DEFINITIONS.filter(
     (p) => getCosmeticProgress(p, stats).unlocked
@@ -47,29 +62,34 @@ export function WardrobeModal({
     (c) => getCosmeticProgress(c, stats).unlocked
   ).length;
 
+  const filteredPlaymats = useMemo(
+    () =>
+      filter === 'all'
+        ? PLAYMAT_DEFINITIONS
+        : PLAYMAT_DEFINITIONS.filter((p) => p.category === filter),
+    [filter]
+  );
+
+  const filteredCardSets = useMemo(
+    () =>
+      filter === 'all'
+        ? CARD_SET_DEFINITIONS
+        : CARD_SET_DEFINITIONS.filter((c) => c.category === filter),
+    [filter]
+  );
+
   return (
     <Modal
       open={open}
       onClose={onClose}
       title="Playmats & Card Sets"
-      subtitle="Complete trivia challenges to unlock new casino playmats and collectible card styles"
-      maxWidthClass="max-w-4xl"
+      subtitle="Collect pink ribbon sets, seasonal botanical cards, special FX finishes, and non-traditional deck artifacts"
+      maxWidthClass="max-w-5xl"
     >
       <div className="space-y-4">
-        {/* Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Tabs & Category Filters */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setTab('playmats')}
-              className={`rounded-[3px] border px-3.5 py-1.5 font-pixel text-xs font-bold uppercase cursor-pointer ${
-                tab === 'playmats'
-                  ? 'border-[#F5C451] bg-[#F5C451] text-[#171326]'
-                  : 'border-[#413363] bg-[#101521] text-[#D8CEE8] hover:border-[#9B6DFF]'
-              }`}
-            >
-              Playmats ({unlockedPlaymatsCount}/{PLAYMAT_DEFINITIONS.length})
-            </button>
             <button
               type="button"
               onClick={() => setTab('card_sets')}
@@ -81,17 +101,41 @@ export function WardrobeModal({
             >
               Card Sets ({unlockedSetsCount}/{CARD_SET_DEFINITIONS.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setTab('playmats')}
+              className={`rounded-[3px] border px-3.5 py-1.5 font-pixel text-xs font-bold uppercase cursor-pointer ${
+                tab === 'playmats'
+                  ? 'border-[#F5C451] bg-[#F5C451] text-[#171326]'
+                  : 'border-[#413363] bg-[#101521] text-[#D8CEE8] hover:border-[#9B6DFF]'
+              }`}
+            >
+              Playmats ({unlockedPlaymatsCount}/{PLAYMAT_DEFINITIONS.length})
+            </button>
           </div>
 
-          <span className="font-mono-num text-[11px] text-[#55DDE0]">
-            Progress saves automatically across runs
-          </span>
+          <div className="flex flex-wrap items-center gap-1">
+            {FILTER_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setFilter(opt.id)}
+                className={`rounded-[3px] border px-2.5 py-1 font-mono-num text-[10px] font-bold uppercase transition-colors cursor-pointer ${
+                  filter === opt.id
+                    ? 'border-[#55DDE0] bg-[#55DDE0] text-[#101521]'
+                    : 'border-[#413363] bg-[#101521] text-[#B8AED1] hover:border-[#55DDE0]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Playmats Grid */}
         {tab === 'playmats' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {PLAYMAT_DEFINITIONS.map((pm) => {
+          <div className="grid max-h-[64vh] grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 overflow-y-auto pr-1">
+            {filteredPlaymats.map((pm) => {
               const prog = getCosmeticProgress(pm, stats);
               const equipped = settings.equippedPlaymat === pm.id;
 
@@ -212,8 +256,8 @@ export function WardrobeModal({
 
         {/* Card Sets Grid */}
         {tab === 'card_sets' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {CARD_SET_DEFINITIONS.map((cs) => {
+          <div className="grid max-h-[64vh] grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 overflow-y-auto pr-1">
+            {filteredCardSets.map((cs) => {
               const prog = getCosmeticProgress(cs, stats);
               const equipped = settings.equippedCardSet === cs.id;
 
@@ -229,22 +273,23 @@ export function WardrobeModal({
                   }`}
                 >
                   <div>
-                    {/* Live Interactive Card Set Sample */}
-                    <div className="mb-3 flex items-center justify-center gap-2 rounded-[4px] border border-[#413363]/80 bg-[#171326]/70 py-2.5">
-                      <AnswerCardView
-                        card={SAMPLE_LETTER}
-                        cardSetId={cs.id}
-                        compact
-                        fanRotate={-5}
-                        reducedMotion={settings.reducedMotion}
-                      />
-                      <AnswerCardView
-                        card={SAMPLE_DIGIT}
-                        cardSetId={cs.id}
-                        compact
-                        fanRotate={5}
-                        reducedMotion={settings.reducedMotion}
-                      />
+                    {/* Multi-Suit Fanned Card Set Preview (showcases per-suit colors & artwork) */}
+                    <div className="mb-3 flex items-center justify-center overflow-hidden rounded-[4px] border border-[#413363]/80 bg-[#171326]/70 py-3 px-1">
+                      {SAMPLE_CARDS.map((card, i) => {
+                        const fanAngles = [-9, -3, 3, 9];
+                        return (
+                          <AnswerCardView
+                            key={`${cs.id}_${card.id}`}
+                            card={card}
+                            cardSetId={cs.id}
+                            compact
+                            fanRotate={fanAngles[i] ?? 0}
+                            zIndex={i + 1}
+                            reducedMotion={settings.reducedMotion}
+                            className="first:ml-0 -ml-5 sm:-ml-6"
+                          />
+                        );
+                      })}
                     </div>
 
                     <div className="flex items-start justify-between gap-2">

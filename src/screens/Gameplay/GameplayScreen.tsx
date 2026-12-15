@@ -1,4 +1,4 @@
-import { HelpCircle, Home, Play, RotateCcw } from 'lucide-react';
+import { HelpCircle, Home, Palette, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { AnswerTray } from '@/components/gameplay/AnswerTray';
@@ -36,6 +36,7 @@ interface GameplayScreenProps {
   onNextRound: () => void;
   onToggleMute: () => void;
   onOpenSettings: () => void;
+  onOpenWardrobe: () => void;
   onRestartRun: () => void;
   onExitToMenu: () => void;
   onHighScoreHit?: () => void;
@@ -60,6 +61,7 @@ export function GameplayScreen({
   onNextRound,
   onToggleMute,
   onOpenSettings,
+  onOpenWardrobe,
   onRestartRun,
   onExitToMenu,
   onHighScoreHit,
@@ -209,6 +211,8 @@ export function GameplayScreen({
             targetScore={run.roundConfig.targetScore}
             roundScore={run.roundScore}
             handsRemaining={run.handsRemaining}
+            playmatId={settings.equippedPlaymat}
+            cardSetId={settings.equippedCardSet}
             reducedMotion={settings.reducedMotion}
             animationSpeed={settings.animationSpeed}
             onHighScoreHit={onHighScoreHit}
@@ -219,6 +223,8 @@ export function GameplayScreen({
             selectedCards={selectedCards}
             bestCombination={comboPreview.best}
             allCombinations={comboPreview.all}
+            playmatId={settings.equippedPlaymat}
+            cardSetId={settings.equippedCardSet}
             reducedMotion={settings.reducedMotion}
             onRemoveCard={onToggleCard}
             onMoveCard={onMoveSelected}
@@ -232,6 +238,8 @@ export function GameplayScreen({
           discardsRemaining={run.discardsRemaining}
           skipsRemaining={run.skipsRemaining}
           sortMode={run.sortMode}
+          playmatId={settings.equippedPlaymat}
+          cardSetId={settings.equippedCardSet}
           disabled={phase !== 'playing'}
           reducedMotion={settings.reducedMotion}
           onToggleCard={onToggleCard}
@@ -241,6 +249,7 @@ export function GameplayScreen({
           onSkipQuestion={onSkipQuestion}
           onChangeSort={onChangeSort}
           onInspectDeck={() => setDeckModalOpen(true)}
+          onOpenWardrobe={onOpenWardrobe}
         />
       </main>
 
@@ -272,6 +281,17 @@ export function GameplayScreen({
           >
             <Play className="h-4 w-4 fill-current" />
             Resume Show
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPauseModalOpen(false);
+              onOpenWardrobe();
+            }}
+            className="arcade-btn flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#9B6DFF]/60 bg-[#23193E] px-4 py-2.5 font-pixel text-sm font-bold uppercase tracking-wider text-[#C8AEFF] cursor-pointer"
+          >
+            <Palette className="h-4 w-4" />
+            Playmats &amp; Card Sets
           </button>
           <button
             type="button"

@@ -220,6 +220,22 @@ export type SeasonThemeId =
 
 export type SeasonThemeMode = 'auto' | SeasonThemeId;
 
+export type PlaymatId =
+  | 'emerald_baize'
+  | 'velvet_crimson'
+  | 'royal_sapphire'
+  | 'cyber_obsidian'
+  | 'gilded_artdeco'
+  | 'astral_plum';
+
+export type CardSetId =
+  | 'vintage_ivory'
+  | 'vegas_noir'
+  | 'royal_gilded'
+  | 'arcade_crt'
+  | 'blueprint_study'
+  | 'imperial_crimson';
+
 export interface GameSettings {
   sfxVolume: number;
   musicVolume: number;
@@ -232,6 +248,8 @@ export interface GameSettings {
   backgroundAnimations: boolean;
   seasonTheme: SeasonThemeMode;
   tutorialCompleted: boolean;
+  equippedPlaymat: PlaymatId;
+  equippedCardSet: CardSetId;
 }
 
 export interface RunStatistics {

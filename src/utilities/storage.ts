@@ -22,6 +22,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
   backgroundAnimations: true,
   seasonTheme: 'auto',
   tutorialCompleted: false,
+  equippedPlaymat: 'emerald_baize',
+  equippedCardSet: 'vintage_ivory',
 };
 
 export const DEFAULT_STATS: RunStatistics = {

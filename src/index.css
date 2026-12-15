@@ -591,6 +591,222 @@
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
+/* Unlockable Playmat Rails & Felts */
+.playmat-rail-mahogany {
+  background: linear-gradient(180deg, #381F15 0%, #24130D 55%, #170B08 100%);
+  border: 2px solid #C89B3C;
+  box-shadow:
+    inset 0 2px 0 rgba(245, 196, 81, 0.28),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.78),
+    0 10px 26px rgba(4, 3, 10, 0.72);
+}
+
+.playmat-rail-ebony {
+  background: linear-gradient(180deg, #271A1E 0%, #160E11 100%);
+  border: 2px solid #D4A344;
+  box-shadow:
+    inset 0 2px 0 rgba(245, 196, 81, 0.25),
+    0 10px 26px rgba(4, 3, 10, 0.75);
+}
+
+.playmat-rail-steel {
+  background: linear-gradient(180deg, #24324A 0%, #131B2A 100%);
+  border: 2px solid #55DDE0;
+  box-shadow:
+    inset 0 2px 0 rgba(85, 221, 224, 0.28),
+    0 10px 26px rgba(4, 3, 10, 0.75);
+}
+
+.playmat-rail-neon {
+  background: linear-gradient(180deg, #21163A 0%, #110C1F 100%);
+  border: 2px solid #55DDE0;
+  box-shadow:
+    inset 0 1px 0 rgba(155, 109, 255, 0.45),
+    0 0 18px rgba(85, 221, 224, 0.18),
+    0 10px 26px rgba(4, 3, 10, 0.75);
+}
+
+.playmat-rail-brass {
+  background: linear-gradient(180deg, #4B3816 0%, #271C09 100%);
+  border: 2px solid #F5C451;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 240, 180, 0.35),
+    0 10px 26px rgba(4, 3, 10, 0.75);
+}
+
+.playmat-rail-astral {
+  background: linear-gradient(180deg, #2C1B4E 0%, #170E2B 100%);
+  border: 2px solid #9B6DFF;
+  box-shadow:
+    inset 0 2px 0 rgba(155, 109, 255, 0.38),
+    0 0 20px rgba(155, 109, 255, 0.2),
+    0 10px 26px rgba(4, 3, 10, 0.75);
+}
+
+.playmat-emerald {
+  background-color: #093E2B;
+  background-image:
+    radial-gradient(ellipse 85% 78% at 50% 40%, rgba(245, 196, 81, 0.08) 0%, transparent 55%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #136B4B 0%, #0A442F 58%, #05261A 100%);
+  border: 2px solid #C89B3C;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.78), inset 0 0 0 3px rgba(200, 155, 60, 0.18);
+}
+
+.playmat-crimson {
+  background-color: #4A0E1E;
+  background-image:
+    radial-gradient(ellipse 85% 78% at 50% 40%, rgba(245, 196, 81, 0.09) 0%, transparent 55%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #7D1B34 0%, #521022 58%, #2E0712 100%);
+  border: 2px solid #D4A344;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.78), inset 0 0 0 3px rgba(245, 196, 81, 0.16);
+}
+
+.playmat-sapphire {
+  background-color: #0E2A52;
+  background-image:
+    radial-gradient(ellipse 85% 78% at 50% 40%, rgba(85, 221, 224, 0.1) 0%, transparent 55%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #18498A 0%, #0F305E 58%, #071936 100%);
+  border: 2px solid #55DDE0;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.78), inset 0 0 0 3px rgba(85, 221, 224, 0.16);
+}
+
+.playmat-obsidian {
+  background-color: #0D111C;
+  background-image:
+    linear-gradient(rgba(85, 221, 224, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(155, 109, 255, 0.06) 1px, transparent 1px),
+    radial-gradient(ellipse 90% 85% at 50% 42%, #19223B 0%, #0E1321 62%, #070A12 100%);
+  background-size: 24px 24px, 24px 24px, 100% 100%;
+  border: 2px solid #55DDE0;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.85), inset 0 0 0 3px rgba(155, 109, 255, 0.22);
+}
+
+.playmat-artdeco {
+  background-color: #211B11;
+  background-image:
+    repeating-linear-gradient(60deg, rgba(245, 196, 81, 0.05) 0px, rgba(245, 196, 81, 0.05) 1px, transparent 1px, transparent 14px),
+    repeating-linear-gradient(-60deg, rgba(245, 196, 81, 0.05) 0px, rgba(245, 196, 81, 0.05) 1px, transparent 1px, transparent 14px),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #3D311E 0%, #241C10 60%, #140F08 100%);
+  border: 2px solid #F5C451;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.8), inset 0 0 0 3px rgba(245, 196, 81, 0.24);
+}
+
+.playmat-astral {
+  background-color: #1F1133;
+  background-image:
+    radial-gradient(rgba(242, 232, 213, 0.16) 1px, transparent 0),
+    radial-gradient(ellipse 92% 88% at 50% 42%, #3B1F63 0%, #23123D 58%, #120822 100%);
+  background-size: 28px 28px, 100% 100%;
+  border: 2px solid #9B6DFF;
+  box-shadow: inset 0 5px 18px rgba(0, 0, 0, 0.8), inset 0 0 0 3px rgba(155, 109, 255, 0.24);
+}
+
+/* Unlockable Card Sets */
+.cardset-vintage {
+  background:
+    repeating-linear-gradient(0deg, rgba(120, 98, 65, 0.03) 0px, rgba(120, 98, 65, 0.03) 1px, transparent 1px, transparent 4px),
+    linear-gradient(170deg, #F7EFE0 0%, #EFE1C6 100%);
+  border: 2px solid #35291E;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #1B1410, 0 12px 22px rgba(6, 5, 14, 0.62);
+}
+
+.cardset-noir {
+  background: linear-gradient(165deg, #242334 0%, #13131E 100%);
+  border: 2px solid #C89B3C;
+  box-shadow: inset 0 1px 0 rgba(245, 196, 81, 0.25), 0 6px 0 #0B0A10, 0 12px 22px rgba(4, 3, 10, 0.72);
+}
+
+.cardset-gilded {
+  background: linear-gradient(160deg, #FFF5C8 0%, #F5CE5E 52%, #DCA122 100%);
+  border: 2px solid #7D5406;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 0 #4F3202, 0 12px 22px rgba(6, 5, 14, 0.65);
+}
+
+.cardset-crt {
+  background:
+    repeating-linear-gradient(to bottom, rgba(85, 221, 224, 0.06) 0px, rgba(85, 221, 224, 0.06) 1px, transparent 1px, transparent 3px),
+    linear-gradient(170deg, #0D252E 0%, #07141B 100%);
+  border: 2px solid #55DDE0;
+  box-shadow: inset 0 0 12px rgba(85, 221, 224, 0.16), 0 6px 0 #052026, 0 12px 22px rgba(4, 3, 10, 0.7);
+}
+
+.cardset-blueprint {
+  background:
+    linear-gradient(rgba(147, 197, 253, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147, 197, 253, 0.12) 1px, transparent 1px),
+    linear-gradient(170deg, #13396B 0%, #0B2344 100%);
+  background-size: 12px 12px, 12px 12px, 100% 100%;
+  border: 2px solid #93C5FD;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 0 #07162E, 0 12px 22px rgba(4, 3, 10, 0.68);
+}
+
+.cardset-imperial {
+  background: linear-gradient(165deg, #6E1629 0%, #3E0B16 100%);
+  border: 2px solid #F5C451;
+  box-shadow: inset 0 1px 0 rgba(245, 196, 81, 0.3), 0 6px 0 #24040B, 0 12px 22px rgba(4, 3, 10, 0.72);
+}
+
+.cardset-selected-gold {
+  border-color: #F5C451 !important;
+  box-shadow: 0 7px 0 #946809, 0 0 22px rgba(245, 196, 81, 0.55) !important;
+}
+
+.cardset-selected-cyan {
+  border-color: #55DDE0 !important;
+  box-shadow: 0 7px 0 #15747B, 0 0 22px rgba(85, 221, 224, 0.55) !important;
+}
+
+/* Authentic Vegas Casino Slot Machine Cabinet */
+.vegas-slot-chassis {
+  background: linear-gradient(180deg, #3D2B1D 0%, #241928 24%, #1A1324 100%);
+  border: 3px solid #D4A344;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 243, 196, 0.45),
+    inset 0 -3px 0 rgba(8, 6, 16, 0.9),
+    0 0 0 2px #2B180E,
+    0 12px 28px rgba(4, 3, 12, 0.78);
+}
+
+.vegas-slot-crown {
+  background: linear-gradient(180deg, #6B1726 0%, #430C16 100%);
+  border: 2px solid #F5C451;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 190, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.vegas-reel-bezel {
+  background: linear-gradient(180deg, #8A93A2 0%, #D9E0EB 16%, #5B6475 50%, #C6CEDB 84%, #444B59 100%);
+  padding: 4px;
+  border-radius: 6px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.vegas-drum-reel {
+  background: linear-gradient(
+    180deg,
+    #4D4438 0%,
+    #C9BDA6 14%,
+    #FBF4E4 48%,
+    #DDD1BA 86%,
+    #4D4438 100%
+  );
+  border-left: 2px solid #4A5263;
+  border-right: 2px solid #4A5263;
+  box-shadow: inset 0 6px 8px rgba(0, 0, 0, 0.45), inset 0 -6px 8px rgba(0, 0, 0, 0.45);
+}
+
+.vegas-led-screen {
+  background: radial-gradient(circle at 50% 0%, #1C1630 0%, #0C101B 80%);
+  border: 2px solid #C89B3C;
+  box-shadow:
+    inset 0 3px 14px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(245, 196, 81, 0.28);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

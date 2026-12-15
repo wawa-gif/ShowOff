@@ -4,6 +4,7 @@ import {
   BookOpen,
   ChevronRight,
   Info,
+  Palette,
   Play,
   Radio,
   RotateCcw,
@@ -30,6 +31,7 @@ interface MainMenuScreenProps {
   onContinueRun: () => void;
   onStartTutorial: () => void;
   onOpenSettings: () => void;
+  onOpenWardrobe: () => void;
 }
 
 const SHOWCASE_CARDS = [
@@ -51,6 +53,7 @@ export function MainMenuScreen({
   onContinueRun,
   onStartTutorial,
   onOpenSettings,
+  onOpenWardrobe,
 }: MainMenuScreenProps) {
   const [howToPlayOpen, setHowToPlayOpen] = useState(false);
   const [collectionOpen, setCollectionOpen] = useState(false);
@@ -120,6 +123,7 @@ export function MainMenuScreen({
               <AnswerCardView
                 key={card.id}
                 card={card}
+                cardSetId={settings.equippedCardSet}
                 compact
                 fanRotate={fanRotate}
                 fanY={fanY}
@@ -223,6 +227,19 @@ export function MainMenuScreen({
               Credits
             </button>
           </div>
+
+          <button
+            type="button"
+            onMouseEnter={() => audioEngine.playMenuHover()}
+            onClick={() => {
+              audioEngine.playButtonClick();
+              onOpenWardrobe();
+            }}
+            className="arcade-btn flex items-center justify-center gap-2 rounded-[4px] border-2 border-[#C89B3C] bg-[#24130D] px-4 py-2 font-pixel text-sm font-bold uppercase tracking-wider text-[#F5C451] hover:border-[#F5C451] hover:scale-[1.02] cursor-pointer"
+          >
+            <Palette className="h-4 w-4" />
+            Playmats &amp; Card Sets
+          </button>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button

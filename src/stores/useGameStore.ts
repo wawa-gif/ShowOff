@@ -14,6 +14,10 @@ import {
 } from '@/engine/progressionEngine';
 import { generateRandomSeedString, SeededRNG } from '@/engine/randomEngine';
 import { evaluateAnswerScore } from '@/engine/scoringEngine';
+import {
+  type CosmeticUnlockNotice,
+  getNewlyUnlockedCosmetics,
+} from '@/theme/cosmetics';
 import type {
   ActiveRunState,
   AnswerCard,
@@ -126,6 +130,7 @@ interface GameStoreState {
   hasSavedRun: boolean;
   settings: GameSettings;
   stats: RunStatistics;
+  recentUnlocks: CosmeticUnlockNotice[];
 
   // Navigation & Setup
   goToMainMenu: () => void;
@@ -150,6 +155,7 @@ interface GameStoreState {
 
   // Settings & Stats
   updateSettings: (partial: Partial<GameSettings>) => void;
+  dismissUnlock: (id: string) => void;
   resetAllProgress: () => void;
 }
 
@@ -167,6 +173,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   hasSavedRun: Boolean(initialSaved?.run),
   settings: initialSettings,
   stats: loadStatistics(),
+  recentUnlocks: [],
 
   goToMainMenu: () => {
     const saved = loadActiveRun();
@@ -446,6 +453,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       },
     };
     saveStatistics(nextStats);
+    const newlyUnlocked = getNewlyUnlockedCosmetics(stats, nextStats);
 
     const updatedRun: ActiveRunState = {
       ...run,
@@ -467,6 +475,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       phase: 'scoring_feedback',
       run: updatedRun,
       stats: nextStats,
+      recentUnlocks:
+        newlyUnlocked.length > 0
+          ? [...get().recentUnlocks, ...newlyUnlocked]
+          : get().recentUnlocks,
     });
   },
 
@@ -663,6 +675,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       highestAnte: Math.max(stats.highestAnte, nextPos.ante),
     };
     saveStatistics(nextStats);
+    const newlyUnlocked = getNewlyUnlockedCosmetics(stats, nextStats);
     audioEngine.playCardDeal(deal.hand.length);
 
     const updatedRun: ActiveRunState = {
@@ -692,6 +705,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       phase: 'playing',
       run: updatedRun,
       stats: nextStats,
+      recentUnlocks:
+        newlyUnlocked.length > 0
+          ? [...get().recentUnlocks, ...newlyUnlocked]
+          : get().recentUnlocks,
     });
   },
 
@@ -705,11 +722,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ settings: next });
   },
 
+  dismissUnlock: (id) => {
+    set({
+      recentUnlocks: get().recentUnlocks.filter((u) => u.id !== id),
+    });
+  },
+
   resetAllProgress: () => {
     clearAllSavedData();
     set({
       hasSavedRun: false,
       stats: { ...DEFAULT_STATS },
+      recentUnlocks: [],
     });
   },
 }));

@@ -3,16 +3,19 @@ import {
   type BackdropMood,
   BroadcastBackdrop,
 } from '@/components/atmosphere/BroadcastBackdrop';
+import { UnlockToast } from '@/components/common/UnlockToast';
 import { DeckSelectionScreen } from '@/screens/DeckSelection/DeckSelectionScreen';
 import { GameplayScreen } from '@/screens/Gameplay/GameplayScreen';
 import { MainMenuScreen } from '@/screens/MainMenu/MainMenuScreen';
 import { RunEndScreen } from '@/screens/Results/RunEndScreen';
 import { SettingsModal } from '@/screens/Settings/SettingsModal';
+import { WardrobeModal } from '@/screens/Wardrobe/WardrobeModal';
 import { useGameStore } from '@/stores/useGameStore';
 import { resolveSeasonTheme } from '@/theme/seasonalThemes';
 
 export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [wardrobeOpen, setWardrobeOpen] = useState(false);
   const [shaking, setShaking] = useState(false);
 
   const phase = useGameStore((s) => s.phase);
@@ -20,6 +23,7 @@ export function App() {
   const hasSavedRun = useGameStore((s) => s.hasSavedRun);
   const settings = useGameStore((s) => s.settings);
   const stats = useGameStore((s) => s.stats);
+  const recentUnlocks = useGameStore((s) => s.recentUnlocks);
 
   const goToMainMenu = useGameStore((s) => s.goToMainMenu);
   const goToDeckSelection = useGameStore((s) => s.goToDeckSelection);
@@ -39,6 +43,7 @@ export function App() {
   const skipCurrentQuestion = useGameStore((s) => s.skipCurrentQuestion);
   const proceedToNextRound = useGameStore((s) => s.proceedToNextRound);
   const updateSettings = useGameStore((s) => s.updateSettings);
+  const dismissUnlock = useGameStore((s) => s.dismissUnlock);
   const resetAllProgress = useGameStore((s) => s.resetAllProgress);
 
   const activeSeasonTheme = useMemo(
@@ -97,6 +102,7 @@ export function App() {
             onContinueRun={resumeSavedRun}
             onStartTutorial={handleStartTutorial}
             onOpenSettings={() => setSettingsOpen(true)}
+            onOpenWardrobe={() => setWardrobeOpen(true)}
           />
         )}
 
@@ -128,6 +134,7 @@ export function App() {
               onNextRound={proceedToNextRound}
               onToggleMute={() => updateSettings({ muted: !settings.muted })}
               onOpenSettings={() => setSettingsOpen(true)}
+              onOpenWardrobe={() => setWardrobeOpen(true)}
               onRestartRun={goToDeckSelection}
               onExitToMenu={goToMainMenu}
               onHighScoreHit={handleHighScoreHit}
@@ -151,12 +158,28 @@ export function App() {
         )}
       </div>
 
+      <UnlockToast
+        unlocks={recentUnlocks}
+        reducedMotion={settings.reducedMotion}
+        onOpenWardrobe={() => setWardrobeOpen(true)}
+        onDismiss={dismissUnlock}
+      />
+
       <SettingsModal
         open={settingsOpen}
         settings={settings}
         onUpdate={updateSettings}
         onResetProgress={resetAllProgress}
         onClose={() => setSettingsOpen(false)}
+      />
+
+      <WardrobeModal
+        open={wardrobeOpen}
+        settings={settings}
+        stats={stats}
+        onSelectPlaymat={(id) => updateSettings({ equippedPlaymat: id })}
+        onSelectCardSet={(id) => updateSettings({ equippedCardSet: id })}
+        onClose={() => setWardrobeOpen(false)}
       />
     </div>
   );

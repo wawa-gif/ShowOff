@@ -232,7 +232,7 @@ export function InteractiveTutorial({
       role="dialog"
       aria-modal="false"
       aria-label="Interactive Gameplay Tutorial"
-      className="pointer-events-none fixed inset-0 z-50"
+      className="pointer-events-none fixed inset-0 z-[45]"
     >
       {/* Dimmed cutout spotlight around active element */}
       {cut ? (
@@ -277,7 +277,7 @@ export function InteractiveTutorial({
           left: popLeft,
           width: popWidth,
         }}
-        className="pointer-events-auto broadcast-panel fixed z-[55] rounded-[8px] border-[#F5C451] p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.8)]"
+        className="pointer-events-auto broadcast-panel fixed z-[46] rounded-[8px] border-[#F5C451] p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.8)]"
       >
         <div className="mb-1.5 flex items-center justify-between gap-2 border-b border-[#413363] pb-1.5">
           <span className="inline-flex items-center gap-1.5 font-mono-num text-[11px] font-bold uppercase tracking-wider text-[#55DDE0]">

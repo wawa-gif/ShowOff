@@ -3,12 +3,20 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
 import { constructAnswerString } from '@/engine/answerValidator';
-import type { AnswerCard, DetectedCombination } from '@/types/game';
+import { getPlaymat } from '@/theme/cosmetics';
+import type {
+  AnswerCard,
+  CardSetId,
+  DetectedCombination,
+  PlaymatId,
+} from '@/types/game';
 
 interface AnswerTrayProps {
   selectedCards: AnswerCard[];
   bestCombination: DetectedCombination | null;
   allCombinations: DetectedCombination[];
+  playmatId: PlaymatId;
+  cardSetId: CardSetId;
   reducedMotion: boolean;
   onRemoveCard: (cardId: string) => void;
   onMoveCard: (fromIndex: number, toIndex: number) => void;
@@ -18,17 +26,20 @@ export function AnswerTray({
   selectedCards,
   bestCombination,
   allCombinations,
+  playmatId,
+  cardSetId,
   reducedMotion,
   onRemoveCard,
   onMoveCard,
 }: AnswerTrayProps) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const constructedText = constructAnswerString(selectedCards);
+  const playmat = getPlaymat(playmatId);
 
   return (
     <div
       data-tour="answer-mat"
-      className="casino-table-rail relative rounded-[10px] p-2 sm:p-2.5"
+      className={`${playmat.railClass} relative rounded-[10px] p-2 sm:p-2.5`}
     >
       {/* Brass corner rivets */}
       <span
@@ -92,8 +103,10 @@ export function AnswerTray({
         </div>
       </div>
 
-      {/* Authentic Emerald Casino Baize Felt */}
-      <div className="casino-baize-felt relative flex min-h-[96px] flex-wrap items-center justify-center gap-2 sm:gap-2.5 overflow-hidden rounded-[6px] px-3 py-2">
+      {/* Equipped Casino Baize Felt */}
+      <div
+        className={`${playmat.feltClass} relative flex min-h-[96px] flex-wrap items-center justify-center gap-2 sm:gap-2.5 overflow-hidden rounded-[6px] px-3 py-2`}
+      >
         {/* Subtle Gold-Leaf Casino Arc & Markings */}
         <svg
           aria-hidden="true"
@@ -168,6 +181,7 @@ export function AnswerTray({
                   >
                     <AnswerCardView
                       card={card}
+                      cardSetId={cardSetId}
                       compact
                       selected
                       fanRotate={tilt}

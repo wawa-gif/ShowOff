@@ -2,6 +2,7 @@ import {
   ArrowDownAZ,
   Eraser,
   Layers,
+  Palette,
   Play,
   RotateCcw,
   Trash2,
@@ -9,7 +10,13 @@ import {
 import { useEffect, useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
 import balance from '@/data/balance.json';
-import type { AnswerCard, HandSortMode } from '@/types/game';
+import { getPlaymat } from '@/theme/cosmetics';
+import type {
+  AnswerCard,
+  CardSetId,
+  HandSortMode,
+  PlaymatId,
+} from '@/types/game';
 
 interface HandDockProps {
   hand: AnswerCard[];
@@ -18,6 +25,8 @@ interface HandDockProps {
   discardsRemaining: number;
   skipsRemaining: number;
   sortMode: HandSortMode;
+  playmatId: PlaymatId;
+  cardSetId: CardSetId;
   disabled: boolean;
   reducedMotion: boolean;
   onToggleCard: (cardId: string) => void;
@@ -27,6 +36,7 @@ interface HandDockProps {
   onSkipQuestion: () => void;
   onChangeSort: (mode: HandSortMode) => void;
   onInspectDeck: () => void;
+  onOpenWardrobe: () => void;
 }
 
 const SORT_OPTIONS: Array<{ mode: HandSortMode; label: string }> = [
@@ -61,6 +71,8 @@ export function HandDock({
   discardsRemaining,
   skipsRemaining,
   sortMode,
+  playmatId,
+  cardSetId,
   disabled,
   reducedMotion,
   onToggleCard,
@@ -70,8 +82,10 @@ export function HandDock({
   onSkipQuestion,
   onChangeSort,
   onInspectDeck,
+  onOpenWardrobe,
 }: HandDockProps) {
   const isMobile = useIsMobile();
+  const playmat = getPlaymat(playmatId);
   const maxDiscard = balance.roundDefaults.maxDiscardSelection;
   const canSubmit =
     !disabled && selectedCardIds.length > 0 && handsRemaining > 0;
@@ -110,6 +124,7 @@ export function HandDock({
             <AnswerCardView
               key={card.id}
               card={card}
+              cardSetId={cardSetId}
               inHandFan
               fanRotate={fanRotate}
               fanY={fanY}
@@ -133,12 +148,12 @@ export function HandDock({
   };
 
   return (
-    <div className="broadcast-panel rounded-[6px] p-2.5 sm:p-3">
-      {/* Sort & Deck Controls */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <div className={`${playmat.railClass} rounded-[10px] p-2 sm:p-2.5`}>
+      {/* Sort, Customize Playmat/Cards & Deck Controls */}
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div className="flex items-center gap-1.5">
-          <ArrowDownAZ className="h-4 w-4 text-[#B8AED1]" />
-          <span className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[#B8AED1]">
+          <ArrowDownAZ className="h-4 w-4 text-[#F5C451]" />
+          <span className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[#F2E8D5]">
             Sort:
           </span>
           {SORT_OPTIONS.map((opt) => (
@@ -148,8 +163,8 @@ export function HandDock({
               onClick={() => onChangeSort(opt.mode)}
               className={`rounded-[3px] border px-2 py-0.5 font-mono-num text-xs font-semibold transition-colors cursor-pointer ${
                 sortMode === opt.mode
-                  ? 'border-[#F5C451] bg-[#F5C451]/20 text-[#F5C451]'
-                  : 'border-[#413363] bg-[#101521] text-[#D8CEE8] hover:border-[#9B6DFF]'
+                  ? 'border-[#F5C451] bg-[#F5C451] text-[#171326]'
+                  : 'border-[#C89B3C]/45 bg-[#120A08]/85 text-[#F2E8D5] hover:border-[#F5C451]'
               }`}
             >
               {opt.label}
@@ -157,47 +172,84 @@ export function HandDock({
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="hidden md:inline font-mono-num text-[11px] text-[#8D82AB]">
-            Keys: A–Z / 0–9 select • Backspace undo • Enter play • Esc clear
+        <div className="flex items-center gap-1.5">
+          <span className="hidden xl:inline font-mono-num text-[11px] text-[#F2E8D5]/70 mr-1">
+            Keys: A–Z / 0–9 • Backspace • Enter • Esc
           </span>
           <button
             type="button"
-            onClick={onInspectDeck}
-            className="flex items-center gap-1.5 rounded-[3px] border border-[#413363] bg-[#101521] px-2.5 py-1 font-mono-num text-xs font-semibold text-[#D8CEE8] hover:border-[#55DDE0] hover:text-[#F2E8D5] cursor-pointer"
+            onClick={onOpenWardrobe}
+            title={`Customize Playmat & Card Set (${playmat.name})`}
+            className="flex items-center gap-1.5 rounded-[3px] border border-[#C89B3C]/65 bg-[#120A08]/90 px-2.5 py-1 font-mono-num text-xs font-semibold text-[#F5C451] hover:border-[#F5C451] cursor-pointer"
           >
-            <Layers className="h-3.5 w-3.5 text-[#55DDE0]" />
+            <Palette className="h-3.5 w-3.5" />
+            <span>Style</span>
+          </button>
+          <button
+            type="button"
+            onClick={onInspectDeck}
+            className="flex items-center gap-1.5 rounded-[3px] border border-[#C89B3C]/65 bg-[#120A08]/90 px-2.5 py-1 font-mono-num text-xs font-semibold text-[#55DDE0] hover:border-[#55DDE0] cursor-pointer"
+          >
+            <Layers className="h-3.5 w-3.5" />
             View Deck
           </button>
         </div>
       </div>
 
-      {/* Held-in-Hand Curved Card Fan */}
+      {/* Customizable Held-Hand Casino Playmat */}
       <div
         data-tour="hand-fan"
-        className="held-hand-felt relative flex min-h-[138px] sm:min-h-[138px] items-end justify-center overflow-x-clip overflow-y-visible rounded-[4px] px-1 pt-4 pb-5 sm:px-3 sm:pt-4 sm:pb-4"
+        className={`${playmat.feltClass} relative flex min-h-[136px] sm:min-h-[136px] items-end justify-center overflow-x-clip overflow-y-visible rounded-[6px] px-1 pt-4 pb-5 sm:px-3 sm:pt-4 sm:pb-4`}
       >
+        {/* Subtle Gold-Leaf Hand Zone Arc */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 600 120"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-25"
+        >
+          <path
+            d="M 40 16 Q 300 92 560 16"
+            fill="none"
+            stroke={playmat.accentHex}
+            strokeWidth="1.2"
+            strokeDasharray="5 4"
+          />
+          <text
+            x="300"
+            y="18"
+            textAnchor="middle"
+            fill={playmat.accentHex}
+            fontFamily="monospace"
+            fontSize="9"
+            fontWeight="bold"
+            letterSpacing="3"
+          >
+            {playmat.name.toUpperCase()} · PLAYER HAND
+          </text>
+        </svg>
+
         {isMobile ? (
-          <div className="flex w-full flex-col items-center gap-5">
+          <div className="relative z-10 flex w-full flex-col items-center gap-5">
             {renderFanRow(hand.slice(0, 5), 0, true)}
             {hand.length > 5 && renderFanRow(hand.slice(5), 5, true)}
           </div>
         ) : (
-          renderFanRow(hand, 0, false)
+          <div className="relative z-10">{renderFanRow(hand, 0, false)}</div>
         )}
       </div>
 
       {/* Action Buttons Row */}
       <div
         data-tour="action-buttons"
-        className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#413363] pt-2.5"
+        className="mt-2 flex flex-wrap items-center justify-between gap-2 pt-0.5"
       >
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={!canSubmit}
             onClick={onSubmitAnswer}
-            className="arcade-btn flex items-center gap-2 rounded-[4px] border-2 border-[#65D6A6] bg-[#65D6A6] px-5 sm:px-6 py-2.5 font-pixel text-sm sm:text-base font-bold tracking-wider uppercase text-[#0E291F] shadow-[0_4px_0_#246B4F] hover:brightness-105 disabled:opacity-40 disabled:shadow-none cursor-pointer disabled:cursor-not-allowed"
+            className="arcade-btn flex items-center gap-2 rounded-[4px] border-2 border-[#65D6A6] bg-[#65D6A6] px-5 sm:px-6 py-2 font-pixel text-sm sm:text-base font-bold tracking-wider uppercase text-[#0E291F] shadow-[0_4px_0_#246B4F] hover:brightness-105 disabled:opacity-40 disabled:shadow-none cursor-pointer disabled:cursor-not-allowed"
           >
             <Play className="h-4 w-4 fill-current" />
             Play Answer ({selectedCardIds.length})
@@ -212,7 +264,7 @@ export function HandDock({
                 ? `Select at most ${maxDiscard} cards to discard`
                 : 'Discard selected cards and draw replacements'
             }
-            className="arcade-btn flex items-center gap-1.5 rounded-[4px] border-2 border-[#EF6461] bg-[#EF6461]/18 px-3.5 py-2 font-pixel text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F2E8D5] hover:bg-[#EF6461]/30 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+            className="arcade-btn flex items-center gap-1.5 rounded-[4px] border-2 border-[#EF6461] bg-[#2D1016] px-3.5 py-2 font-pixel text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F2E8D5] hover:bg-[#4A1721] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
           >
             <Trash2 className="h-4 w-4 text-[#EF6461]" />
             Discard
@@ -225,7 +277,7 @@ export function HandDock({
             type="button"
             disabled={disabled || selectedCardIds.length === 0}
             onClick={onClear}
-            className="arcade-btn flex items-center gap-1.5 rounded-[4px] border border-[#413363] bg-[#101521] px-3 py-2 font-mono-num text-xs sm:text-sm font-semibold text-[#D8CEE8] hover:border-[#F5C451] hover:text-[#F2E8D5] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+            className="arcade-btn flex items-center gap-1.5 rounded-[4px] border border-[#C89B3C]/60 bg-[#120A08] px-3 py-2 font-mono-num text-xs sm:text-sm font-semibold text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
           >
             <Eraser className="h-4 w-4" />
             Clear
@@ -236,7 +288,7 @@ export function HandDock({
           type="button"
           disabled={disabled || skipsRemaining <= 0}
           onClick={onSkipQuestion}
-          className="arcade-btn flex items-center gap-1.5 rounded-[4px] border border-[#F5C451]/60 bg-[#292039] px-3.5 py-2 font-pixel text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F5C451] hover:border-[#F5C451] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+          className="arcade-btn flex items-center gap-1.5 rounded-[4px] border border-[#F5C451]/70 bg-[#1F120E] px-3.5 py-2 font-pixel text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F5C451] hover:border-[#F5C451] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
         >
           <RotateCcw className="h-4 w-4" />
           Skip Question ({skipsRemaining})

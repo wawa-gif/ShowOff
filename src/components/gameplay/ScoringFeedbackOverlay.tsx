@@ -5,10 +5,13 @@ import {
   AnswerCardView,
   type CardScoringBadge,
 } from '@/components/cards/AnswerCardView';
+import { getPlaymat } from '@/theme/cosmetics';
 import { ANIMATION_SPEED_MS } from '@/theme/tokens';
 import type {
   AnimationSpeed,
   AnswerCard,
+  CardSetId,
+  PlaymatId,
   ScoringResult,
   ScoringStep,
   TriviaQuestion,
@@ -22,6 +25,8 @@ interface ScoringFeedbackOverlayProps {
   targetScore: number;
   roundScore: number;
   handsRemaining: number;
+  playmatId: PlaymatId;
+  cardSetId: CardSetId;
   reducedMotion: boolean;
   animationSpeed: AnimationSpeed;
   onHighScoreHit?: () => void;
@@ -57,11 +62,14 @@ export function ScoringFeedbackOverlay({
   targetScore,
   roundScore,
   handsRemaining,
+  playmatId,
+  cardSetId,
   reducedMotion,
   animationSpeed,
   onHighScoreHit,
   onContinue,
 }: ScoringFeedbackOverlayProps) {
+  const playmat = getPlaymat(playmatId);
   const stepMs = reducedMotion ? 0 : ANIMATION_SPEED_MS[animationSpeed];
   const [visibleCount, setVisibleCount] = useState(
     stepMs === 0 ? result.steps.length : 1
@@ -187,9 +195,11 @@ export function ScoringFeedbackOverlay({
         </motion.div>
       </div>
 
-      {/* Played Cards Showcase on Casino Felt with Balatro Pop Cascade */}
+      {/* Played Cards Showcase on Equipped Playmat Felt with Balatro Pop Cascade */}
       {playedCards.length > 0 && (
-        <div className="casino-baize-felt mt-4 flex flex-wrap items-end justify-center gap-1.5 sm:gap-2 rounded-[6px] px-3 pt-7 pb-3">
+        <div
+          className={`${playmat.feltClass} mt-4 flex flex-wrap items-end justify-center gap-1.5 sm:gap-2 rounded-[6px] px-3 pt-7 pb-3`}
+        >
           {playedCards.map((card, idx) => {
             const isScoringNow = result.isCorrect && activeCardId === card.id;
             const mid = (playedCards.length - 1) / 2;
@@ -199,6 +209,7 @@ export function ScoringFeedbackOverlay({
               <AnswerCardView
                 key={card.id}
                 card={card}
+                cardSetId={cardSetId}
                 compact
                 disabled
                 fanRotate={tilt}

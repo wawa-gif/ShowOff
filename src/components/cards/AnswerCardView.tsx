@@ -10,8 +10,9 @@ import {
 import type React from 'react';
 import { SUIT_META, SuitIcon } from '@/components/common/SuitIcon';
 import { getCardEffectiveValue } from '@/engine/cardEngine';
+import { getCardSet } from '@/theme/cosmetics';
 import { ENHANCEMENT_META } from '@/theme/tokens';
-import type { AnswerCard } from '@/types/game';
+import type { AnswerCard, CardSetId } from '@/types/game';
 import { audioEngine } from '@/utilities/audioEngine';
 
 export interface CardScoringBadge {
@@ -21,6 +22,7 @@ export interface CardScoringBadge {
 
 interface AnswerCardViewProps {
   card: AnswerCard;
+  cardSetId?: CardSetId;
   selected?: boolean;
   selectionOrder?: number;
   compact?: boolean;
@@ -45,6 +47,7 @@ interface AnswerCardViewProps {
 
 export function AnswerCardView({
   card,
+  cardSetId = 'vintage_ivory',
   selected = false,
   selectionOrder,
   compact = false,
@@ -72,6 +75,7 @@ export function AnswerCardView({
     : getCardEffectiveValue(card) || '?';
   const suitMeta = SUIT_META[card.suit];
   const enhMeta = ENHANCEMENT_META[card.enhancement];
+  const cardSet = getCardSet(cardSetId);
   const isNumber = card.kind === 'number';
 
   const sizeClasses = inHandFan
@@ -82,7 +86,9 @@ export function AnswerCardView({
 
   const tooltipText = `${
     isWildcard ? 'Wildcard' : displayVal
-  } of ${suitMeta.label} (${suitMeta.motif}) • +${card.points} Knowledge Pts${
+  } of ${suitMeta.label} (${suitMeta.motif}) • +${card.points} Knowledge Pts • ${
+    cardSet.name
+  }${
     card.enhancement !== 'none' ? ` • ${enhMeta.label}: ${enhMeta.summary}` : ''
   }${card.isTemporary ? ' • Temporary Fallback Card' : ''}`;
 
@@ -97,7 +103,7 @@ export function AnswerCardView({
   const tiltX = useTransform(smoothY, [0, 1], [14, -14]);
   const sheenX = useTransform(smoothX, [0, 1], [0, 100]);
   const sheenY = useTransform(smoothY, [0, 1], [0, 100]);
-  const sheenGradient = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 70%)`;
+  const sheenGradient = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 70%)`;
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reducedMotion || disabled) return;
@@ -123,8 +129,27 @@ export function AnswerCardView({
     : scoringActive
       ? 'flashcard-scoring-pop'
       : selected
-        ? 'flashcard-selected'
-        : 'flashcard-physical';
+        ? `${cardSet.cardClass} ${cardSet.selectedClass}`
+        : cardSet.cardClass;
+
+  const useLightCardContrast =
+    !isWildcard && !scoringActive && cardSet.isDarkSurface;
+  const suitSurface = useLightCardContrast ? 'dark' : 'light';
+  const charInkClass = isWildcard
+    ? 'text-[#F5C451]'
+    : scoringActive
+      ? 'text-[#101521]'
+      : cardSet.inkClass;
+  const subLabelClass = isWildcard
+    ? 'text-[#55DDE0]'
+    : scoringActive
+      ? 'text-[#475569]'
+      : cardSet.subInkClass;
+  const ruleClass = isWildcard
+    ? 'border-[#9B6DFF]/55'
+    : scoringActive
+      ? 'border-[#55DDE0]/65'
+      : cardSet.ruleClass;
 
   return (
     <motion.div
@@ -259,18 +284,14 @@ export function AnswerCardView({
             />
           )}
 
-          {/* Vintage flashcard inner double-rule frame */}
+          {/* Card inner double-rule frame */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-[3px] rounded-[2px] border ${
-              isWildcard ? 'border-[#9B6DFF]/55' : 'border-[#B9A788]/65'
-            }`}
+            className={`pointer-events-none absolute inset-[3px] rounded-[2px] border ${ruleClass}`}
           />
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-1.5 top-[20px] sm:top-[23px] h-[1px] ${
-              isWildcard ? 'bg-[#9B6DFF]/45' : 'bg-[#CEBE9F]'
-            }`}
+            className={`pointer-events-none absolute inset-x-1.5 top-[20px] sm:top-[23px] border-t ${ruleClass}`}
           />
 
           {/* Selection order badge */}
@@ -289,7 +310,7 @@ export function AnswerCardView({
 
           {/* Enhancement Tag */}
           {card.enhancement !== 'none' && (
-            <span className="font-mono-num absolute bottom-1 left-1 z-10 rounded-[2px] bg-[#171326]/85 px-1 py-0.5 text-[7px] sm:text-[8px] font-bold tracking-wider uppercase text-[#F5C451]">
+            <span className="font-mono-num absolute bottom-1 left-1 z-10 rounded-[2px] bg-[#171326]/90 px-1 py-0.5 text-[7px] sm:text-[8px] font-bold tracking-wider uppercase text-[#F5C451]">
               {enhMeta.shortTag}
             </span>
           )}
@@ -301,11 +322,17 @@ export function AnswerCardView({
             ) : (
               <SuitIcon
                 suit={card.suit}
-                surface="light"
+                surface={suitSurface}
                 className="h-3 w-3 sm:h-3.5 sm:w-3.5"
               />
             )}
-            <span className="font-mono-num rounded-[2px] bg-[#171326] px-1 py-0.5 text-[9px] sm:text-[10px] font-bold leading-none text-[#55DDE0]">
+            <span
+              className={`font-mono-num rounded-[2px] px-1 py-0.5 text-[9px] sm:text-[10px] font-bold leading-none ${
+                isWildcard || scoringActive
+                  ? 'bg-[#171326] text-[#55DDE0]'
+                  : cardSet.pointsBadgeClass
+              }`}
+            >
               +{card.points}
             </span>
           </div>
@@ -313,39 +340,31 @@ export function AnswerCardView({
           {/* Center Character / Digit */}
           <div className="relative z-10 flex h-[calc(100%-26px)] sm:h-[calc(100%-34px)] flex-col items-center justify-center">
             <span
-              className={`font-card-serif font-bold leading-none tracking-tight ${
+              className={`${cardSet.fontClass} font-bold leading-none tracking-tight ${
                 inHandFan
                   ? 'text-xl sm:text-[26px] lg:text-[31px]'
                   : compact
                     ? 'text-xl sm:text-2xl'
                     : 'text-2xl sm:text-[32px]'
-              } ${
-                isWildcard
-                  ? 'text-[#F5C451]'
-                  : isNumber
-                    ? 'text-[#101521]'
-                    : 'text-[#1E1611]'
-              }`}
+              } ${charInkClass}`}
             >
               {displayVal}
             </span>
             <span
-              className={`font-mono-num mt-0.5 text-[7px] sm:text-[8px] font-bold tracking-widest uppercase ${
-                isWildcard ? 'text-[#55DDE0]' : 'text-[#7A6B57]'
-              }`}
+              className={`font-mono-num mt-0.5 text-[7px] sm:text-[8px] font-bold tracking-widest uppercase ${subLabelClass}`}
             >
               {isWildcard ? 'WILD' : isNumber ? 'NUM' : 'LTR'}
             </span>
           </div>
 
           {/* Bottom-right mini suit */}
-          <div className="pointer-events-none absolute right-1 sm:right-1.5 bottom-1 opacity-80">
+          <div className="pointer-events-none absolute right-1 sm:right-1.5 bottom-1 opacity-85">
             {isWildcard ? (
               <Sparkles className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-[#9B6DFF]" />
             ) : (
               <SuitIcon
                 suit={card.suit}
-                surface="light"
+                surface={suitSurface}
                 className="h-2.5 w-2.5 sm:h-3 sm:w-3"
               />
             )}

@@ -121,6 +121,7 @@ export function App() {
               phase={phase}
               run={run}
               settings={settings}
+              seasonTheme={activeSeasonTheme}
               onToggleCard={toggleCardSelection}
               onSelectByChar={selectFirstMatchingCardByChar}
               onRemoveLast={removeLastSelectedCard}

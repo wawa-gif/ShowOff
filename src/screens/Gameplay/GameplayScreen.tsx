@@ -11,6 +11,7 @@ import { StageHeader } from '@/components/gameplay/StageHeader';
 import { InteractiveTutorial } from '@/components/tutorial/InteractiveTutorial';
 import { detectCombinations } from '@/engine/combinationEngine';
 import { RoundTransitionModal } from '@/screens/Results/RoundTransitionModal';
+import type { SeasonThemeConfig } from '@/theme/seasonalThemes';
 import type {
   ActiveRunState,
   AnswerCard,
@@ -23,6 +24,7 @@ interface GameplayScreenProps {
   phase: RunPhase;
   run: ActiveRunState;
   settings: GameSettings;
+  seasonTheme: SeasonThemeConfig;
   onToggleCard: (cardId: string) => void;
   onSelectByChar: (char: string) => boolean;
   onRemoveLast: () => void;
@@ -48,6 +50,7 @@ export function GameplayScreen({
   phase,
   run,
   settings,
+  seasonTheme,
   onToggleCard,
   onSelectByChar,
   onRemoveLast,
@@ -169,22 +172,24 @@ export function GameplayScreen({
   ]);
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-[1400px] flex-col lg:flex-row gap-3 p-2.5 sm:p-3 lg:p-3.5">
+    <div className="mx-auto flex min-h-screen w-full max-w-[1680px] flex-col lg:flex-row gap-3.5 lg:gap-4 p-3 sm:p-4">
       {/* Left Scoreboard Panel */}
       <ScoreboardPanel
         run={run}
         previewKnowledge={previewKnowledge}
         previewCombo={comboPreview.best}
         settings={settings}
+        seasonTheme={seasonTheme}
         onToggleMute={onToggleMute}
         onOpenSettings={onOpenSettings}
         onOpenPause={() => setPauseModalOpen(true)}
       />
 
       {/* Right Main Stage */}
-      <main className="flex flex-1 flex-col justify-between gap-2.5 min-w-0">
+      <main className="flex flex-1 flex-col gap-3.5 min-w-0">
         <StageHeader
           run={run}
+          seasonTheme={seasonTheme}
           reducedMotion={settings.reducedMotion}
           onInspectDeck={() => setDeckModalOpen(true)}
         />

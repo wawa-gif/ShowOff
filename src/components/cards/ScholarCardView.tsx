@@ -104,7 +104,7 @@ export function ScholarCardView({
             ? { scale: [1, 1.18, 1], rotate: [0, -6, 6, 0] }
             : undefined
         }
-        className={`relative flex h-11 w-9 items-center justify-center overflow-hidden rounded p-1 ${rarity.frameClass}`}
+        className={`relative flex h-14 w-11 sm:h-16 sm:w-12 xl:h-[72px] xl:w-[54px] items-center justify-center overflow-hidden rounded-[5px] p-1.5 ${rarity.frameClass}`}
       >
         <ScholarPortrait id={scholar.id} />
       </motion.div>

@@ -24,6 +24,9 @@ export interface SeasonThemeConfig {
   allowHueCycle: boolean;
   particleType: SeasonalParticleType;
   particleColors: readonly string[];
+  panelRibbonLabel: string;
+  lightDots: readonly [string, string, string];
+  slotEmptyGlyph: string;
 }
 
 export const SEASON_THEMES: Record<SeasonThemeId, SeasonThemeConfig> = {
@@ -48,6 +51,9 @@ export const SEASON_THEMES: Record<SeasonThemeId, SeasonThemeConfig> = {
     allowHueCycle: true,
     particleType: 'none',
     particleColors: ['#9B6DFF', '#55DDE0'],
+    panelRibbonLabel: 'CHANNEL 88',
+    lightDots: ['#9B6DFF', '#55DDE0', '#F5C451'],
+    slotEmptyGlyph: '◇',
   },
   winter_holidays: {
     id: 'winter_holidays',
@@ -70,6 +76,9 @@ export const SEASON_THEMES: Record<SeasonThemeId, SeasonThemeConfig> = {
     allowHueCycle: false,
     particleType: 'snow',
     particleColors: ['#F2E8D5', '#CFFAFE', '#F5C451'],
+    panelRibbonLabel: 'HOLIDAY SPECIAL',
+    lightDots: ['#EF6461', '#F5C451', '#65D6A6'],
+    slotEmptyGlyph: '✦',
   },
   new_year: {
     id: 'new_year',
@@ -92,6 +101,9 @@ export const SEASON_THEMES: Record<SeasonThemeId, SeasonThemeConfig> = {
     allowHueCycle: true,
     particleType: 'sparkles',
     particleColors: ['#F5C451', '#55DDE0', '#F2E8D5'],
+    panelRibbonLabel: 'NEW YEAR EVE',
+    lightDots: ['#F5C451', '#55DDE0', '#9B6DFF'],
+    slotEmptyGlyph: '✶',
   },
   valentines: {
     id: 'valentines',
@@ -114,6 +126,9 @@ export const SEASON_THEMES: Record<SeasonThemeId, SeasonThemeConfig> = {
     allowHueCycle: false,
     particleType: 'hearts',
     particleColors: ['#EF6461', '#F472B6', '#F5C451'],
+    panelRibbonLabel: 'VALENTINE SPECIAL',
+    lightDots: ['#EF6461', '#F472B6', '#F5C451'],
+    slotEmptyGlyph: '♥',
   },
   halloween: {
     id: 'halloween',
@@ -136,6 +151,9 @@ export const SEASON_THEMES: Record<SeasonThemeId, SeasonThemeConfig> = {
     allowHueCycle: false,
     particleType: 'embers',
     particleColors: ['#FB923C', '#9B6DFF', '#65D6A6'],
+    panelRibbonLabel: 'HAUNTED SIGNAL',
+    lightDots: ['#FB923C', '#9B6DFF', '#65D6A6'],
+    slotEmptyGlyph: '☾',
   },
   spring: {
     id: 'spring',
@@ -158,6 +176,9 @@ export const SEASON_THEMES: Record<SeasonThemeId, SeasonThemeConfig> = {
     allowHueCycle: true,
     particleType: 'petals',
     particleColors: ['#F9A8D4', '#FBCFE8', '#65D6A6'],
+    panelRibbonLabel: 'SPRING BLOOM',
+    lightDots: ['#F472B6', '#65D6A6', '#55DDE0'],
+    slotEmptyGlyph: '✿',
   },
   summer: {
     id: 'summer',
@@ -180,6 +201,9 @@ export const SEASON_THEMES: Record<SeasonThemeId, SeasonThemeConfig> = {
     allowHueCycle: true,
     particleType: 'sparkles',
     particleColors: ['#F5C451', '#55DDE0', '#EF6461'],
+    panelRibbonLabel: 'SUMMER HEAT',
+    lightDots: ['#F5C451', '#55DDE0', '#EF6461'],
+    slotEmptyGlyph: '☀',
   },
   autumn: {
     id: 'autumn',
@@ -202,6 +226,9 @@ export const SEASON_THEMES: Record<SeasonThemeId, SeasonThemeConfig> = {
     allowHueCycle: false,
     particleType: 'leaves',
     particleColors: ['#F59E0B', '#EF6461', '#F5C451'],
+    panelRibbonLabel: 'AUTUMN HARVEST',
+    lightDots: ['#F59E0B', '#EF6461', '#F5C451'],
+    slotEmptyGlyph: '❖',
   },
   winter: {
     id: 'winter',
@@ -224,6 +251,9 @@ export const SEASON_THEMES: Record<SeasonThemeId, SeasonThemeConfig> = {
     allowHueCycle: false,
     particleType: 'snow',
     particleColors: ['#E0F2FE', '#55DDE0', '#F2E8D5'],
+    panelRibbonLabel: 'WINTER FROST',
+    lightDots: ['#55DDE0', '#93C5FD', '#9B6DFF'],
+    slotEmptyGlyph: '❄',
   },
 };
 

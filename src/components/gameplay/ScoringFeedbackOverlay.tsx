@@ -142,10 +142,10 @@ export function ScoringFeedbackOverlay({
     <motion.div
       initial={reducedMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="broadcast-panel rounded-[6px] p-4 sm:p-6"
+      className="broadcast-panel flex-1 rounded-[8px] p-4 sm:p-6"
     >
       {/* Result Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#413363] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--season-panel-border)] pb-3">
         <div className="flex items-center gap-3">
           {result.isCorrect ? (
             <CheckCircle2 className="h-8 w-8 text-[#65D6A6]" />

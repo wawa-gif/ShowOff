@@ -79,10 +79,10 @@ export function AnswerCardView({
   const isNumber = card.kind === 'number';
 
   const sizeClasses = inHandFan
-    ? 'w-[56px] h-[84px] sm:w-[74px] sm:h-[108px] lg:w-[82px] lg:h-[118px]'
+    ? 'w-[58px] h-[86px] sm:w-[78px] sm:h-[114px] lg:w-[86px] lg:h-[124px] xl:w-[98px] xl:h-[140px] 2xl:w-[106px] 2xl:h-[152px]'
     : compact
-      ? 'w-[58px] h-[84px] sm:w-[68px] sm:h-[96px]'
-      : 'w-[66px] h-[94px] sm:w-[80px] sm:h-[114px]';
+      ? 'w-[64px] h-[92px] sm:w-[76px] sm:h-[108px] lg:w-[82px] lg:h-[118px]'
+      : 'w-[72px] h-[102px] sm:w-[86px] sm:h-[122px]';
 
   const tooltipText = `${
     isWildcard ? 'Wildcard' : displayVal
@@ -291,7 +291,7 @@ export function AnswerCardView({
           />
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-1.5 top-[20px] sm:top-[23px] border-t ${ruleClass}`}
+            className={`pointer-events-none absolute inset-x-1.5 top-[21px] sm:top-[25px] xl:top-[28px] border-t ${ruleClass}`}
           />
 
           {/* Selection order badge */}
@@ -318,16 +318,16 @@ export function AnswerCardView({
           {/* Top Corner: Suit + Points */}
           <div className="relative z-10 flex items-center justify-between gap-0.5">
             {isWildcard ? (
-              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#55DDE0]" />
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#55DDE0]" />
             ) : (
               <SuitIcon
                 suit={card.suit}
                 surface={suitSurface}
-                className="h-3 w-3 sm:h-3.5 sm:w-3.5"
+                className="h-3.5 w-3.5 sm:h-4 sm:w-4"
               />
             )}
             <span
-              className={`font-mono-num rounded-[2px] px-1 py-0.5 text-[9px] sm:text-[10px] font-bold leading-none ${
+              className={`font-mono-num rounded-[2px] px-1 py-0.5 text-[9px] sm:text-[11px] font-bold leading-none ${
                 isWildcard || scoringActive
                   ? 'bg-[#171326] text-[#55DDE0]'
                   : cardSet.pointsBadgeClass
@@ -342,10 +342,10 @@ export function AnswerCardView({
             <span
               className={`${cardSet.fontClass} font-bold leading-none tracking-tight ${
                 inHandFan
-                  ? 'text-xl sm:text-[26px] lg:text-[31px]'
+                  ? 'text-xl sm:text-[28px] lg:text-[32px] xl:text-[38px] 2xl:text-[42px]'
                   : compact
-                    ? 'text-xl sm:text-2xl'
-                    : 'text-2xl sm:text-[32px]'
+                    ? 'text-xl sm:text-[26px] lg:text-[30px]'
+                    : 'text-2xl sm:text-[34px]'
               } ${charInkClass}`}
             >
               {displayVal}

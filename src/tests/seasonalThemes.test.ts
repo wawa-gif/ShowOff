@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ALL_SEASON_THEME_LIST,
   detectSeasonThemeForDate,
   resolveSeasonTheme,
 } from '@/theme/seasonalThemes';
@@ -32,5 +33,17 @@ describe('seasonalThemes', () => {
     );
     expect(forcedHalloween.id).toBe('halloween');
     expect(forcedHalloween.particleType).toBe('embers');
+  });
+
+  it('defines panel ribbon labels, three garland light dots, and empty slot glyphs for every theme', () => {
+    expect(ALL_SEASON_THEME_LIST.length).toBe(9);
+    for (const theme of ALL_SEASON_THEME_LIST) {
+      expect(theme.panelRibbonLabel.trim().length).toBeGreaterThan(0);
+      expect(theme.lightDots).toHaveLength(3);
+      for (const dot of theme.lightDots) {
+        expect(dot.trim().length).toBeGreaterThan(0);
+      }
+      expect(theme.slotEmptyGlyph.trim().length).toBeGreaterThan(0);
+    }
   });
 });

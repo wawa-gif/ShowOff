@@ -39,7 +39,7 @@ export function AnswerTray({
   return (
     <div
       data-tour="answer-mat"
-      className={`${playmat.railClass} relative rounded-[10px] p-2 sm:p-2.5`}
+      className={`${playmat.railClass} relative flex flex-1 flex-col rounded-[10px] p-2.5 sm:p-3`}
     >
       {/* Brass corner rivets */}
       <span
@@ -60,12 +60,12 @@ export function AnswerTray({
       />
 
       {/* Inlaid Gold Marquee Staging Strip */}
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono-num text-[11px] font-bold tracking-wider uppercase text-[#F5C451]">
+          <span className="font-mono-num text-xs font-bold tracking-wider uppercase text-[#F5C451]">
             Table Playmat:
           </span>
-          <span className="font-card-serif min-w-[100px] rounded-[4px] border-2 border-[#C89B3C]/70 bg-[#120A08] px-3 py-0.5 text-center text-base sm:text-lg font-bold tracking-[0.2em] text-[#F2E8D5]">
+          <span className="font-card-serif min-w-[130px] rounded-[4px] border-2 border-[#C89B3C]/70 bg-[#120A08] px-4 py-1 text-center text-lg sm:text-xl font-bold tracking-[0.2em] text-[#F2E8D5]">
             {constructedText || '—'}
           </span>
         </div>
@@ -105,7 +105,7 @@ export function AnswerTray({
 
       {/* Equipped Casino Baize Felt */}
       <div
-        className={`${playmat.feltClass} relative flex min-h-[96px] flex-wrap items-center justify-center gap-2 sm:gap-2.5 overflow-hidden rounded-[6px] px-3 py-2`}
+        className={`${playmat.feltClass} relative flex flex-1 min-h-[136px] lg:min-h-[156px] flex-wrap items-center justify-center gap-2.5 sm:gap-3 overflow-hidden rounded-[6px] px-4 py-3`}
       >
         {/* Subtle Gold-Leaf Casino Arc & Markings */}
         <svg
@@ -142,18 +142,18 @@ export function AnswerTray({
         </svg>
 
         {selectedCards.length === 0 ? (
-          <div className="relative z-10 flex flex-col items-center gap-1.5 py-0.5">
-            <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
+          <div className="relative z-10 flex flex-col items-center gap-2 py-1">
+            <div className="hidden sm:flex items-center gap-2" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="casino-card-slot flex h-[48px] w-[36px] items-center justify-center rounded-[4px] font-mono-num text-[10px] font-bold text-[#F5C451]/45"
+                  className="casino-card-slot flex h-[66px] w-[48px] sm:h-[78px] sm:w-[56px] items-center justify-center rounded-[5px] font-mono-num text-xs font-bold text-[#F5C451]/45"
                 >
                   {idx + 1}
                 </div>
               ))}
             </div>
-            <p className="text-center text-xs font-medium text-[#E4F5EC]/90">
+            <p className="text-center text-sm font-medium text-[#E4F5EC]/90">
               Deal cards from your hand onto the baize felt (or type letters/digits) to build your answer.
             </p>
           </div>

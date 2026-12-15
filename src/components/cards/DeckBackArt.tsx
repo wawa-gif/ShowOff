@@ -153,7 +153,7 @@ export function DeckBackArt({
   if (size === 'sm') {
     return (
       <div
-        className="relative h-10 w-7 shrink-0 overflow-hidden rounded-[3px] border border-[#F2E8D5]/80 bg-[#F2E8D5] shadow-[2px_2px_0_#D8CBB2,3px_3px_0_#171326]"
+        className="relative h-12 w-9 shrink-0 overflow-hidden rounded-[3px] border border-[#F2E8D5]/80 bg-[#F2E8D5] shadow-[2px_2px_0_#D8CBB2,3px_3px_0_#171326]"
         aria-hidden="true"
       >
         <DeckSvgPattern deckId={deckId} />

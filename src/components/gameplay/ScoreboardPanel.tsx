@@ -314,12 +314,23 @@ export function ScoreboardPanel({
         {/* Broadcast Restriction / Boss Telemetry Plate */}
         <div
           className={`rounded-[5px] border px-3 py-2.5 text-xs sm:text-sm ${
-            isFinalExam
-              ? 'border-[#EF6461]/60 bg-[#291726]'
-              : 'seasonal-well-cell'
+            run.entityAwakened
+              ? 'border-[#EF4444]/85 bg-[#29060D]'
+              : isFinalExam
+                ? 'border-[#EF6461]/60 bg-[#291726]'
+                : 'seasonal-well-cell'
           }`}
         >
-          {isFinalExam ? (
+          {run.entityAwakened ? (
+            <div className="flex items-center justify-between gap-2 text-[#FECACA]">
+              <span className="font-mono-num text-xs font-bold uppercase text-[#EF4444]">
+                PROCTOR ACTIVE · 30s
+              </span>
+              <span className="font-mono-num whitespace-nowrap text-xs font-bold text-[#F5C451]">
+                Streak {run.streak}
+              </span>
+            </div>
+          ) : isFinalExam ? (
             <div className="flex items-start gap-2 text-[#EF6461]">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <div>

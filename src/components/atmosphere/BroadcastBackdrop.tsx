@@ -7,6 +7,7 @@ export type BackdropMood =
   | 'incorrect'
   | 'high_score'
   | 'boss'
+  | 'entity'
   | 'victory'
   | 'gameover';
 
@@ -115,53 +116,77 @@ export function BroadcastBackdrop({
     animateBg &&
     seasonTheme.allowHueCycle &&
     mood !== 'boss' &&
+    mood !== 'entity' &&
     mood !== 'victory' &&
     mood !== 'gameover';
 
   const cwDuration =
-    mood === 'high_score' ? '13s' : mood === 'boss' ? '16s' : '24s';
+    mood === 'entity'
+      ? '15s'
+      : mood === 'high_score'
+        ? '13s'
+        : mood === 'boss'
+          ? '16s'
+          : '24s';
   const ccwDuration =
-    mood === 'high_score' ? '18s' : mood === 'boss' ? '22s' : '32s';
+    mood === 'entity'
+      ? '20s'
+      : mood === 'high_score'
+        ? '18s'
+        : mood === 'boss'
+          ? '22s'
+          : '32s';
   const hueDuration = mood === 'high_score' ? '18s' : '34s';
 
   const primaryConic =
-    mood === 'boss'
-      ? 'conic-gradient(from 0deg at 50% 50%, #171326 0deg, #9B2C49 65deg, #292039 125deg, #EF6461 190deg, #171326 250deg, #9B6DFF 315deg, #171326 360deg)'
-      : mood === 'victory'
-        ? 'conic-gradient(from 0deg at 50% 50%, #171326 0deg, #F5C451 60deg, #9B6DFF 130deg, #65D6A6 200deg, #F5C451 275deg, #55DDE0 325deg, #171326 360deg)'
-        : mood === 'gameover'
-          ? 'conic-gradient(from 0deg at 50% 50%, #101521 0deg, #292039 110deg, #1E293B 220deg, #101521 360deg)'
-          : seasonTheme.primaryConic;
+    mood === 'entity'
+      ? 'conic-gradient(from 0deg at 50% 50%, #160307 0deg, #991B1B 64deg, #29050D 128deg, #DC2626 192deg, #160307 254deg, #EF4444 318deg, #160307 360deg)'
+      : mood === 'boss'
+        ? 'conic-gradient(from 0deg at 50% 50%, #171326 0deg, #9B2C49 65deg, #292039 125deg, #EF6461 190deg, #171326 250deg, #9B6DFF 315deg, #171326 360deg)'
+        : mood === 'victory'
+          ? 'conic-gradient(from 0deg at 50% 50%, #171326 0deg, #F5C451 60deg, #9B6DFF 130deg, #65D6A6 200deg, #F5C451 275deg, #55DDE0 325deg, #171326 360deg)'
+          : mood === 'gameover'
+            ? 'conic-gradient(from 0deg at 50% 50%, #101521 0deg, #292039 110deg, #1E293B 220deg, #101521 360deg)'
+            : seasonTheme.primaryConic;
 
   const secondaryConic =
-    mood === 'boss'
-      ? 'conic-gradient(from 120deg at 45% 55%, transparent 0deg, rgba(239, 100, 97, 0.55) 75deg, transparent 150deg, rgba(155, 109, 255, 0.45) 245deg, transparent 360deg)'
-      : mood === 'victory'
-        ? 'conic-gradient(from 90deg at 55% 45%, transparent 0deg, rgba(245, 196, 81, 0.65) 85deg, transparent 170deg, rgba(101, 214, 166, 0.45) 265deg, transparent 360deg)'
-        : seasonTheme.secondaryConic;
+    mood === 'entity'
+      ? 'conic-gradient(from 110deg at 46% 54%, transparent 0deg, rgba(239, 68, 68, 0.62) 80deg, transparent 160deg, rgba(185, 28, 28, 0.56) 250deg, transparent 360deg)'
+      : mood === 'boss'
+        ? 'conic-gradient(from 120deg at 45% 55%, transparent 0deg, rgba(239, 100, 97, 0.55) 75deg, transparent 150deg, rgba(155, 109, 255, 0.45) 245deg, transparent 360deg)'
+        : mood === 'victory'
+          ? 'conic-gradient(from 90deg at 55% 45%, transparent 0deg, rgba(245, 196, 81, 0.65) 85deg, transparent 170deg, rgba(101, 214, 166, 0.45) 265deg, transparent 360deg)'
+          : seasonTheme.secondaryConic;
 
   const orbColors =
-    mood === 'boss'
+    mood === 'entity'
       ? {
-          a: 'rgba(239, 100, 97, 0.55)',
-          b: 'rgba(155, 109, 255, 0.48)',
-          c: 'rgba(185, 28, 82, 0.45)',
+          a: 'rgba(220, 38, 38, 0.62)',
+          b: 'rgba(239, 68, 68, 0.52)',
+          c: 'rgba(127, 29, 29, 0.58)',
         }
-      : mood === 'victory'
+      : mood === 'boss'
         ? {
-            a: 'rgba(245, 196, 81, 0.6)',
-            b: 'rgba(101, 214, 166, 0.48)',
-            c: 'rgba(155, 109, 255, 0.45)',
+            a: 'rgba(239, 100, 97, 0.55)',
+            b: 'rgba(155, 109, 255, 0.48)',
+            c: 'rgba(185, 28, 82, 0.45)',
           }
-        : seasonTheme.orbColors;
+        : mood === 'victory'
+          ? {
+              a: 'rgba(245, 196, 81, 0.6)',
+              b: 'rgba(101, 214, 166, 0.48)',
+              c: 'rgba(155, 109, 255, 0.45)',
+            }
+          : seasonTheme.orbColors;
 
   const showSeasonalParticles =
     animateBg &&
-    seasonTheme.particleType !== 'none' &&
+    (mood === 'entity' || seasonTheme.particleType !== 'none') &&
     mood !== 'gameover' &&
     mood !== 'victory';
 
   const particleClass =
+    mood === 'entity' ||
     seasonTheme.particleType === 'embers' ||
     seasonTheme.particleType === 'hearts'
       ? 'seasonal-particle-rise'
@@ -174,14 +199,22 @@ export function BroadcastBackdrop({
         mood === 'gameover' ? 'grayscale-[0.65] contrast-110' : ''
       }`}
       style={{
-        backgroundColor: mood === 'boss' ? '#120D1F' : seasonTheme.bgBase,
+        backgroundColor:
+          mood === 'entity'
+            ? '#160307'
+            : mood === 'boss'
+              ? '#120D1F'
+              : seasonTheme.bgBase,
       }}
     >
       {/* Base seasonal studio gradient */}
       <div
         className="absolute inset-0"
         style={{
-          background: `linear-gradient(180deg, ${seasonTheme.bgBase} 0%, #101521 55%, ${seasonTheme.bgBase} 100%)`,
+          background:
+            mood === 'entity'
+              ? 'linear-gradient(180deg, #1E0409 0%, #110205 55%, #1E0409 100%)'
+              : `linear-gradient(180deg, ${seasonTheme.bgBase} 0%, #101521 55%, ${seasonTheme.bgBase} 100%)`,
         }}
       />
 
@@ -285,11 +318,13 @@ export function BroadcastBackdrop({
               }}
             >
               <SeasonalParticleShape
-                type={seasonTheme.particleType}
+                type={mood === 'entity' ? 'embers' : seasonTheme.particleType}
                 color={
-                  seasonTheme.particleColors[
-                    idx % seasonTheme.particleColors.length
-                  ]
+                  mood === 'entity'
+                    ? ['#EF4444', '#DC2626', '#FCA5A5'][idx % 3]
+                    : seasonTheme.particleColors[
+                        idx % seasonTheme.particleColors.length
+                      ]
                 }
                 size={p.size}
               />
@@ -326,6 +361,15 @@ export function BroadcastBackdrop({
             background:
               'radial-gradient(circle at 50% 45%, rgba(245, 196, 81, 0.24), rgba(155, 109, 255, 0.16) 48%, transparent 74%)',
           }}
+        />
+      )}
+
+      {/* Eerie Proctor Crimson Broadcast Takeover Vignette */}
+      {mood === 'entity' && (
+        <div
+          className={`entity-crimson-vignette absolute inset-0 ${
+            allowFlashes ? 'animate-pulse' : ''
+          }`}
         />
       )}
 

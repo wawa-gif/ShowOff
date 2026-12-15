@@ -9,6 +9,10 @@ import {
   selectCompatibleQuestion,
 } from '@/engine/drawEngine';
 import {
+  createTimeoutScoringResult,
+  processTabSwitch,
+} from '@/engine/entityEngine';
+import {
   calculateRoundReward,
   getNextRoundPosition,
   getRoundConfig,
@@ -163,6 +167,11 @@ interface GameStoreState {
   skipCurrentQuestion: () => void;
   proceedToNextRound: () => void;
 
+  // Anti-cheat Entity Actions
+  recordTabSwitch: () => void;
+  acknowledgeEntityAwakening: () => void;
+  expireQuestionTimer: () => void;
+
   // Broadcast Store & Inventory Actions
   openShop: () => void;
   buyShopScholar: (offerId: string) => void;
@@ -269,6 +278,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       shop: null,
       revealedHint: null,
       revealedClue: null,
+      tabSwitchCount: 0,
+      entityAwakened: false,
+      entityJustAwakened: false,
     };
 
     const nextStats: RunStatistics = {
@@ -306,6 +318,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       shop: saved.run.shop ?? null,
       revealedHint: saved.run.revealedHint ?? null,
       revealedClue: saved.run.revealedClue ?? null,
+      tabSwitchCount: saved.run.tabSwitchCount ?? 0,
+      entityAwakened: saved.run.entityAwakened ?? false,
+      entityJustAwakened: saved.run.entityJustAwakened ?? false,
     };
     set({
       phase: resumePhase,
@@ -1071,6 +1086,83 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
 
   clearItemToast: () => set({ itemToast: null }),
+
+  recordTabSwitch: () => {
+    const { run, phase } = get();
+    if (!run || phase !== 'playing') return;
+
+    const outcome = processTabSwitch(
+      run.tabSwitchCount ?? 0,
+      Boolean(run.entityAwakened)
+    );
+    if (outcome.justAwakened) {
+      audioEngine.playEntityAwaken();
+    }
+
+    const updatedRun: ActiveRunState = {
+      ...run,
+      tabSwitchCount: outcome.nextCount,
+      entityAwakened: outcome.awakened,
+      entityJustAwakened: outcome.justAwakened || run.entityJustAwakened,
+    };
+    persistState(phase, updatedRun);
+    set({ run: updatedRun });
+  },
+
+  acknowledgeEntityAwakening: () => {
+    const { run, phase } = get();
+    if (!run || !run.entityJustAwakened) return;
+    const updatedRun: ActiveRunState = {
+      ...run,
+      entityJustAwakened: false,
+    };
+    persistState(phase, updatedRun);
+    set({ run: updatedRun });
+  },
+
+  expireQuestionTimer: () => {
+    const { run, phase, stats } = get();
+    if (!run || phase !== 'playing' || !run.entityAwakened || !run.currentQuestion) {
+      return;
+    }
+
+    const result = createTimeoutScoringResult(run.currentQuestion);
+    audioEngine.playIncorrect();
+
+    const nextHands = Math.max(0, run.handsRemaining - 1);
+    const updatedScholars = run.scholars.map((s) =>
+      s.condition === 'streak_scaling' ? { ...s, storedValue: 1 } : s
+    );
+
+    const cat = run.currentQuestion.category;
+    const nextStats: RunStatistics = {
+      ...stats,
+      totalIncorrect: stats.totalIncorrect + 1,
+      categoryTotal: {
+        ...stats.categoryTotal,
+        [cat]: (stats.categoryTotal[cat] ?? 0) + 1,
+      },
+    };
+    saveStatistics(nextStats);
+
+    const updatedRun: ActiveRunState = {
+      ...run,
+      handsRemaining: nextHands,
+      streak: 0,
+      questionsAnsweredInRun: run.questionsAnsweredInRun + 1,
+      scholars: updatedScholars,
+      selectedCardIds: [],
+      lastPlayedCardIds: [],
+      lastScoringResult: result,
+    };
+
+    persistState('scoring_feedback', updatedRun);
+    set({
+      phase: 'scoring_feedback',
+      run: updatedRun,
+      stats: nextStats,
+    });
+  },
 
   updateSettings: (partial) => {
     const next = { ...get().settings, ...partial };

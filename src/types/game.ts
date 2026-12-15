@@ -339,6 +339,9 @@ export interface ActiveRunState {
   shop?: ShopState | null;
   revealedHint?: string | null;
   revealedClue?: string | null;
+  tabSwitchCount?: number;
+  entityAwakened?: boolean;
+  entityJustAwakened?: boolean;
 }
 
 export interface PersistedSaveData {

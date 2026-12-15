@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import balance from '@/data/balance.json';
 import coreQuestionsRaw from '@/data/questions/coreQuestions.json';
+import { normalizeAnswer } from '@/engine/answerValidator';
 import { createLetterCard } from '@/engine/cardEngine';
 import { createStartingDeck } from '@/engine/deckEngine';
 import {
@@ -14,8 +16,21 @@ import type { AnswerCard, TriviaQuestion } from '@/types/game';
 const CORE_QUESTIONS = coreQuestionsRaw as TriviaQuestion[];
 
 describe('drawEngine', () => {
-  it('ensures ALL core questions are constructible across Standard, Alphabet, and Numerical decks', () => {
-    expect(CORE_QUESTIONS.length).toBeGreaterThanOrEqual(45);
+  it('ensures ALL 150+ core questions have valid metadata and are constructible across Standard, Alphabet, and Numerical decks', () => {
+    expect(CORE_QUESTIONS.length).toBeGreaterThanOrEqual(150);
+
+    const seenIds = new Set<string>();
+    const expectedPoints = balance.difficultyBasePoints as Record<string, number>;
+    for (const q of CORE_QUESTIONS) {
+      expect(seenIds.has(q.id)).toBe(false);
+      seenIds.add(q.id);
+      expect(q.basePoints).toBe(expectedPoints[q.difficulty]);
+      expect(q.hint.trim().length).toBeGreaterThan(0);
+      expect(q.explanation.trim().length).toBeGreaterThan(0);
+      const normLen = normalizeAnswer(q.answer).length;
+      expect(normLen).toBeGreaterThanOrEqual(1);
+      expect(normLen).toBeLessThanOrEqual(10);
+    }
 
     const deckIds = ['standard', 'alphabet', 'numerical'];
     for (const deckId of deckIds) {

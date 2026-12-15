@@ -54,6 +54,11 @@ export function App() {
   const sellConsumable = useGameStore((s) => s.sellConsumable);
   const useConsumable = useGameStore((s) => s.useConsumable);
   const clearItemToast = useGameStore((s) => s.clearItemToast);
+  const recordTabSwitch = useGameStore((s) => s.recordTabSwitch);
+  const acknowledgeEntityAwakening = useGameStore(
+    (s) => s.acknowledgeEntityAwakening
+  );
+  const expireQuestionTimer = useGameStore((s) => s.expireQuestionTimer);
   const updateSettings = useGameStore((s) => s.updateSettings);
   const dismissUnlock = useGameStore((s) => s.dismissUnlock);
   const resetAllProgress = useGameStore((s) => s.resetAllProgress);
@@ -63,9 +68,17 @@ export function App() {
     [settings.seasonTheme]
   );
 
+  const isInActiveRun =
+    phase === 'playing' ||
+    phase === 'scoring_feedback' ||
+    phase === 'round_won' ||
+    phase === 'shop';
+  const entityActive = Boolean(isInActiveRun && run?.entityAwakened);
+
   const backdropMood: BackdropMood = useMemo(() => {
     if (phase === 'run_victory' || phase === 'round_won') return 'victory';
     if (phase === 'round_lost') return 'gameover';
+    if (entityActive) return 'entity';
     if (phase === 'scoring_feedback' && run?.lastScoringResult) {
       if (!run.lastScoringResult.isCorrect) return 'incorrect';
       if (run.lastScoringResult.finalScore >= 400) return 'high_score';
@@ -73,7 +86,7 @@ export function App() {
     }
     if (run?.roundConfig.roundType === 'final_exam') return 'boss';
     return 'idle';
-  }, [phase, run]);
+  }, [phase, run, entityActive]);
 
   const handleHighScoreHit = useCallback(() => {
     if (!settings.screenShake || settings.reducedMotion) return;
@@ -93,6 +106,7 @@ export function App() {
   return (
     <div
       data-season={activeSeasonTheme.id}
+      data-entity={entityActive ? 'active' : undefined}
       className={`relative min-h-screen w-full text-[#F2E8D5] ${
         shaking ? 'screen-shake-active' : ''
       }`}
@@ -134,6 +148,7 @@ export function App() {
               run={run}
               settings={settings}
               seasonTheme={activeSeasonTheme}
+              isAppModalOpen={settingsOpen || wardrobeOpen}
               itemToast={itemToast}
               onClearItemToast={clearItemToast}
               onToggleCard={toggleCardSelection}
@@ -151,6 +166,9 @@ export function App() {
               onUseConsumable={useConsumable}
               onSellScholar={sellScholar}
               onMoveScholar={moveScholar}
+              onRecordTabSwitch={recordTabSwitch}
+              onAcknowledgeEntity={acknowledgeEntityAwakening}
+              onExpireQuestionTimer={expireQuestionTimer}
               onToggleMute={() => updateSettings({ muted: !settings.muted })}
               onOpenSettings={() => setSettingsOpen(true)}
               onOpenWardrobe={() => setWardrobeOpen(true)}

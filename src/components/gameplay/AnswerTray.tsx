@@ -2,7 +2,9 @@ import { ArrowLeft, ArrowRight, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
+import { DealerEntity } from '@/components/gameplay/DealerEntity';
 import { constructAnswerString } from '@/engine/answerValidator';
+import { ENTITY_TIMER_SECONDS } from '@/engine/entityEngine';
 import { getPlaymat } from '@/theme/cosmetics';
 import type {
   AnswerCard,
@@ -18,6 +20,9 @@ interface AnswerTrayProps {
   playmatId: PlaymatId;
   cardSetId: CardSetId;
   reducedMotion: boolean;
+  entityAwakened?: boolean;
+  entitySecondsLeft?: number;
+  tabSwitchCount?: number;
   onRemoveCard: (cardId: string) => void;
   onMoveCard: (fromIndex: number, toIndex: number) => void;
 }
@@ -29,6 +34,9 @@ export function AnswerTray({
   playmatId,
   cardSetId,
   reducedMotion,
+  entityAwakened = false,
+  entitySecondsLeft = ENTITY_TIMER_SECONDS,
+  tabSwitchCount = 0,
   onRemoveCard,
   onMoveCard,
 }: AnswerTrayProps) {
@@ -39,7 +47,11 @@ export function AnswerTray({
   return (
     <div
       data-tour="answer-mat"
-      className={`${playmat.railClass} relative flex flex-1 flex-col rounded-[10px] p-2.5 sm:p-3`}
+      className={`${playmat.railClass} relative flex flex-1 flex-col rounded-[10px] p-2.5 sm:p-3 ${
+        entityAwakened
+          ? 'ring-2 ring-[#EF4444]/80 shadow-[0_0_28px_rgba(220,38,38,0.48)]'
+          : ''
+      }`}
     >
       {/* Brass corner rivets */}
       <span
@@ -105,7 +117,7 @@ export function AnswerTray({
 
       {/* Equipped Casino Baize Felt */}
       <div
-        className={`${playmat.feltClass} relative flex flex-1 min-h-[136px] lg:min-h-[156px] flex-wrap items-center justify-center gap-2.5 sm:gap-3 overflow-hidden rounded-[6px] px-4 py-3`}
+        className={`${playmat.feltClass} relative flex flex-1 min-h-[136px] lg:min-h-[156px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[6px] px-4 py-3`}
       >
         {/* Subtle Gold-Leaf Casino Arc & Markings */}
         <svg
@@ -117,29 +129,40 @@ export function AnswerTray({
           <path
             d="M 45 108 Q 300 8 555 108"
             fill="none"
-            stroke="#F5C451"
+            stroke={entityAwakened ? '#EF4444' : '#F5C451'}
             strokeWidth="1.5"
             strokeDasharray="6 4"
           />
           <path
             d="M 85 112 Q 300 28 515 112"
             fill="none"
-            stroke="#F5C451"
+            stroke={entityAwakened ? '#EF4444' : '#F5C451'}
             strokeWidth="0.9"
           />
           <text
             x="300"
             y="24"
             textAnchor="middle"
-            fill="#F5C451"
+            fill={entityAwakened ? '#FCA5A5' : '#F5C451'}
             fontFamily="monospace"
             fontSize="10"
             fontWeight="bold"
             letterSpacing="3"
           >
-            SHOWOFF CASINO TABLE · LAY ANSWER LEFT TO RIGHT
+            {entityAwakened
+              ? 'THE PROCTOR IS WATCHING · LAY CARDS BEFORE ZERO'
+              : 'SHOWOFF CASINO TABLE · LAY ANSWER LEFT TO RIGHT'}
           </text>
         </svg>
+
+        {entityAwakened && (
+          <DealerEntity
+            secondsLeft={entitySecondsLeft}
+            tabSwitchCount={tabSwitchCount}
+            hasSelection={selectedCards.length > 0}
+            reducedMotion={reducedMotion}
+          />
+        )}
 
         {selectedCards.length === 0 ? (
           <div className="relative z-10 flex flex-col items-center gap-2 py-1">

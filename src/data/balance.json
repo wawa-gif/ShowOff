@@ -143,6 +143,10 @@
     "rerollIncrement": 1,
     "enhancedCardPrice": 4
   },
+  "entity": {
+    "tabSwitchThreshold": 5,
+    "questionTimerSeconds": 30
+  },
   "antes": [
     {
       "ante": 1,

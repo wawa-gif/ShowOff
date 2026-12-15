@@ -1003,6 +1003,53 @@
     0 1px 0 rgba(245, 196, 81, 0.28);
 }
 
+/* Eerie Proctor Crimson Broadcast Takeover */
+[data-entity='active'] {
+  --season-panel-top: #2b0910;
+  --season-panel-bottom: #140407;
+  --season-panel-border: #9e2231;
+  --season-panel-glow: rgba(239, 68, 68, 0.3);
+  --season-screen-top: #22070c;
+  --season-screen-bottom: #0f0306;
+  --season-screen-border: #7a1825;
+  --season-slot-bg: rgba(24, 5, 9, 0.88);
+  --season-slot-border: #9e2231;
+  --season-slot-ink: #e07a86;
+  --season-trim-gradient: repeating-linear-gradient(
+    135deg,
+    #dc2626 0 11px,
+    #140407 11px 20px,
+    #991b1b 20px 30px
+  );
+  --season-progress-gradient: linear-gradient(90deg, #dc2626, #ef4444, #f5c451);
+}
+
+.entity-crimson-vignette {
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 78% 70% at 50% 48%,
+      rgba(127, 29, 29, 0.14) 0%,
+      rgba(153, 27, 27, 0.42) 68%,
+      rgba(69, 10, 10, 0.78) 100%
+    );
+  box-shadow: inset 0 0 90px rgba(239, 68, 68, 0.35);
+}
+
+@keyframes entity-breath {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+.entity-breathing {
+  animation: entity-breath 3.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

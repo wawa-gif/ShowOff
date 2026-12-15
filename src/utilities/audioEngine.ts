@@ -454,6 +454,34 @@ class RetroAudioEngine {
       this.playTone(n, n * 1.03, 0.11, 'sine', 0.12, idx * 0.035);
     });
   }
+
+  playEntityAwaken(): void {
+    this.playNoiseBurst({
+      durationSec: 0.42,
+      filterType: 'bandpass',
+      freqStart: 950,
+      freqEnd: 240,
+      q: 2.4,
+      gainLevel: 0.18,
+    });
+    // Dissonant tritone drone + eerie broadcast toll
+    this.playTone(55, 49, 0.75, 'sawtooth', 0.14, 0);
+    this.playTone(77.78, 73.42, 0.75, 'sine', 0.16, 0.02);
+    this.playTone(233.08, 220, 0.55, 'triangle', 0.1, 0.14);
+  }
+
+  playEntityTick(secondsLeft: number): void {
+    const urgent = secondsLeft <= 5;
+    const freq = urgent ? 1080 : 760;
+    this.playNoiseBurst({
+      durationSec: 0.022,
+      filterType: 'highpass',
+      freqStart: 2800,
+      q: 1.4,
+      gainLevel: urgent ? 0.07 : 0.04,
+    });
+    this.playTone(freq, freq * 0.85, 0.045, 'triangle', urgent ? 0.09 : 0.05);
+  }
 }
 
 export const audioEngine = new RetroAudioEngine();

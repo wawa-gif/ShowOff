@@ -1,6 +1,7 @@
-import { Flame, Lightbulb } from 'lucide-react';
+import { Clock, Flame, Lightbulb } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect } from 'react';
+import { ENTITY_TIMER_SECONDS } from '@/engine/entityEngine';
 import type { Difficulty, TriviaQuestion } from '@/types/game';
 import { audioEngine } from '@/utilities/audioEngine';
 
@@ -12,6 +13,9 @@ interface QuestionDisplayProps {
   canSkip?: boolean;
   revealedHint?: string | null;
   revealedClue?: string | null;
+  entityAwakened?: boolean;
+  entitySecondsLeft?: number;
+  entityTimerMax?: number;
   reducedMotion?: boolean;
   onSkipQuestion?: () => void;
 }
@@ -47,11 +51,19 @@ export function QuestionDisplay({
   canSkip = false,
   revealedHint = null,
   revealedClue = null,
+  entityAwakened = false,
+  entitySecondsLeft = ENTITY_TIMER_SECONDS,
+  entityTimerMax = ENTITY_TIMER_SECONDS,
   reducedMotion = false,
   onSkipQuestion,
 }: QuestionDisplayProps) {
   const diffStyle = DIFFICULTY_STYLES[question.difficulty];
   const leverActive = Boolean(canSkip && skipsRemaining > 0 && onSkipQuestion);
+  const timerPct = Math.max(
+    0,
+    Math.min(100, Math.round((entitySecondsLeft / Math.max(1, entityTimerMax)) * 100))
+  );
+  const timerUrgent = entitySecondsLeft <= 10;
 
   useEffect(() => {
     audioEngine.playSlotReelSpin();
@@ -86,6 +98,21 @@ export function QuestionDisplay({
           </div>
 
           <div className="flex items-center gap-1.5">
+            {entityAwakened && (
+              <div
+                aria-live="polite"
+                className={`inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 font-mono-num text-xs font-extrabold ${
+                  timerUrgent
+                    ? 'border-[#EF4444] bg-[#991B1B] text-white animate-pulse'
+                    : 'border-[#EF4444]/80 bg-[#29050B] text-[#FCA5A5]'
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5 text-[#EF4444]" />
+                <span>
+                  00:{String(Math.max(0, entitySecondsLeft)).padStart(2, '0')}
+                </span>
+              </div>
+            )}
             {question.hint && (
               <span
                 title="Hint stored for Encyclopedia / Cheat Sheet consumables (Phase 3)"
@@ -229,6 +256,19 @@ export function QuestionDisplay({
                   <span>{revealedClue}</span>
                 </span>
               )}
+            </div>
+          )}
+
+          {entityAwakened && (
+            <div className="mt-2.5 mx-auto max-w-md">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#2B060D] border border-[#991B1B]/60">
+                <div
+                  className={`h-full transition-all duration-300 ${
+                    timerUrgent ? 'bg-[#EF4444]' : 'bg-[#DC2626]'
+                  }`}
+                  style={{ width: `${timerPct}%` }}
+                />
+              </div>
             </div>
           )}
         </div>

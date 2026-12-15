@@ -9,10 +9,11 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScholarCardView } from '@/components/cards/ScholarCardView';
 import { Modal } from '@/components/common/Modal';
 import { AnswerTray } from '@/components/gameplay/AnswerTray';
+import { EntityAwakenOverlay } from '@/components/gameplay/DealerEntity';
 import { DeckInspectorModal } from '@/components/gameplay/DeckInspectorModal';
 import { HandDock } from '@/components/gameplay/HandDock';
 import { QuestionDisplay } from '@/components/gameplay/QuestionDisplay';
@@ -22,6 +23,7 @@ import { StageHeader } from '@/components/gameplay/StageHeader';
 import { UseConsumableModal } from '@/components/gameplay/UseConsumableModal';
 import { InteractiveTutorial } from '@/components/tutorial/InteractiveTutorial';
 import { detectCombinations } from '@/engine/combinationEngine';
+import { ENTITY_TIMER_SECONDS } from '@/engine/entityEngine';
 import { RoundTransitionModal } from '@/screens/Results/RoundTransitionModal';
 import type { SeasonThemeConfig } from '@/theme/seasonalThemes';
 import type {
@@ -32,12 +34,14 @@ import type {
   HandSortMode,
   RunPhase,
 } from '@/types/game';
+import { audioEngine } from '@/utilities/audioEngine';
 
 interface GameplayScreenProps {
   phase: RunPhase;
   run: ActiveRunState;
   settings: GameSettings;
   seasonTheme: SeasonThemeConfig;
+  isAppModalOpen?: boolean;
   itemToast: string | null;
   onClearItemToast: () => void;
   onToggleCard: (cardId: string) => void;
@@ -59,6 +63,9 @@ interface GameplayScreenProps {
   ) => void;
   onSellScholar: (index: number) => void;
   onMoveScholar: (fromIndex: number, toIndex: number) => void;
+  onRecordTabSwitch: () => void;
+  onAcknowledgeEntity: () => void;
+  onExpireQuestionTimer: () => void;
   onToggleMute: () => void;
   onOpenSettings: () => void;
   onOpenWardrobe: () => void;
@@ -74,6 +81,7 @@ export function GameplayScreen({
   run,
   settings,
   seasonTheme,
+  isAppModalOpen = false,
   itemToast,
   onClearItemToast,
   onToggleCard,
@@ -91,6 +99,9 @@ export function GameplayScreen({
   onUseConsumable,
   onSellScholar,
   onMoveScholar,
+  onRecordTabSwitch,
+  onAcknowledgeEntity,
+  onExpireQuestionTimer,
   onToggleMute,
   onOpenSettings,
   onOpenWardrobe,
@@ -106,6 +117,11 @@ export function GameplayScreen({
   const [inspectedScholarIndex, setInspectedScholarIndex] = useState<
     number | null
   >(null);
+  const [secondsLeft, setSecondsLeft] = useState(ENTITY_TIMER_SECONDS);
+
+  const leftTabAtRef = useRef<number | null>(null);
+  const lastTabCountedAtRef = useRef<number>(0);
+  const expiredKeyRef = useRef<string | null>(null);
 
   const consumables = run.consumables ?? [];
   const pendingItem: ConsumableCard | null =
@@ -154,7 +170,8 @@ export function GameplayScreen({
         deckModalOpen ||
         pauseModalOpen ||
         pendingItem !== null ||
-        inspectedScholar !== null
+        inspectedScholar !== null ||
+        run.entityJustAwakened
       ) {
         return;
       }
@@ -212,6 +229,7 @@ export function GameplayScreen({
     pauseModalOpen,
     pendingItem,
     inspectedScholar,
+    run.entityJustAwakened,
     run.selectedCardIds.length,
     run.handsRemaining,
     onSelectByChar,
@@ -219,6 +237,112 @@ export function GameplayScreen({
     onClearSelection,
     onSubmitAnswer,
     onContinueAfterScoring,
+  ]);
+
+  // Tab-switch & window-blur anomaly detection for The Proctor
+  useEffect(() => {
+    if (phase !== 'playing') {
+      leftTabAtRef.current = null;
+      return;
+    }
+
+    const markDeparture = () => {
+      if (leftTabAtRef.current === null) {
+        leftTabAtRef.current = Date.now();
+      }
+    };
+
+    const markReturn = () => {
+      const leftAt = leftTabAtRef.current;
+      if (leftAt === null) return;
+      leftTabAtRef.current = null;
+      const now = Date.now();
+      if (now - leftAt >= 350 && now - lastTabCountedAtRef.current >= 1200) {
+        lastTabCountedAtRef.current = now;
+        onRecordTabSwitch();
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        markDeparture();
+      } else if (document.visibilityState === 'visible') {
+        markReturn();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('blur', markDeparture);
+    window.addEventListener('focus', markReturn);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('blur', markDeparture);
+      window.removeEventListener('focus', markReturn);
+    };
+  }, [phase, onRecordTabSwitch]);
+
+  // Reset 30-second countdown whenever question changes or entity awakens
+  useEffect(() => {
+    setSecondsLeft(ENTITY_TIMER_SECONDS);
+    expiredKeyRef.current = null;
+  }, [run.currentQuestion?.id, run.entityAwakened, run.handsRemaining]);
+
+  // 30-second per-question timer once The Proctor awakens
+  useEffect(() => {
+    if (
+      !run.entityAwakened ||
+      phase !== 'playing' ||
+      run.entityJustAwakened ||
+      deckModalOpen ||
+      pauseModalOpen ||
+      pendingItem !== null ||
+      inspectedScholar !== null ||
+      isAppModalOpen
+    ) {
+      return;
+    }
+
+    const id = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) return 0;
+        const next = prev - 1;
+        if (next <= 10) {
+          audioEngine.playEntityTick(next);
+        }
+        return next;
+      });
+    }, 1000);
+
+    return () => window.clearInterval(id);
+  }, [
+    run.entityAwakened,
+    run.entityJustAwakened,
+    phase,
+    deckModalOpen,
+    pauseModalOpen,
+    pendingItem,
+    inspectedScholar,
+    isAppModalOpen,
+  ]);
+
+  // Claim hand once countdown reaches zero
+  useEffect(() => {
+    if (!run.entityAwakened || phase !== 'playing' || !run.currentQuestion) {
+      return;
+    }
+    if (secondsLeft > 0) return;
+
+    const key = `${run.currentQuestion.id}_${run.handsRemaining}`;
+    if (expiredKeyRef.current === key) return;
+    expiredKeyRef.current = key;
+    onExpireQuestionTimer();
+  }, [
+    secondsLeft,
+    run.entityAwakened,
+    phase,
+    run.currentQuestion,
+    run.handsRemaining,
+    onExpireQuestionTimer,
   ]);
 
   return (
@@ -282,6 +406,9 @@ export function GameplayScreen({
             canSkip={phase === 'playing'}
             revealedHint={run.revealedHint}
             revealedClue={run.revealedClue}
+            entityAwakened={Boolean(run.entityAwakened)}
+            entitySecondsLeft={secondsLeft}
+            entityTimerMax={ENTITY_TIMER_SECONDS}
             reducedMotion={settings.reducedMotion}
             onSkipQuestion={onSkipQuestion}
           />
@@ -312,6 +439,9 @@ export function GameplayScreen({
             playmatId={settings.equippedPlaymat}
             cardSetId={settings.equippedCardSet}
             reducedMotion={settings.reducedMotion}
+            entityAwakened={Boolean(run.entityAwakened)}
+            entitySecondsLeft={secondsLeft}
+            tabSwitchCount={run.tabSwitchCount ?? 0}
             onRemoveCard={onToggleCard}
             onMoveCard={onMoveSelected}
           />
@@ -502,11 +632,19 @@ export function GameplayScreen({
           !deckModalOpen &&
           !pauseModalOpen &&
           !pendingItem &&
-          !inspectedScholar
+          !inspectedScholar &&
+          !run.entityJustAwakened
         }
         selectedCount={run.selectedCardIds.length}
         reducedMotion={settings.reducedMotion}
         onComplete={onCompleteTutorial}
+      />
+
+      <EntityAwakenOverlay
+        open={Boolean(run.entityJustAwakened)}
+        tabSwitchCount={run.tabSwitchCount ?? 5}
+        timerSeconds={ENTITY_TIMER_SECONDS}
+        onAcknowledge={onAcknowledgeEntity}
       />
     </div>
   );

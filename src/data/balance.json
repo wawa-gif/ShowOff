@@ -145,7 +145,11 @@
   },
   "entity": {
     "tabSwitchThreshold": 5,
-    "questionTimerSeconds": 30
+    "questionTimerSeconds": 30,
+    "maxCorruption": 5,
+    "minTimerSeconds": 12,
+    "baseScoreMultiplier": 1.25,
+    "corruptionMultiplierStep": 0.25
   },
   "antes": [
     {

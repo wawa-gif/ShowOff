@@ -12,6 +12,17 @@ const AMBIENT_CHORDS: readonly number[][] = [
   [196.0, 246.94, 293.66, 349.23], // G7
 ];
 
+// Upbeat 16-step A minor synthwave bass & arcade arpeggio sequence
+const PROCTOR_BASS_PATTERN: readonly number[] = [
+  110.0, 0, 110.0, 110.0, 130.81, 0, 146.83, 0,
+  164.81, 0, 146.83, 130.81, 98.0, 0, 110.0, 123.47,
+];
+
+const PROCTOR_ARP_PATTERN: readonly number[] = [
+  440.0, 523.25, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25,
+  880.0, 659.25, 587.33, 523.25, 392.0, 493.88, 587.33, 659.25,
+];
+
 class RetroAudioEngine {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
@@ -21,6 +32,23 @@ class RetroAudioEngine {
   private lastHoverAtMs = 0;
   private musicTimer: number | null = null;
   private chordIndex = 0;
+  private musicMode: 'ambient' | 'proctor' = 'ambient';
+  private proctorCorruption = 0;
+  private proctorStep = 0;
+
+  setMusicMode(mode: 'ambient' | 'proctor', corruptionLevel = 0): void {
+    const clamped = Math.max(0, Math.min(5, Math.floor(corruptionLevel)));
+    if (this.musicMode === mode && this.proctorCorruption === clamped) {
+      return;
+    }
+    const wasRunning = this.musicTimer !== null;
+    this.musicMode = mode;
+    this.proctorCorruption = clamped;
+    if (wasRunning) {
+      this.stopAmbientMusic();
+      this.startAmbientMusic();
+    }
+  }
 
   setSettings(volume: number, muted: boolean, musicVolume = this.musicVolume): void {
     this.volume = Math.max(0, Math.min(1, volume));
@@ -59,6 +87,105 @@ class RetroAudioEngine {
     if (this.muted || this.musicVolume <= 0.001) return;
     if (typeof window === 'undefined') return;
     if (this.musicTimer !== null) return;
+
+    if (this.musicMode === 'proctor') {
+      const stepMs = Math.max(
+        92,
+        Math.round(118 - this.proctorCorruption * 4.5)
+      );
+      const dur = stepMs / 1000;
+
+      const playProctorStep = () => {
+        if (this.muted || this.musicVolume <= 0.001) {
+          this.stopAmbientMusic();
+          return;
+        }
+        const ctx = this.ensureContext();
+        if (!ctx || ctx.state !== 'running') return;
+
+        const step = this.proctorStep % 16;
+        this.proctorStep += 1;
+        const now = ctx.currentTime;
+        const mVol = this.musicVolume;
+
+        // Driving kick pulse on quarter beats
+        if (step % 4 === 0) {
+          const kickOsc = ctx.createOscillator();
+          const kickGain = ctx.createGain();
+          kickOsc.type = 'sine';
+          kickOsc.frequency.setValueAtTime(128, now);
+          kickOsc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+          kickGain.gain.setValueAtTime(0.11 * mVol, now);
+          kickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+          kickOsc.connect(kickGain);
+          kickGain.connect(ctx.destination);
+          kickOsc.start(now);
+          kickOsc.stop(now + 0.11);
+        }
+
+        // Crisp off-beat hi-hat
+        if (step % 2 === 1) {
+          const hat = ctx.createBufferSource();
+          hat.buffer = this.getNoiseBuffer(ctx);
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(5200, now);
+          const hatGain = ctx.createGain();
+          hatGain.gain.setValueAtTime(
+            (step % 4 === 2 ? 0.045 : 0.025) * mVol,
+            now
+          );
+          hatGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+          hat.connect(hp);
+          hp.connect(hatGain);
+          hatGain.connect(ctx.destination);
+          hat.start(now);
+          hat.stop(now + 0.04);
+        }
+
+        // Syncopated synthwave bassline
+        const bassFreq = PROCTOR_BASS_PATTERN[step];
+        if (bassFreq > 0) {
+          const bassOsc = ctx.createOscillator();
+          const bassFilter = ctx.createBiquadFilter();
+          const bassGain = ctx.createGain();
+          bassOsc.type = 'sawtooth';
+          bassOsc.frequency.setValueAtTime(bassFreq, now);
+          bassFilter.type = 'lowpass';
+          bassFilter.frequency.setValueAtTime(
+            420 + this.proctorCorruption * 55,
+            now
+          );
+          bassGain.gain.setValueAtTime(0.055 * mVol, now);
+          bassGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.92);
+          bassOsc.connect(bassFilter);
+          bassFilter.connect(bassGain);
+          bassGain.connect(ctx.destination);
+          bassOsc.start(now);
+          bassOsc.stop(now + dur + 0.01);
+        }
+
+        // Upbeat driving arcade arpeggio
+        const arpFreq = PROCTOR_ARP_PATTERN[step];
+        const arpOsc = ctx.createOscillator();
+        const arpGain = ctx.createGain();
+        arpOsc.type = step % 2 === 0 ? 'triangle' : 'square';
+        arpOsc.frequency.setValueAtTime(arpFreq, now);
+        arpGain.gain.setValueAtTime(
+          (step % 2 === 0 ? 0.034 : 0.02) * mVol,
+          now
+        );
+        arpGain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.85);
+        arpOsc.connect(arpGain);
+        arpGain.connect(ctx.destination);
+        arpOsc.start(now);
+        arpOsc.stop(now + dur + 0.01);
+      };
+
+      playProctorStep();
+      this.musicTimer = window.setInterval(playProctorStep, stepMs);
+      return;
+    }
 
     const playNextChord = () => {
       if (this.muted || this.musicVolume <= 0.001) {
@@ -481,6 +608,18 @@ class RetroAudioEngine {
       gainLevel: urgent ? 0.07 : 0.04,
     });
     this.playTone(freq, freq * 0.85, 0.045, 'triangle', urgent ? 0.09 : 0.05);
+  }
+
+  playCorruptionSpike(level: number): void {
+    this.playNoiseBurst({
+      durationSec: 0.24,
+      filterType: 'bandpass',
+      freqStart: 1200 + level * 220,
+      freqEnd: 340,
+      q: 2.2,
+      gainLevel: 0.14,
+    });
+    this.playTone(73.42 + level * 9, 146.83 + level * 14, 0.28, 'sawtooth', 0.11);
   }
 }
 

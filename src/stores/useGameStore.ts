@@ -10,6 +10,8 @@ import {
 } from '@/engine/drawEngine';
 import {
   createTimeoutScoringResult,
+  getEntityTimerSeconds,
+  getProctorScoreMultiplier,
   processTabSwitch,
 } from '@/engine/entityEngine';
 import {
@@ -281,6 +283,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       tabSwitchCount: 0,
       entityAwakened: false,
       entityJustAwakened: false,
+      corruptionLevel: 0,
     };
 
     const nextStats: RunStatistics = {
@@ -321,6 +324,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       tabSwitchCount: saved.run.tabSwitchCount ?? 0,
       entityAwakened: saved.run.entityAwakened ?? false,
       entityJustAwakened: saved.run.entityJustAwakened ?? false,
+      corruptionLevel: saved.run.corruptionLevel ?? 0,
     };
     set({
       phase: resumePhase,
@@ -460,6 +464,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const enhancedCardsInDeck = run.permanentDeck.filter(
       (c) => c.enhancement !== 'none'
     ).length;
+    const proctorMultiplier = getProctorScoreMultiplier(
+      Boolean(run.entityAwakened),
+      run.corruptionLevel ?? 0
+    );
     const result = evaluateAnswerScore({
       selectedCards,
       question: run.currentQuestion,
@@ -470,6 +478,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       handsRemainingBeforePlay: run.handsRemaining,
       discardsRemaining: run.discardsRemaining,
       enhancedCardsInDeck,
+      proctorMultiplier,
+      proctorCorruptionLevel: run.corruptionLevel ?? 0,
       rng,
     });
 
@@ -1093,10 +1103,20 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     const outcome = processTabSwitch(
       run.tabSwitchCount ?? 0,
-      Boolean(run.entityAwakened)
+      Boolean(run.entityAwakened),
+      run.corruptionLevel ?? 0
     );
+
+    let nextToast = get().itemToast;
     if (outcome.justAwakened) {
       audioEngine.playEntityAwaken();
+      audioEngine.setMusicMode('proctor', outcome.nextCorruption);
+    } else if (outcome.corruptionIncreased) {
+      audioEngine.playCorruptionSpike(outcome.nextCorruption);
+      audioEngine.setMusicMode('proctor', outcome.nextCorruption);
+      const nextSecs = getEntityTimerSeconds(outcome.nextCorruption);
+      const nextMult = getProctorScoreMultiplier(true, outcome.nextCorruption);
+      nextToast = `CORRUPTION LV.${outcome.nextCorruption}/5 — Clock cut to ${nextSecs}s • Proctor Bonus ×${nextMult}`;
     }
 
     const updatedRun: ActiveRunState = {
@@ -1104,9 +1124,13 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       tabSwitchCount: outcome.nextCount,
       entityAwakened: outcome.awakened,
       entityJustAwakened: outcome.justAwakened || run.entityJustAwakened,
+      corruptionLevel: outcome.nextCorruption,
     };
     persistState(phase, updatedRun);
-    set({ run: updatedRun });
+    set({
+      run: updatedRun,
+      itemToast: nextToast,
+    });
   },
 
   acknowledgeEntityAwakening: () => {
@@ -1126,7 +1150,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       return;
     }
 
-    const result = createTimeoutScoringResult(run.currentQuestion);
+    const timerSeconds = getEntityTimerSeconds(run.corruptionLevel ?? 0);
+    const result = createTimeoutScoringResult(
+      run.currentQuestion,
+      timerSeconds
+    );
     audioEngine.playIncorrect();
 
     const nextHands = Math.max(0, run.handsRemaining - 1);

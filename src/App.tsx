@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   type BackdropMood,
   BroadcastBackdrop,
@@ -13,6 +13,7 @@ import { ShopScreen } from '@/screens/Shop/ShopScreen';
 import { WardrobeModal } from '@/screens/Wardrobe/WardrobeModal';
 import { useGameStore } from '@/stores/useGameStore';
 import { resolveSeasonTheme } from '@/theme/seasonalThemes';
+import { audioEngine } from '@/utilities/audioEngine';
 
 export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -74,6 +75,14 @@ export function App() {
     phase === 'round_won' ||
     phase === 'shop';
   const entityActive = Boolean(isInActiveRun && run?.entityAwakened);
+  const entityCorruption = run?.corruptionLevel ?? 0;
+
+  useEffect(() => {
+    audioEngine.setMusicMode(
+      entityActive ? 'proctor' : 'ambient',
+      entityCorruption
+    );
+  }, [entityActive, entityCorruption]);
 
   const backdropMood: BackdropMood = useMemo(() => {
     if (phase === 'run_victory' || phase === 'round_won') return 'victory';
@@ -107,6 +116,7 @@ export function App() {
     <div
       data-season={activeSeasonTheme.id}
       data-entity={entityActive ? 'active' : undefined}
+      data-corruption={entityActive ? String(entityCorruption) : undefined}
       className={`relative min-h-screen w-full text-[#F2E8D5] ${
         shaking ? 'screen-shake-active' : ''
       }`}

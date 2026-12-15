@@ -23,7 +23,7 @@ import { StageHeader } from '@/components/gameplay/StageHeader';
 import { UseConsumableModal } from '@/components/gameplay/UseConsumableModal';
 import { InteractiveTutorial } from '@/components/tutorial/InteractiveTutorial';
 import { detectCombinations } from '@/engine/combinationEngine';
-import { ENTITY_TIMER_SECONDS } from '@/engine/entityEngine';
+import { getEntityTimerSeconds } from '@/engine/entityEngine';
 import { RoundTransitionModal } from '@/screens/Results/RoundTransitionModal';
 import type { SeasonThemeConfig } from '@/theme/seasonalThemes';
 import type {
@@ -117,7 +117,9 @@ export function GameplayScreen({
   const [inspectedScholarIndex, setInspectedScholarIndex] = useState<
     number | null
   >(null);
-  const [secondsLeft, setSecondsLeft] = useState(ENTITY_TIMER_SECONDS);
+  const corruptionLevel = run.corruptionLevel ?? 0;
+  const entityTimerMax = getEntityTimerSeconds(corruptionLevel);
+  const [secondsLeft, setSecondsLeft] = useState(entityTimerMax);
 
   const leftTabAtRef = useRef<number | null>(null);
   const lastTabCountedAtRef = useRef<number>(0);
@@ -281,11 +283,16 @@ export function GameplayScreen({
     };
   }, [phase, onRecordTabSwitch]);
 
-  // Reset 30-second countdown whenever question changes or entity awakens
+  // Reset countdown whenever question changes or entity awakens
   useEffect(() => {
-    setSecondsLeft(ENTITY_TIMER_SECONDS);
+    setSecondsLeft(entityTimerMax);
     expiredKeyRef.current = null;
   }, [run.currentQuestion?.id, run.entityAwakened, run.handsRemaining]);
+
+  // Immediately tighten active countdown if Corruption escalates mid-question
+  useEffect(() => {
+    setSecondsLeft((prev) => Math.min(prev, entityTimerMax));
+  }, [entityTimerMax]);
 
   // 30-second per-question timer once The Proctor awakens
   useEffect(() => {
@@ -408,7 +415,8 @@ export function GameplayScreen({
             revealedClue={run.revealedClue}
             entityAwakened={Boolean(run.entityAwakened)}
             entitySecondsLeft={secondsLeft}
-            entityTimerMax={ENTITY_TIMER_SECONDS}
+            entityTimerMax={entityTimerMax}
+            corruptionLevel={corruptionLevel}
             reducedMotion={settings.reducedMotion}
             onSkipQuestion={onSkipQuestion}
           />
@@ -442,6 +450,7 @@ export function GameplayScreen({
             entityAwakened={Boolean(run.entityAwakened)}
             entitySecondsLeft={secondsLeft}
             tabSwitchCount={run.tabSwitchCount ?? 0}
+            corruptionLevel={corruptionLevel}
             onRemoveCard={onToggleCard}
             onMoveCard={onMoveSelected}
           />
@@ -458,6 +467,8 @@ export function GameplayScreen({
           cardSetId={settings.equippedCardSet}
           disabled={phase !== 'playing'}
           reducedMotion={settings.reducedMotion}
+          entityAwakened={Boolean(run.entityAwakened)}
+          corruptionLevel={corruptionLevel}
           onToggleCard={onToggleCard}
           onSubmitAnswer={onSubmitAnswer}
           onDiscard={onDiscard}
@@ -643,7 +654,7 @@ export function GameplayScreen({
       <EntityAwakenOverlay
         open={Boolean(run.entityJustAwakened)}
         tabSwitchCount={run.tabSwitchCount ?? 5}
-        timerSeconds={ENTITY_TIMER_SECONDS}
+        timerSeconds={entityTimerMax}
         onAcknowledge={onAcknowledgeEntity}
       />
     </div>

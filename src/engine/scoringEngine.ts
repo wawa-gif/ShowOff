@@ -23,6 +23,8 @@ export interface EvaluateScoreParams {
   handsRemainingBeforePlay?: number;
   discardsRemaining?: number;
   enhancedCardsInDeck?: number;
+  proctorMultiplier?: number;
+  proctorCorruptionLevel?: number;
   rng?: SeededRNG;
 }
 
@@ -47,6 +49,8 @@ export function evaluateAnswerScore({
   handsRemainingBeforePlay = 1,
   discardsRemaining = 0,
   enhancedCardsInDeck = 0,
+  proctorMultiplier = 1,
+  proctorCorruptionLevel = 0,
   rng,
 }: EvaluateScoreParams): ScoringResult {
   const validation = validateAnswer(selectedCards, question);
@@ -348,6 +352,26 @@ export function evaluateAnswerScore({
         multiplierTotal: multiplier,
       });
     }
+  }
+
+  // 5b. Proctor Symbiote Risk-Reward Bonus
+  if (proctorMultiplier > 1) {
+    multiplicativeFactor *= proctorMultiplier;
+    multiplier = Number(
+      ((baseMultiplier + additiveBonusMult) * multiplicativeFactor).toFixed(2)
+    );
+    steps.push({
+      id: 'step_proctor_gaze',
+      kind: 'proctor',
+      label:
+        proctorCorruptionLevel > 0
+          ? `Proctor Corruption Lv.${proctorCorruptionLevel}`
+          : "The Proctor's Gaze",
+      detail: `x${proctorMultiplier} Mult`,
+      multiplyMult: proctorMultiplier,
+      knowledgeTotal: knowledgePoints,
+      multiplierTotal: multiplier,
+    });
   }
 
   // 6. Final Score

@@ -1113,6 +1113,109 @@
   animation: symbiote-ooze-pulse 3.2s ease-in-out infinite;
 }
 
+/* Escalating Symbiote Corruption Effects */
+.corrupt-text-chromatic {
+  text-shadow:
+    -1.5px 0 rgba(239, 68, 68, 0.8),
+    1.5px 0 rgba(85, 221, 224, 0.55);
+}
+
+[data-corruption='3'] .corrupt-text-chromatic,
+[data-corruption='4'] .corrupt-text-chromatic,
+[data-corruption='5'] .corrupt-text-chromatic {
+  text-shadow:
+    -2.5px 0 rgba(239, 68, 68, 0.92),
+    2.5px 0 rgba(85, 221, 224, 0.7),
+    0 0 10px rgba(220, 38, 38, 0.45);
+}
+
+@keyframes corrupt-word-jitter {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(-1px, 1px, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(1.5px, -1px, 0) rotate(1.8deg);
+  }
+  75% {
+    transform: translate3d(-0.5px, -1.5px, 0) rotate(-1deg);
+  }
+}
+
+.corrupt-word-jitter {
+  display: inline-block;
+  animation: corrupt-word-jitter 0.45s steps(2, end) infinite;
+}
+
+@keyframes corrupt-redact-pulse {
+  0%,
+  38%,
+  100% {
+    background-color: rgba(153, 27, 27, 0.25);
+    color: inherit;
+  }
+  58%,
+  80% {
+    background-color: #090102;
+    color: rgba(254, 202, 202, 0.16);
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.5);
+  }
+}
+
+.corrupt-word-redact {
+  border-radius: 2px;
+  padding: 0 2px;
+  animation: corrupt-redact-pulse 2.7s ease-in-out infinite;
+}
+
+@keyframes corrupt-blur-wave {
+  0%,
+  35%,
+  100% {
+    filter: blur(0px);
+  }
+  65%,
+  82% {
+    filter: blur(2.6px);
+  }
+}
+
+.corrupt-word-blur {
+  display: inline-block;
+  animation: corrupt-blur-wave 2.3s ease-in-out infinite;
+}
+
+@keyframes corrupt-scan-slide {
+  0% {
+    transform: translateY(-120%);
+  }
+  100% {
+    transform: translateY(380%);
+  }
+}
+
+.corrupt-scan-tear {
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(239, 68, 68, 0.24) 48%,
+    rgba(254, 202, 202, 0.12) 52%,
+    transparent 100%
+  );
+  animation: corrupt-scan-slide 3.2s linear infinite;
+}
+
+.corrupt-card-taint {
+  box-shadow:
+    inset 0 0 18px rgba(127, 29, 29, 0.65),
+    0 6px 14px rgba(153, 27, 27, 0.55) !important;
+  border-color: #991b1b !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,7 +1,10 @@
 import { AlertOctagon, Eye } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { getEntityWhisper } from '@/engine/entityEngine';
+import {
+  getEntityWhisper,
+  getProctorScoreMultiplier,
+} from '@/engine/entityEngine';
 
 interface GazeOffset {
   x: number;
@@ -117,15 +120,19 @@ function usePointerGaze(reducedMotion: boolean): GazeOffset {
 
 interface SymbiotePlaymatWrapProps {
   secondsLeft: number;
+  corruptionLevel?: number;
   reducedMotion?: boolean;
 }
 
 export function SymbiotePlaymatWrap({
   secondsLeft,
+  corruptionLevel = 0,
   reducedMotion = false,
 }: SymbiotePlaymatWrapProps) {
   const gaze = usePointerGaze(reducedMotion);
-  const urgent = secondsLeft <= 10;
+  const urgent = secondsLeft <= 10 || corruptionLevel >= 4;
+  const heavy = corruptionLevel >= 4;
+  const edgeSpread = corruptionLevel >= 2;
 
   return (
     <div
@@ -183,6 +190,7 @@ export function SymbiotePlaymatWrap({
           className={`h-[56px] w-[200px] sm:h-[66px] sm:w-[238px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.9)] ${
             reducedMotion ? '' : 'symbiote-tendril-a'
           }`}
+          style={heavy && !reducedMotion ? { animationDuration: '2.6s' } : undefined}
         >
           {/* Side spreading liquid arms */}
           <path
@@ -447,6 +455,251 @@ export function SymbiotePlaymatWrap({
           />
         </svg>
       </div>
+
+      {/* Extra Side-Edge Watching Symbiote Clusters at Corruption Lv.2+ */}
+      {edgeSpread && (
+        <>
+          <div className="absolute top-1/2 -left-2.5 -translate-y-1/2">
+            <svg
+              viewBox="0 0 54 90"
+              className={`h-[68px] w-[42px] drop-shadow-[2px_0_8px_rgba(0,0,0,0.9)] ${
+                reducedMotion ? '' : 'symbiote-tendril-b'
+              }`}
+            >
+              <path
+                d="M 2 6 C 24 14, 34 28, 48 34 C 32 42, 26 48, 36 56 C 24 62, 16 74, 2 84 Z"
+                fill="#060103"
+                stroke="#B91C1C"
+                strokeWidth="1.2"
+              />
+              <SymbioteEye
+                cx={18}
+                cy={44}
+                rx={6.5}
+                ry={4.8}
+                gaze={gaze}
+                urgent={urgent}
+                tiltDeg={8}
+                blinkDuration="3.9s"
+                blinkDelay="0.7s"
+                reducedMotion={reducedMotion}
+              />
+            </svg>
+          </div>
+          <div className="absolute top-1/2 -right-2.5 -translate-y-1/2">
+            <svg
+              viewBox="0 0 54 90"
+              className={`h-[68px] w-[42px] drop-shadow-[-2px_0_8px_rgba(0,0,0,0.9)] ${
+                reducedMotion ? '' : 'symbiote-tendril-c'
+              }`}
+            >
+              <path
+                d="M 52 6 C 30 14, 20 28, 6 34 C 22 42, 28 48, 18 56 C 30 62, 38 74, 52 84 Z"
+                fill="#060103"
+                stroke="#B91C1C"
+                strokeWidth="1.2"
+              />
+              <SymbioteEye
+                cx={36}
+                cy={44}
+                rx={6.5}
+                ry={4.8}
+                gaze={gaze}
+                urgent={urgent}
+                tiltDeg={-8}
+                blinkDuration="4.2s"
+                blinkDelay="2.1s"
+                reducedMotion={reducedMotion}
+              />
+            </svg>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+interface BoardTendrilsProps {
+  corruptionLevel: number;
+  reducedMotion?: boolean;
+}
+
+export function SymbioteQuestionTendrils({
+  corruptionLevel,
+  reducedMotion = false,
+}: BoardTendrilsProps) {
+  const gaze = usePointerGaze(reducedMotion);
+  const urgent = corruptionLevel >= 4;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -inset-1.5 z-20 select-none overflow-visible"
+    >
+      {/* Top-Left creeping question-board tendrils */}
+      <div className="absolute -top-1.5 -left-1.5">
+        <svg
+          viewBox="0 0 110 80"
+          className={`h-[52px] w-[72px] sm:h-[64px] sm:w-[88px] drop-shadow-[0_4px_10px_rgba(0,0,0,0.9)] ${
+            reducedMotion ? '' : 'symbiote-tendril-a'
+          }`}
+        >
+          <path
+            d="M 2 2 C 36 2, 74 6, 98 18 C 66 20, 48 16, 36 28 C 46 38, 60 44, 62 56 C 42 50, 32 42, 22 46 C 14 60, 12 70, 4 78 Z"
+            fill="#060103"
+            stroke="#B91C1C"
+            strokeWidth="1.2"
+          />
+          {corruptionLevel >= 3 && (
+            <SymbioteEye
+              cx={28}
+              cy={20}
+              rx={6.4}
+              ry={4.6}
+              gaze={gaze}
+              urgent={urgent}
+              tiltDeg={-12}
+              blinkDuration="4.3s"
+              blinkDelay="0.5s"
+              reducedMotion={reducedMotion}
+            />
+          )}
+        </svg>
+      </div>
+
+      {/* Top-Right creeping question-board tendrils */}
+      <div className="absolute -top-1.5 -right-1.5">
+        <svg
+          viewBox="0 0 110 80"
+          className={`h-[52px] w-[72px] sm:h-[64px] sm:w-[88px] drop-shadow-[0_4px_10px_rgba(0,0,0,0.9)] ${
+            reducedMotion ? '' : 'symbiote-tendril-b'
+          }`}
+        >
+          <path
+            d="M 108 2 C 74 2, 36 6, 12 18 C 44 20, 62 16, 74 28 C 64 38, 50 44, 48 56 C 68 50, 78 42, 88 46 C 96 60, 98 70, 106 78 Z"
+            fill="#060103"
+            stroke="#B91C1C"
+            strokeWidth="1.2"
+          />
+          {corruptionLevel >= 3 && (
+            <SymbioteEye
+              cx={82}
+              cy={20}
+              rx={6.4}
+              ry={4.6}
+              gaze={gaze}
+              urgent={urgent}
+              tiltDeg={12}
+              blinkDuration="4.8s"
+              blinkDelay="1.8s"
+              reducedMotion={reducedMotion}
+            />
+          )}
+        </svg>
+      </div>
+
+      {/* Bottom creeping filament along LED rim at Lv.3+ */}
+      {corruptionLevel >= 3 && (
+        <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2">
+          <svg
+            viewBox="0 0 220 32"
+            className={`h-[24px] w-[170px] sm:w-[210px] ${
+              reducedMotion ? '' : 'symbiote-tendril-c'
+            }`}
+          >
+            <path
+              d="M 8 30 C 48 20, 78 28, 110 12 C 142 28, 172 20, 212 30 Z"
+              fill="#070103"
+              stroke="#991B1B"
+              strokeWidth="1"
+            />
+            {corruptionLevel >= 5 && (
+              <SymbioteEye
+                cx={110}
+                cy={21}
+                rx={7}
+                ry={4.5}
+                gaze={gaze}
+                urgent
+                blinkDuration="3.6s"
+                reducedMotion={reducedMotion}
+              />
+            )}
+          </svg>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SymbioteHandTendrils({
+  corruptionLevel,
+  reducedMotion = false,
+}: BoardTendrilsProps) {
+  const gaze = usePointerGaze(reducedMotion);
+  const urgent = corruptionLevel >= 4;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -inset-1.5 z-20 select-none overflow-visible"
+    >
+      <div className="absolute -top-1.5 -left-1.5">
+        <svg
+          viewBox="0 0 90 70"
+          className={`h-[48px] w-[62px] ${
+            reducedMotion ? '' : 'symbiote-tendril-b'
+          }`}
+        >
+          <path
+            d="M 2 2 C 32 2, 62 6, 80 18 C 52 22, 34 22, 26 40 C 16 50, 12 58, 4 66 Z"
+            fill="#060103"
+            stroke="#991B1B"
+            strokeWidth="1.2"
+          />
+          {corruptionLevel >= 4 && (
+            <SymbioteEye
+              cx={26}
+              cy={18}
+              rx={5.8}
+              ry={4.2}
+              gaze={gaze}
+              urgent={urgent}
+              blinkDuration="4.4s"
+              blinkDelay="0.8s"
+              reducedMotion={reducedMotion}
+            />
+          )}
+        </svg>
+      </div>
+      <div className="absolute -top-1.5 -right-1.5">
+        <svg
+          viewBox="0 0 90 70"
+          className={`h-[48px] w-[62px] ${
+            reducedMotion ? '' : 'symbiote-tendril-a'
+          }`}
+        >
+          <path
+            d="M 88 2 C 58 2, 28 6, 10 18 C 38 22, 56 22, 64 40 C 74 50, 78 58, 86 66 Z"
+            fill="#060103"
+            stroke="#991B1B"
+            strokeWidth="1.2"
+          />
+          {corruptionLevel >= 4 && (
+            <SymbioteEye
+              cx={64}
+              cy={18}
+              rx={5.8}
+              ry={4.2}
+              gaze={gaze}
+              urgent={urgent}
+              blinkDuration="4.9s"
+              blinkDelay="2.2s"
+              reducedMotion={reducedMotion}
+            />
+          )}
+        </svg>
+      </div>
     </div>
   );
 }
@@ -455,6 +708,7 @@ interface DealerEntityProps {
   secondsLeft: number;
   tabSwitchCount: number;
   hasSelection: boolean;
+  corruptionLevel?: number;
   reducedMotion?: boolean;
 }
 
@@ -462,9 +716,16 @@ export function DealerEntity({
   secondsLeft,
   tabSwitchCount,
   hasSelection,
+  corruptionLevel = 0,
 }: DealerEntityProps) {
-  const urgent = secondsLeft <= 10;
-  const whisper = getEntityWhisper(secondsLeft, tabSwitchCount, hasSelection);
+  const urgent = secondsLeft <= 10 || corruptionLevel >= 4;
+  const whisper = getEntityWhisper(
+    secondsLeft,
+    tabSwitchCount,
+    hasSelection,
+    corruptionLevel
+  );
+  const proctorMult = getProctorScoreMultiplier(true, corruptionLevel);
 
   return (
     <div
@@ -472,7 +733,7 @@ export function DealerEntity({
       aria-live="polite"
     >
       <div
-        className={`flex max-w-xl items-center gap-2 rounded-[4px] border px-3 py-1 text-center shadow-[0_4px_16px_rgba(0,0,0,0.82)] ${
+        className={`flex max-w-2xl flex-wrap items-center justify-center gap-2 rounded-[4px] border px-3 py-1 text-center shadow-[0_4px_16px_rgba(0,0,0,0.82)] ${
           urgent
             ? 'border-[#EF4444] bg-[#2D070C]/95 text-[#FEE2E2]'
             : 'border-[#991B1B]/85 bg-[#0D0204]/95 text-[#FCA5A5]'
@@ -483,6 +744,9 @@ export function DealerEntity({
           THE PROCTOR:
         </span>
         <span className="text-xs italic text-[#FEE2E2]/95">{whisper}</span>
+        <span className="font-mono-num rounded-[2px] border border-[#EF4444]/60 bg-[#450A0A] px-1.5 py-0.5 text-[10px] font-bold text-[#F5C451]">
+          LV.{corruptionLevel}/5 • ×{proctorMult}
+        </span>
       </div>
     </div>
   );

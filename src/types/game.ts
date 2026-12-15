@@ -96,6 +96,7 @@ export type ScoringStepKind =
   | 'card_enhancement'
   | 'combination'
   | 'scholar'
+  | 'proctor'
   | 'final';
 
 export interface ScoringStep {
@@ -342,6 +343,7 @@ export interface ActiveRunState {
   tabSwitchCount?: number;
   entityAwakened?: boolean;
   entityJustAwakened?: boolean;
+  corruptionLevel?: number;
 }
 
 export interface PersistedSaveData {

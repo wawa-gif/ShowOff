@@ -26,6 +26,7 @@ interface AnswerTrayProps {
   entityAwakened?: boolean;
   entitySecondsLeft?: number;
   tabSwitchCount?: number;
+  corruptionLevel?: number;
   onRemoveCard: (cardId: string) => void;
   onMoveCard: (fromIndex: number, toIndex: number) => void;
 }
@@ -40,6 +41,7 @@ export function AnswerTray({
   entityAwakened = false,
   entitySecondsLeft = ENTITY_TIMER_SECONDS,
   tabSwitchCount = 0,
+  corruptionLevel = 0,
   onRemoveCard,
   onMoveCard,
 }: AnswerTrayProps) {
@@ -61,6 +63,7 @@ export function AnswerTray({
       {entityAwakened && (
         <SymbiotePlaymatWrap
           secondsLeft={entitySecondsLeft}
+          corruptionLevel={corruptionLevel}
           reducedMotion={reducedMotion}
         />
       )}
@@ -173,6 +176,7 @@ export function AnswerTray({
             secondsLeft={entitySecondsLeft}
             tabSwitchCount={tabSwitchCount}
             hasSelection={selectedCards.length > 0}
+            corruptionLevel={corruptionLevel}
             reducedMotion={reducedMotion}
           />
         )}

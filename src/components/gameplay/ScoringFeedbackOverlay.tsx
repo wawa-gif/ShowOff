@@ -36,7 +36,11 @@ interface ScoringFeedbackOverlayProps {
 function getSoundKindForStep(step: ScoringStep): ScorePopKind {
   if (step.kind === 'combination') return 'combo';
   if (step.kind === 'final') return 'final';
-  if (step.kind === 'card_enhancement' || step.kind === 'scholar') {
+  if (
+    step.kind === 'card_enhancement' ||
+    step.kind === 'scholar' ||
+    step.kind === 'proctor'
+  ) {
     return step.deltaMult || step.multiplyMult ? 'mult' : 'points';
   }
   return 'points';
@@ -263,14 +267,26 @@ export function ScoringFeedbackOverlay({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                 className={`rounded-[3px] border px-2.5 py-1.5 text-xs ${
-                  step.id === currentStep?.id
-                    ? 'border-[#55DDE0] bg-[#1C2A3D]'
-                    : 'border-[#413363] bg-[#101521]'
+                  step.kind === 'proctor'
+                    ? 'border-[#EF4444] bg-[#2D070C]'
+                    : step.id === currentStep?.id
+                      ? 'border-[#55DDE0] bg-[#1C2A3D]'
+                      : 'border-[#413363] bg-[#101521]'
                 }`}
               >
-                <div className="font-semibold text-[#F2E8D5]">{step.label}</div>
+                <div
+                  className={`font-semibold ${
+                    step.kind === 'proctor' ? 'text-[#FEE2E2]' : 'text-[#F2E8D5]'
+                  }`}
+                >
+                  {step.label}
+                </div>
                 {step.detail && (
-                  <div className="font-mono-num text-[11px] text-[#55DDE0]">
+                  <div
+                    className={`font-mono-num text-[11px] ${
+                      step.kind === 'proctor' ? 'text-[#F5C451]' : 'text-[#55DDE0]'
+                    }`}
+                  >
                     {step.detail}
                   </div>
                 )}

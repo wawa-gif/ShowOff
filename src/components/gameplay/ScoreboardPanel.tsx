@@ -14,6 +14,11 @@ import {
   SeasonalGarlandBar,
 } from '@/components/common/SeasonalDecor';
 import { ScoringGuideBook } from '@/components/gameplay/ScoringGuideBook';
+import {
+  ENTITY_MAX_CORRUPTION,
+  getEntityTimerSeconds,
+  getProctorScoreMultiplier,
+} from '@/engine/entityEngine';
 import type { SeasonThemeConfig } from '@/theme/seasonalThemes';
 import type {
   ActiveRunState,
@@ -49,6 +54,12 @@ export function ScoreboardPanel({
     Math.round((run.roundScore / Math.max(1, run.roundConfig.targetScore)) * 100)
   );
   const multValue = previewCombo ? previewCombo.multiplier : 0;
+  const corruptionLevel = run.corruptionLevel ?? 0;
+  const proctorMult = getProctorScoreMultiplier(
+    Boolean(run.entityAwakened),
+    corruptionLevel
+  );
+  const timerSecs = getEntityTimerSeconds(corruptionLevel);
   const isFinalExam = run.roundConfig.roundType === 'final_exam';
 
   return (
@@ -224,8 +235,13 @@ export function ScoreboardPanel({
               <div className="mt-2 text-center font-mono-num text-sm text-[#B8AED1]">
                 Est. Yield:{' '}
                 <span className="font-bold text-[#F5C451]">
-                  {(previewKnowledge * multValue).toLocaleString()}
+                  {Math.round(previewKnowledge * multValue * proctorMult).toLocaleString()}
                 </span>
+                {run.entityAwakened && (
+                  <span className="ml-1.5 rounded-[2px] border border-[#EF4444]/60 bg-[#450A0A] px-1.5 py-0.5 text-[10px] font-bold text-[#FCA5A5]">
+                    ×{proctorMult} Proctor
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -322,13 +338,25 @@ export function ScoreboardPanel({
           }`}
         >
           {run.entityAwakened ? (
-            <div className="flex items-center justify-between gap-2 text-[#FECACA]">
-              <span className="font-mono-num text-xs font-bold uppercase text-[#EF4444]">
-                PROCTOR ACTIVE · 30s
-              </span>
-              <span className="font-mono-num whitespace-nowrap text-xs font-bold text-[#F5C451]">
-                Streak {run.streak}
-              </span>
+            <div className="space-y-1.5 text-[#FECACA]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-num text-xs font-bold uppercase text-[#EF4444]">
+                  CORRUPTION LV.{corruptionLevel}/{ENTITY_MAX_CORRUPTION}
+                </span>
+                <span className="font-mono-num whitespace-nowrap text-xs font-bold text-[#F5C451]">
+                  {timerSecs}s • ×{proctorMult}
+                </span>
+              </div>
+              <div className="flex items-center gap-1" aria-hidden="true">
+                {Array.from({ length: ENTITY_MAX_CORRUPTION }).map((_, i) => (
+                  <span
+                    key={i}
+                    className={`h-1.5 flex-1 rounded-[2px] ${
+                      i < corruptionLevel ? 'bg-[#EF4444]' : 'bg-[#450A0A]'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           ) : isFinalExam ? (
             <div className="flex items-start gap-2 text-[#EF6461]">

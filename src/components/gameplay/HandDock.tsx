@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
+import { SymbioteHandTendrils } from '@/components/gameplay/DealerEntity';
 import balance from '@/data/balance.json';
 import { getPlaymat } from '@/theme/cosmetics';
 import type {
@@ -29,6 +30,8 @@ interface HandDockProps {
   cardSetId: CardSetId;
   disabled: boolean;
   reducedMotion: boolean;
+  entityAwakened?: boolean;
+  corruptionLevel?: number;
   onToggleCard: (cardId: string) => void;
   onSubmitAnswer: () => void;
   onDiscard: () => void;
@@ -75,6 +78,8 @@ export function HandDock({
   cardSetId,
   disabled,
   reducedMotion,
+  entityAwakened = false,
+  corruptionLevel = 0,
   onToggleCard,
   onSubmitAnswer,
   onDiscard,
@@ -136,11 +141,15 @@ export function HandDock({
               selectionOrder={isSelected ? orderIdx + 1 : undefined}
               disabled={disabled}
               reducedMotion={reducedMotion}
-              className={
+              className={`${
                 mobileRow
                   ? ''
                   : 'first:ml-0 sm:-ml-[16px] lg:-ml-[22px] xl:-ml-[14px] 2xl:-ml-[8px]'
-              }
+              } ${
+                entityAwakened && corruptionLevel >= 4 && globalIdx % 3 === 0
+                  ? 'corrupt-card-taint'
+                  : ''
+              }`}
               onClick={() => onToggleCard(card.id)}
             />
           );
@@ -150,7 +159,13 @@ export function HandDock({
   };
 
   return (
-    <div className={`${playmat.railClass} rounded-[10px] p-2.5 sm:p-3.5`}>
+    <div className={`${playmat.railClass} relative rounded-[10px] p-2.5 sm:p-3.5`}>
+      {entityAwakened && corruptionLevel >= 2 && (
+        <SymbioteHandTendrils
+          corruptionLevel={corruptionLevel}
+          reducedMotion={reducedMotion}
+        />
+      )}
       {/* Sort, Customize Playmat/Cards & Deck Controls */}
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div className="flex items-center gap-1.5">

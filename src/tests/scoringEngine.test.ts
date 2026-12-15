@@ -208,4 +208,26 @@ describe('scoringEngine', () => {
     expect(res.finalMultiplier).toBe(56);
     expect(res.finalScore).toBe(8736);
   });
+
+  it('applies The Proctor risk-reward score multiplier scaled with corruption', () => {
+    const cards = [
+      createLetterCard('1', 'I', 'hearts'),
+      createLetterCard('2', 'N', 'hearts'),
+      createLetterCard('3', 'C', 'hearts'),
+      createLetterCard('4', 'A', 'hearts'),
+    ];
+
+    const res = evaluateAnswerScore({
+      selectedCards: cards,
+      question: Q_MEDIUM,
+      handSize: 10,
+      proctorMultiplier: 2.5,
+      proctorCorruptionLevel: 5,
+    });
+
+    // KP: 111, Flush 5x * 2.5 (Proctor Lv.5) = 12.5 => round(111 * 12.5) = 1388
+    expect(res.finalMultiplier).toBe(12.5);
+    expect(res.finalScore).toBe(1388);
+    expect(res.steps.some((s) => s.kind === 'proctor')).toBe(true);
+  });
 });

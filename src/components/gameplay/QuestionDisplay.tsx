@@ -1,7 +1,12 @@
 import { Clock, Flame, Lightbulb } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect } from 'react';
-import { ENTITY_TIMER_SECONDS } from '@/engine/entityEngine';
+import { useEffect, useMemo, useState } from 'react';
+import { SymbioteQuestionTendrils } from '@/components/gameplay/DealerEntity';
+import {
+  ENTITY_TIMER_SECONDS,
+  getWordCorruptionEffects,
+  glitchWordDisplay,
+} from '@/engine/entityEngine';
 import type { Difficulty, TriviaQuestion } from '@/types/game';
 import { audioEngine } from '@/utilities/audioEngine';
 
@@ -16,6 +21,7 @@ interface QuestionDisplayProps {
   entityAwakened?: boolean;
   entitySecondsLeft?: number;
   entityTimerMax?: number;
+  corruptionLevel?: number;
   reducedMotion?: boolean;
   onSkipQuestion?: () => void;
 }
@@ -54,9 +60,11 @@ export function QuestionDisplay({
   entityAwakened = false,
   entitySecondsLeft = ENTITY_TIMER_SECONDS,
   entityTimerMax = ENTITY_TIMER_SECONDS,
+  corruptionLevel = 0,
   reducedMotion = false,
   onSkipQuestion,
 }: QuestionDisplayProps) {
+  const [glitchTick, setGlitchTick] = useState(0);
   const diffStyle = DIFFICULTY_STYLES[question.difficulty];
   const leverActive = Boolean(canSkip && skipsRemaining > 0 && onSkipQuestion);
   const timerPct = Math.max(
@@ -65,9 +73,30 @@ export function QuestionDisplay({
   );
   const timerUrgent = entitySecondsLeft <= 10;
 
+  const words = useMemo(
+    () => question.question.split(/\s+/),
+    [question.question]
+  );
+  const activeCorruption = entityAwakened ? corruptionLevel : 0;
+  const wordModes = useMemo(
+    () => getWordCorruptionEffects(words, question.id, activeCorruption),
+    [words, question.id, activeCorruption]
+  );
+
   useEffect(() => {
     audioEngine.playSlotReelSpin();
   }, [question.id]);
+
+  useEffect(() => {
+    if (!entityAwakened || corruptionLevel < 5 || reducedMotion) {
+      setGlitchTick(0);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setGlitchTick((prev) => prev + 1);
+    }, 450);
+    return () => window.clearInterval(id);
+  }, [entityAwakened, corruptionLevel, reducedMotion]);
 
   return (
     <div
@@ -75,7 +104,20 @@ export function QuestionDisplay({
       className="relative flex items-stretch gap-1.5 sm:gap-2"
     >
       {/* Authentic Vegas Casino Slot-Machine Cabinet */}
-      <section className="vegas-slot-chassis relative flex-1 overflow-hidden rounded-[10px] p-3 sm:p-3.5">
+      <div className="relative flex-1">
+        {entityAwakened && corruptionLevel >= 1 && (
+          <SymbioteQuestionTendrils
+            corruptionLevel={corruptionLevel}
+            reducedMotion={reducedMotion}
+          />
+        )}
+        <section
+          className={`vegas-slot-chassis relative h-full overflow-hidden rounded-[10px] p-3 sm:p-3.5 ${
+            entityAwakened && corruptionLevel >= 1
+              ? 'ring-2 ring-[#EF4444]/70'
+              : ''
+          }`}
+        >
         {/* Arched Marquee Crown Plate */}
         <div className="vegas-slot-crown mb-2 flex items-center justify-between gap-2 rounded-[5px] px-3.5 py-1.5">
           <div className="flex items-center gap-2">
@@ -99,19 +141,26 @@ export function QuestionDisplay({
 
           <div className="flex items-center gap-1.5">
             {entityAwakened && (
-              <div
-                aria-live="polite"
-                className={`inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 font-mono-num text-xs font-extrabold ${
-                  timerUrgent
-                    ? 'border-[#EF4444] bg-[#991B1B] text-white animate-pulse'
-                    : 'border-[#EF4444]/80 bg-[#29050B] text-[#FCA5A5]'
-                }`}
-              >
-                <Clock className="h-3.5 w-3.5 text-[#EF4444]" />
-                <span>
-                  00:{String(Math.max(0, entitySecondsLeft)).padStart(2, '0')}
-                </span>
-              </div>
+              <>
+                {corruptionLevel > 0 && (
+                  <span className="rounded-[3px] border border-[#EF4444]/60 bg-[#450A0A] px-1.5 py-0.5 font-mono-num text-[10px] font-bold uppercase text-[#F5C451]">
+                    CORRUPT {corruptionLevel}/5
+                  </span>
+                )}
+                <div
+                  aria-live="polite"
+                  className={`inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 font-mono-num text-xs font-extrabold ${
+                    timerUrgent
+                      ? 'border-[#EF4444] bg-[#991B1B] text-white animate-pulse'
+                      : 'border-[#EF4444]/80 bg-[#29050B] text-[#FCA5A5]'
+                  }`}
+                >
+                  <Clock className="h-3.5 w-3.5 text-[#EF4444]" />
+                  <span>
+                    00:{String(Math.max(0, entitySecondsLeft)).padStart(2, '0')}
+                  </span>
+                </div>
+              </>
             )}
             {question.hint && (
               <span
@@ -222,6 +271,12 @@ export function QuestionDisplay({
 
         {/* Illuminated Jackpot Prompt Glass Display */}
         <div className="vegas-led-screen relative overflow-hidden rounded-[5px] px-5 py-3.5 sm:px-7 sm:py-4 text-center">
+          {entityAwakened && corruptionLevel >= 2 && !reducedMotion && (
+            <div
+              aria-hidden="true"
+              className="corrupt-scan-tear absolute inset-x-0 top-0 z-20 h-12"
+            />
+          )}
           <span
             aria-hidden="true"
             className="pointer-events-none absolute top-1 left-1 h-1 w-1 rounded-full bg-[#C89B3C]/65"
@@ -238,9 +293,46 @@ export function QuestionDisplay({
               duration: reducedMotion ? 0 : 0.22,
               delay: reducedMotion ? 0 : 0.12,
             }}
-            className="mx-auto max-w-4xl text-lg sm:text-xl xl:text-2xl font-bold leading-snug text-[#F2E8D5]"
+            className={`relative z-10 mx-auto max-w-4xl text-lg sm:text-xl xl:text-2xl font-bold leading-snug text-[#F2E8D5] ${
+              activeCorruption >= 1 ? 'corrupt-text-chromatic' : ''
+            }`}
           >
-            {question.question}
+            {activeCorruption >= 1 && !reducedMotion
+              ? words.map((word, idx) => {
+                  const mode = wordModes[idx] ?? 'clean';
+                  const showStatic =
+                    mode === 'glitch' && (glitchTick + idx) % 4 === 1;
+                  const text = showStatic
+                    ? glitchWordDisplay(word, glitchTick + idx)
+                    : word;
+
+                  const modeClass =
+                    mode === 'redact'
+                      ? 'corrupt-word-redact'
+                      : mode === 'jitter'
+                        ? 'corrupt-word-jitter'
+                        : mode === 'blur'
+                          ? 'corrupt-word-blur'
+                          : mode === 'glitch' && showStatic
+                            ? 'text-[#EF4444] tracking-wider'
+                            : '';
+
+                  return (
+                    <span
+                      key={`${question.id}_w_${idx}`}
+                      className={modeClass}
+                      style={
+                        mode === 'redact' || mode === 'blur'
+                          ? { animationDelay: `${(idx % 5) * 0.4}s` }
+                          : undefined
+                      }
+                    >
+                      {text}
+                      {idx < words.length - 1 ? ' ' : ''}
+                    </span>
+                  );
+                })
+              : question.question}
           </motion.h1>
 
           {(revealedHint || revealedClue) && (
@@ -272,7 +364,8 @@ export function QuestionDisplay({
             </div>
           )}
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* Mechanical One-Armed Bandit Pull Lever (sm+ viewports) */}
       <div className="hidden sm:flex items-center">

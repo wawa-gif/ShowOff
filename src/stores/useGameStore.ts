@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import balance from '@/data/balance.json';
 import coreQuestionsRaw from '@/data/questions/coreQuestions.json';
+import { applyConsumableEffect } from '@/engine/consumableEngine';
 import { createStartingDeck, sortCards } from '@/engine/deckEngine';
 import {
   discardAndRedraw,
@@ -14,6 +15,14 @@ import {
 } from '@/engine/progressionEngine';
 import { generateRandomSeedString, SeededRNG } from '@/engine/randomEngine';
 import { evaluateAnswerScore } from '@/engine/scoringEngine';
+import {
+  canPurchaseCard,
+  canPurchaseConsumable,
+  canPurchaseScholar,
+  cloneConsumableInstance,
+  generateShopInventory,
+  getConsumableSellValue,
+} from '@/engine/shopEngine';
 import {
   type CosmeticUnlockNotice,
   getNewlyUnlockedCosmetics,
@@ -131,6 +140,7 @@ interface GameStoreState {
   settings: GameSettings;
   stats: RunStatistics;
   recentUnlocks: CosmeticUnlockNotice[];
+  itemToast: string | null;
 
   // Navigation & Setup
   goToMainMenu: () => void;
@@ -153,6 +163,22 @@ interface GameStoreState {
   skipCurrentQuestion: () => void;
   proceedToNextRound: () => void;
 
+  // Broadcast Store & Inventory Actions
+  openShop: () => void;
+  buyShopScholar: (offerId: string) => void;
+  buyShopConsumable: (offerId: string) => void;
+  buyShopCard: (offerId: string) => void;
+  rerollShop: () => void;
+  sellScholar: (scholarIndex: number) => void;
+  moveScholar: (fromIndex: number, toIndex: number) => void;
+  sellConsumable: (consumableIndex: number) => void;
+  useConsumable: (
+    consumableIndex: number,
+    targetCardId?: string,
+    replacementLetter?: string
+  ) => void;
+  clearItemToast: () => void;
+
   // Settings & Stats
   updateSettings: (partial: Partial<GameSettings>) => void;
   dismissUnlock: (id: string) => void;
@@ -174,6 +200,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   settings: initialSettings,
   stats: loadStatistics(),
   recentUnlocks: [],
+  itemToast: null,
 
   goToMainMenu: () => {
     const saved = loadActiveRun();
@@ -239,6 +266,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       lastPlayedCardIds: [],
       lastScoringResult: null,
       lastRewardBreakdown: null,
+      shop: null,
+      revealedHint: null,
+      revealedClue: null,
     };
 
     const nextStats: RunStatistics = {
@@ -268,10 +298,20 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       saved.phase === 'main_menu' || saved.phase === 'deck_select'
         ? 'playing'
         : saved.phase;
+    const normalizedRun: ActiveRunState = {
+      ...saved.run,
+      scholars: saved.run.scholars ?? [],
+      consumables: saved.run.consumables ?? [],
+      combinationLevels: saved.run.combinationLevels ?? {},
+      shop: saved.run.shop ?? null,
+      revealedHint: saved.run.revealedHint ?? null,
+      revealedClue: saved.run.revealedClue ?? null,
+    };
     set({
       phase: resumePhase,
-      run: saved.run,
+      run: normalizedRun,
       hasSavedRun: true,
+      itemToast: null,
     });
   },
 
@@ -402,6 +442,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     if (selectedCards.length === 0) return;
 
     const rng = SeededRNG.fromState(run.rngState);
+    const enhancedCardsInDeck = run.permanentDeck.filter(
+      (c) => c.enhancement !== 'none'
+    ).length;
     const result = evaluateAnswerScore({
       selectedCards,
       question: run.currentQuestion,
@@ -410,6 +453,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       combinationLevels: run.combinationLevels,
       scholars: run.scholars,
       handsRemainingBeforePlay: run.handsRemaining,
+      discardsRemaining: run.discardsRemaining,
+      enhancedCardsInDeck,
       rng,
     });
 
@@ -423,6 +468,24 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const nextRoundScore = run.roundScore + result.finalScore;
     const nextTotalRunScore = run.totalRunScore + result.finalScore;
     const nextStreak = result.isCorrect ? run.streak + 1 : 0;
+
+    // Update streak-scaling Scholars (e.g. The Perfectionist)
+    const updatedScholars = run.scholars.map((s) => {
+      if (s.condition !== 'streak_scaling') return s;
+      const nextStored = result.isCorrect
+        ? Number(((s.storedValue ?? 1) + s.effectValue).toFixed(2))
+        : 1;
+      return { ...s, storedValue: nextStored };
+    });
+
+    // Remove shattered glass cards from permanentDeck (reinforced cards cannot break)
+    const brokenSet = new Set(result.brokenCardIds);
+    const updatedPermanentDeck =
+      brokenSet.size > 0
+        ? run.permanentDeck.filter(
+            (c) => !brokenSet.has(c.id) || c.enhancement === 'reinforced'
+          )
+        : run.permanentDeck;
 
     // Move played non-temporary cards to discardPile; discard remaining non-temp cards on correct answer
     // Wait: on incorrect answer, keep hand intact (just deselect)? Or recycle played cards and redraw?
@@ -465,6 +528,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       questionsAnsweredInRun: run.questionsAnsweredInRun + 1,
       correctInRun: run.correctInRun + (result.isCorrect ? 1 : 0),
       currency: run.currency + result.currencyEarned,
+      permanentDeck: updatedPermanentDeck,
+      scholars: updatedScholars,
       selectedCardIds: [],
       lastPlayedCardIds: [...run.selectedCardIds],
       lastScoringResult: result,
@@ -564,6 +629,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       currentQuestion: deal.question,
       usedQuestionIds: deal.usedQuestionIds,
       hintsUsedThisQuestion: false,
+      revealedHint: null,
+      revealedClue: null,
       lastScoringResult: null,
     };
 
@@ -644,6 +711,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       currentQuestion: deal.question,
       usedQuestionIds: deal.usedQuestionIds,
       hintsUsedThisQuestion: false,
+      revealedHint: null,
+      revealedClue: null,
       skipsRemaining: run.skipsRemaining - 1,
     };
 
@@ -653,7 +722,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   proceedToNextRound: () => {
     const { run, phase, stats } = get();
-    if (!run || phase !== 'round_won') return;
+    if (!run || (phase !== 'round_won' && phase !== 'shop')) return;
 
     const nextPos = getNextRoundPosition(run.ante, run.roundIndex);
     const nextRoundConfig = getRoundConfig(nextPos.ante, nextPos.roundIndex);
@@ -696,8 +765,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       currentQuestion: deal.question,
       usedQuestionIds: deal.usedQuestionIds,
       hintsUsedThisQuestion: false,
+      revealedHint: null,
+      revealedClue: null,
       lastScoringResult: null,
       lastRewardBreakdown: null,
+      shop: null,
     };
 
     persistState('playing', updatedRun);
@@ -705,12 +777,300 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       phase: 'playing',
       run: updatedRun,
       stats: nextStats,
+      itemToast: null,
       recentUnlocks:
         newlyUnlocked.length > 0
           ? [...get().recentUnlocks, ...newlyUnlocked]
           : get().recentUnlocks,
     });
   },
+
+  openShop: () => {
+    const { run, phase } = get();
+    if (!run || phase !== 'round_won') return;
+    const rng = SeededRNG.fromState(run.rngState);
+    const shop = generateShopInventory(rng, run.scholars, run.ante, 0);
+    const updatedRun: ActiveRunState = {
+      ...run,
+      rngState: rng.getState(),
+      shop,
+    };
+    audioEngine.playButtonClick();
+    persistState('shop', updatedRun);
+    set({
+      phase: 'shop',
+      run: updatedRun,
+      itemToast: null,
+    });
+  },
+
+  buyShopScholar: (offerId) => {
+    const { run, phase } = get();
+    if (!run || phase !== 'shop' || !run.shop) return;
+    const offer = run.shop.scholars.find((o) => o.offerId === offerId);
+    if (!offer) return;
+    const check = canPurchaseScholar(run.currency, run.scholars, offer);
+    if (!check.ok) return;
+
+    audioEngine.playShopBuy();
+    const updatedRun: ActiveRunState = {
+      ...run,
+      currency: run.currency - offer.price,
+      scholars: [...run.scholars, { ...offer.scholar }],
+      shop: {
+        ...run.shop,
+        scholars: run.shop.scholars.map((o) =>
+          o.offerId === offerId ? { ...o, sold: true } : o
+        ),
+      },
+    };
+    persistState('shop', updatedRun);
+    set({
+      run: updatedRun,
+      itemToast: `Hired ${offer.scholar.name}!`,
+    });
+  },
+
+  buyShopConsumable: (offerId) => {
+    const { run, phase } = get();
+    if (!run || phase !== 'shop' || !run.shop) return;
+    const offer = run.shop.consumables.find((o) => o.offerId === offerId);
+    if (!offer) return;
+    const check = canPurchaseConsumable(run.currency, run.consumables, offer);
+    if (!check.ok) return;
+
+    const rng = SeededRNG.fromState(run.rngState);
+    const instance = cloneConsumableInstance(offer.consumable, rng);
+    audioEngine.playShopBuy();
+
+    const updatedRun: ActiveRunState = {
+      ...run,
+      rngState: rng.getState(),
+      currency: run.currency - offer.price,
+      consumables: [...run.consumables, instance],
+      shop: {
+        ...run.shop,
+        consumables: run.shop.consumables.map((o) =>
+          o.offerId === offerId ? { ...o, sold: true } : o
+        ),
+      },
+    };
+    persistState('shop', updatedRun);
+    set({
+      run: updatedRun,
+      itemToast: `Purchased ${offer.consumable.name}!`,
+    });
+  },
+
+  buyShopCard: (offerId) => {
+    const { run, phase } = get();
+    if (!run || phase !== 'shop' || !run.shop) return;
+    const offer = run.shop.cards.find((o) => o.offerId === offerId);
+    if (!offer) return;
+    const check = canPurchaseCard(run.currency, offer);
+    if (!check.ok) return;
+
+    audioEngine.playShopBuy();
+    const updatedRun: ActiveRunState = {
+      ...run,
+      currency: run.currency - offer.price,
+      permanentDeck: [...run.permanentDeck, { ...offer.card }],
+      shop: {
+        ...run.shop,
+        cards: run.shop.cards.map((o) =>
+          o.offerId === offerId ? { ...o, sold: true } : o
+        ),
+      },
+    };
+    persistState('shop', updatedRun);
+    set({
+      run: updatedRun,
+      itemToast: `Added "${offer.card.value}" (${offer.card.enhancement}) to deck!`,
+    });
+  },
+
+  rerollShop: () => {
+    const { run, phase } = get();
+    if (!run || phase !== 'shop' || !run.shop) return;
+    if (run.currency < run.shop.rerollCost) return;
+
+    const rng = SeededRNG.fromState(run.rngState);
+    const nextRerolls = run.shop.rerollsUsed + 1;
+    const nextShop = generateShopInventory(
+      rng,
+      run.scholars,
+      run.ante,
+      nextRerolls
+    );
+
+    audioEngine.playShopReroll();
+    const updatedRun: ActiveRunState = {
+      ...run,
+      rngState: rng.getState(),
+      currency: run.currency - run.shop.rerollCost,
+      shop: nextShop,
+    };
+    persistState('shop', updatedRun);
+    set({
+      run: updatedRun,
+      itemToast: 'Rerolled store shelves!',
+    });
+  },
+
+  sellScholar: (scholarIndex) => {
+    const { run, phase } = get();
+    if (!run || (phase !== 'shop' && phase !== 'playing')) return;
+    const target = run.scholars[scholarIndex];
+    if (!target) return;
+
+    audioEngine.playShopSell();
+    const updatedRun: ActiveRunState = {
+      ...run,
+      currency: run.currency + target.sellValue,
+      scholars: run.scholars.filter((_, idx) => idx !== scholarIndex),
+    };
+    persistState(phase, updatedRun);
+    set({
+      run: updatedRun,
+      itemToast: `Sold ${target.name} for +$${target.sellValue}.`,
+    });
+  },
+
+  moveScholar: (fromIndex, toIndex) => {
+    const { run, phase } = get();
+    if (!run || (phase !== 'shop' && phase !== 'playing')) return;
+    if (
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= run.scholars.length ||
+      toIndex >= run.scholars.length ||
+      fromIndex === toIndex
+    ) {
+      return;
+    }
+    const list = [...run.scholars];
+    const [moved] = list.splice(fromIndex, 1);
+    list.splice(toIndex, 0, moved);
+    audioEngine.playCardReorder();
+
+    const updatedRun: ActiveRunState = {
+      ...run,
+      scholars: list,
+    };
+    persistState(phase, updatedRun);
+    set({ run: updatedRun });
+  },
+
+  sellConsumable: (consumableIndex) => {
+    const { run, phase } = get();
+    if (!run || (phase !== 'shop' && phase !== 'playing')) return;
+    const target = run.consumables[consumableIndex];
+    if (!target) return;
+
+    const value = getConsumableSellValue(target);
+    audioEngine.playShopSell();
+    const updatedRun: ActiveRunState = {
+      ...run,
+      currency: run.currency + value,
+      consumables: run.consumables.filter((_, idx) => idx !== consumableIndex),
+    };
+    persistState(phase, updatedRun);
+    set({
+      run: updatedRun,
+      itemToast: `Sold ${target.name} for +$${value}.`,
+    });
+  },
+
+  useConsumable: (consumableIndex, targetCardId, replacementLetter) => {
+    const { run, phase } = get();
+    if (!run || (phase !== 'playing' && phase !== 'shop')) return;
+    const item = run.consumables[consumableIndex];
+    if (!item) return;
+
+    const rng = SeededRNG.fromState(run.rngState);
+    const result = applyConsumableEffect({
+      consumable: item,
+      targetCardId,
+      replacementLetter,
+      hand: run.hand,
+      permanentDeck: run.permanentDeck,
+      drawPile: run.drawPile,
+      discardPile: run.discardPile,
+      selectedCardIds: run.selectedCardIds,
+      currentQuestion: phase === 'playing' ? run.currentQuestion : null,
+      combinationLevels: run.combinationLevels,
+      rng,
+    });
+
+    if (!result.ok) {
+      set({ itemToast: result.message });
+      return;
+    }
+
+    audioEngine.playItemUse();
+    const remainingConsumables = run.consumables.filter(
+      (_, idx) => idx !== consumableIndex
+    );
+
+    if (result.shouldReplaceQuestion && phase === 'playing') {
+      const nonTempHand = result.hand.filter((c) => !c.isTemporary);
+      const nextDiscardPile = [...result.discardPile, ...nonTempHand];
+      const deal = dealQuestionAndHand({
+        permanentDeck: result.permanentDeck,
+        drawPile: result.drawPile,
+        discardPile: nextDiscardPile,
+        usedQuestionIds: run.usedQuestionIds,
+        roundConfig: run.roundConfig,
+        sortMode: run.sortMode,
+        rngState: rng.getState(),
+      });
+      const updatedRun: ActiveRunState = {
+        ...run,
+        rngState: deal.rngState,
+        permanentDeck: result.permanentDeck,
+        drawPile: deal.drawPile,
+        discardPile: deal.discardPile,
+        hand: deal.hand,
+        selectedCardIds: [],
+        combinationLevels: result.combinationLevels,
+        consumables: remainingConsumables,
+        currentQuestion: deal.question,
+        usedQuestionIds: deal.usedQuestionIds,
+        hintsUsedThisQuestion: false,
+        revealedHint: null,
+        revealedClue: null,
+      };
+      persistState(phase, updatedRun);
+      set({
+        run: updatedRun,
+        itemToast: result.message,
+      });
+      return;
+    }
+
+    const updatedRun: ActiveRunState = {
+      ...run,
+      rngState: rng.getState(),
+      permanentDeck: result.permanentDeck,
+      hand: result.hand,
+      drawPile: result.drawPile,
+      discardPile: result.discardPile,
+      selectedCardIds: result.selectedCardIds,
+      combinationLevels: result.combinationLevels,
+      consumables: remainingConsumables,
+      hintsUsedThisQuestion:
+        result.hintsUsedThisQuestion ?? run.hintsUsedThisQuestion,
+      revealedHint: result.revealedHint ?? run.revealedHint,
+      revealedClue: result.revealedClue ?? run.revealedClue,
+    };
+    persistState(phase, updatedRun);
+    set({
+      run: updatedRun,
+      itemToast: result.message,
+    });
+  },
+
+  clearItemToast: () => set({ itemToast: null }),
 
   updateSettings: (partial) => {
     const next = { ...get().settings, ...partial };

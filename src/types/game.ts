@@ -169,8 +169,39 @@ export interface ConsumableCard {
   name: string;
   description: string;
   price: number;
+  sellValue?: number;
   effectType: string;
   requiresTargetCard?: boolean;
+  instanceId?: string;
+}
+
+export interface ShopOfferScholar {
+  offerId: string;
+  scholar: ScholarCard;
+  price: number;
+  sold: boolean;
+}
+
+export interface ShopOfferConsumable {
+  offerId: string;
+  consumable: ConsumableCard;
+  price: number;
+  sold: boolean;
+}
+
+export interface ShopOfferCard {
+  offerId: string;
+  card: AnswerCard;
+  price: number;
+  sold: boolean;
+}
+
+export interface ShopState {
+  scholars: ShopOfferScholar[];
+  consumables: ShopOfferConsumable[];
+  cards: ShopOfferCard[];
+  rerollCost: number;
+  rerollsUsed: number;
 }
 
 export interface BossDefinition {
@@ -200,6 +231,7 @@ export type RunPhase =
   | 'playing'
   | 'scoring_feedback'
   | 'round_won'
+  | 'shop'
   | 'round_lost'
   | 'run_victory';
 
@@ -304,6 +336,9 @@ export interface ActiveRunState {
   lastPlayedCardIds?: string[];
   lastScoringResult: ScoringResult | null;
   lastRewardBreakdown: RoundRewardBreakdown | null;
+  shop?: ShopState | null;
+  revealedHint?: string | null;
+  revealedClue?: string | null;
 }
 
 export interface PersistedSaveData {

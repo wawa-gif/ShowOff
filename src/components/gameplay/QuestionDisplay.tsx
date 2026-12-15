@@ -10,6 +10,8 @@ interface QuestionDisplayProps {
   streak: number;
   skipsRemaining?: number;
   canSkip?: boolean;
+  revealedHint?: string | null;
+  revealedClue?: string | null;
   reducedMotion?: boolean;
   onSkipQuestion?: () => void;
 }
@@ -43,6 +45,8 @@ export function QuestionDisplay({
   streak,
   skipsRemaining = 0,
   canSkip = false,
+  revealedHint = null,
+  revealedClue = null,
   reducedMotion = false,
   onSkipQuestion,
 }: QuestionDisplayProps) {
@@ -211,6 +215,22 @@ export function QuestionDisplay({
           >
             {question.question}
           </motion.h1>
+
+          {(revealedHint || revealedClue) && (
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+              {revealedHint && (
+                <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#F5C451]/60 bg-[#F5C451]/12 px-2.5 py-1 font-mono-num text-xs text-[#F5C451]">
+                  <Lightbulb className="h-3.5 w-3.5 shrink-0" />
+                  <span>Hint: {revealedHint}</span>
+                </span>
+              )}
+              {revealedClue && (
+                <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#55DDE0]/60 bg-[#55DDE0]/12 px-2.5 py-1 font-mono-num text-xs font-bold text-[#55DDE0]">
+                  <span>{revealedClue}</span>
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

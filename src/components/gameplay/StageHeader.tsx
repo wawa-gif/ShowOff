@@ -1,4 +1,5 @@
 import { BookOpen, Sparkles } from 'lucide-react';
+import { ConsumableCardView } from '@/components/cards/ConsumableCardView';
 import { DeckBackArt } from '@/components/cards/DeckBackArt';
 import { ScholarCardView } from '@/components/cards/ScholarCardView';
 import { SeasonalEmblem } from '@/components/common/SeasonalDecor';
@@ -11,6 +12,8 @@ interface StageHeaderProps {
   seasonTheme: SeasonThemeConfig;
   reducedMotion?: boolean;
   onInspectDeck: () => void;
+  onClickScholar?: (index: number) => void;
+  onUseConsumable?: (index: number) => void;
 }
 
 export function StageHeader({
@@ -18,9 +21,12 @@ export function StageHeader({
   seasonTheme,
   reducedMotion = false,
   onInspectDeck,
+  onClickScholar,
+  onUseConsumable,
 }: StageHeaderProps) {
   const maxScholars = balance.roundDefaults.maxScholarSlots;
   const maxConsumables = balance.roundDefaults.maxConsumableSlots;
+  const consumables = run.consumables ?? [];
 
   return (
     <div
@@ -54,13 +60,16 @@ export function StageHeader({
                     scholar={scholar}
                     compact
                     reducedMotion={reducedMotion}
+                    onClick={
+                      onClickScholar ? () => onClickScholar(idx) : undefined
+                    }
                   />
                 );
               }
               return (
                 <div
                   key={idx}
-                  title="Empty Scholar Slot — Collect passive Scholars in Phases 3–4"
+                  title="Empty Scholar Slot — Hire Scholars in the Broadcast Store after clearing rounds"
                   className="seasonal-slot-well flex h-14 w-11 sm:h-16 sm:w-12 xl:h-[72px] xl:w-[54px] flex-col items-center justify-center rounded-[5px] font-mono-num text-xs font-semibold leading-tight"
                 >
                   <span className="opacity-70">{idx + 1}</span>
@@ -89,21 +98,37 @@ export function StageHeader({
                 style={{ color: seasonTheme.accentSecondary }}
               />
               <span className="font-pixel text-sm sm:text-base font-bold tracking-wider uppercase text-[#F2E8D5]">
-                Items (0/{maxConsumables})
+                Items ({consumables.length}/{maxConsumables})
               </span>
             </div>
             <div className="flex items-center gap-2">
-              {Array.from({ length: maxConsumables }).map((_, idx) => (
-                <div
-                  key={idx}
-                  title="Empty Consumable Slot (Unlocks in Phase 3)"
-                  className="seasonal-slot-well flex h-14 w-11 sm:h-16 sm:w-12 xl:h-[72px] xl:w-[54px] flex-col items-center justify-center rounded-[5px] font-mono-num text-xs font-semibold"
-                >
-                  <span className="text-sm opacity-75">
-                    {seasonTheme.slotEmptyGlyph}
-                  </span>
-                </div>
-              ))}
+              {Array.from({ length: maxConsumables }).map((_, idx) => {
+                const item = consumables[idx];
+                if (item) {
+                  return (
+                    <ConsumableCardView
+                      key={item.instanceId ?? `${item.id}_${idx}`}
+                      consumable={item}
+                      compact
+                      reducedMotion={reducedMotion}
+                      onClick={
+                        onUseConsumable ? () => onUseConsumable(idx) : undefined
+                      }
+                    />
+                  );
+                }
+                return (
+                  <div
+                    key={idx}
+                    title="Empty Item Slot — Buy single-use Items in the Broadcast Store"
+                    className="seasonal-slot-well flex h-14 w-11 sm:h-16 sm:w-12 xl:h-[72px] xl:w-[54px] flex-col items-center justify-center rounded-[5px] font-mono-num text-xs font-semibold"
+                  >
+                    <span className="text-sm opacity-75">
+                      {seasonTheme.slotEmptyGlyph}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

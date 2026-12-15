@@ -38,5 +38,37 @@
     "price": 3,
     "effectType": "replace_question",
     "requiresTargetCard": false
+  },
+  {
+    "id": "cheat_sheet",
+    "name": "Cheat Sheet",
+    "description": "Reveal the starting character and length of the current answer.",
+    "price": 4,
+    "effectType": "reveal_letter",
+    "requiresTargetCard": false
+  },
+  {
+    "id": "research_paper",
+    "name": "Research Paper",
+    "description": "Permanently upgrade a random Answer Combination by +1 level.",
+    "price": 5,
+    "effectType": "upgrade_combo",
+    "requiresTargetCard": false
+  },
+  {
+    "id": "foil_stamp",
+    "name": "Foil Stamp",
+    "description": "Permanently apply Foil (+30 Knowledge) to a selected card.",
+    "price": 4,
+    "effectType": "enhance_foil",
+    "requiresTargetCard": true
+  },
+  {
+    "id": "prism_ink",
+    "name": "Prism Ink",
+    "description": "Permanently apply Holographic (+4 Mult) to a selected card.",
+    "price": 5,
+    "effectType": "enhance_holo",
+    "requiresTargetCard": true
   }
 ]

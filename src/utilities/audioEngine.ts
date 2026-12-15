@@ -424,6 +424,36 @@ class RetroAudioEngine {
       this.playTone(n, n * 0.96, 0.22, 'sawtooth', 0.12, idx * 0.13);
     });
   }
+
+  playShopBuy(): void {
+    this.playTone(783.99, 1046.5, 0.08, 'triangle', 0.14, 0);
+    this.playTone(1046.5, 1318.5, 0.14, 'triangle', 0.16, 0.06);
+  }
+
+  playShopSell(): void {
+    this.playTone(659.25, 523.25, 0.08, 'triangle', 0.12, 0);
+    this.playTone(523.25, 392.0, 0.12, 'triangle', 0.12, 0.06);
+  }
+
+  playShopReroll(): void {
+    this.playNoiseBurst({
+      durationSec: 0.11,
+      filterType: 'bandpass',
+      freqStart: 1500,
+      freqEnd: 2400,
+      q: 1.8,
+      gainLevel: 0.09,
+    });
+    this.playTone(440, 620, 0.06, 'triangle', 0.08, 0.02);
+    this.playTone(550, 740, 0.07, 'triangle', 0.09, 0.07);
+  }
+
+  playItemUse(): void {
+    const notes = [587.33, 739.99, 880, 1174.66];
+    notes.forEach((n, idx) => {
+      this.playTone(n, n * 1.03, 0.11, 'sine', 0.12, idx * 0.035);
+    });
+  }
 }
 
 export const audioEngine = new RetroAudioEngine();

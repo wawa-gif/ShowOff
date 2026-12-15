@@ -1,16 +1,18 @@
-import { ArrowRight, DollarSign, Trophy } from 'lucide-react';
+import { ArrowRight, DollarSign, Store, Trophy } from 'lucide-react';
 import { Modal } from '@/components/common/Modal';
 import type { ActiveRunState } from '@/types/game';
 
 interface RoundTransitionModalProps {
   open: boolean;
   run: ActiveRunState;
+  onEnterShop: () => void;
   onNextRound: () => void;
 }
 
 export function RoundTransitionModal({
   open,
   run,
+  onEnterShop,
   onNextRound,
 }: RoundTransitionModalProps) {
   const reward = run.lastRewardBreakdown;
@@ -71,17 +73,28 @@ export function RoundTransitionModal({
         )}
 
         <p className="text-center font-mono-num text-xs text-[#B8AED1]">
-          Stationery Shop &amp; Booster Packs arrive in Phase 4. Ready for the next broadcast?
+          Visit the Broadcast Store to hire Scholars, buy Items, and upgrade your deck.
         </p>
 
-        <button
-          type="button"
-          onClick={onNextRound}
-          className="arcade-btn flex w-full items-center justify-center gap-2 rounded-[4px] border-2 border-[#F5C451] bg-[#F5C451] px-5 py-3 font-pixel text-base font-bold tracking-wider uppercase text-[#171326] shadow-[0_4px_0_#946809] hover:brightness-105 cursor-pointer"
-        >
-          Proceed To Next Round
-          <ArrowRight className="h-4 w-4" />
-        </button>
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={onEnterShop}
+            className="arcade-btn flex w-full items-center justify-center gap-2 rounded-[4px] border-2 border-[#F5C451] bg-[#F5C451] px-5 py-3 font-pixel text-base font-bold tracking-wider uppercase text-[#171326] shadow-[0_4px_0_#946809] hover:brightness-105 cursor-pointer"
+          >
+            <Store className="h-4 w-4" />
+            Enter Broadcast Store
+          </button>
+
+          <button
+            type="button"
+            onClick={onNextRound}
+            className="arcade-btn flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#413363] bg-[#101521] px-4 py-2 font-mono-num text-xs font-bold tracking-wider uppercase text-[#D8CEE8] hover:border-[#55DDE0] hover:text-[#55DDE0] cursor-pointer"
+          >
+            Skip Store &amp; Start Next Round
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
     </Modal>
   );

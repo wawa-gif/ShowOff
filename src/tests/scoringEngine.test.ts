@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createLetterCard } from '@/engine/cardEngine';
+import { createLetterCard, createNumberCard } from '@/engine/cardEngine';
 import { evaluateAnswerScore } from '@/engine/scoringEngine';
 import type { ScholarCard, TriviaQuestion } from '@/types/game';
 
@@ -101,5 +101,111 @@ describe('scoringEngine', () => {
     expect(res.knowledgePoints).toBe(141);
     expect(res.finalMultiplier).toBe(12);
     expect(res.finalScore).toBe(1692);
+  });
+
+  it('activates newly added Scholars (Minimalist, Librarian, Procrastinator, Collector, Mathematician, Perfectionist)', () => {
+    const cards = [
+      createLetterCard('1', 'I', 'hearts'),
+      createLetterCard('2', 'C', 'clubs'),
+      createNumberCard('3', '9', 'diamonds'),
+    ];
+    const q3: TriviaQuestion = {
+      ...Q_MEDIUM,
+      answer: 'IC9',
+      acceptedAnswers: ['IC9'],
+    };
+
+    const scholars: ScholarCard[] = [
+      {
+        id: 'the_mathematician',
+        name: 'The Mathematician',
+        description: '+4 Mult per number',
+        rarity: 'uncommon',
+        price: 6,
+        sellValue: 3,
+        timing: 'on_card_scored',
+        condition: 'is_number',
+        effectType: 'add_mult',
+        effectValue: 4,
+      },
+      {
+        id: 'the_librarian',
+        name: 'The Librarian',
+        description: '+45 KP no hints',
+        rarity: 'common',
+        price: 4,
+        sellValue: 2,
+        timing: 'on_final_score',
+        condition: 'no_hints',
+        effectType: 'add_knowledge',
+        effectValue: 45,
+      },
+      {
+        id: 'the_minimalist',
+        name: 'The Minimalist',
+        description: '+10 Mult <=3 cards',
+        rarity: 'rare',
+        price: 7,
+        sellValue: 3,
+        timing: 'on_final_score',
+        condition: 'max_cards:3',
+        effectType: 'add_mult',
+        effectValue: 10,
+      },
+      {
+        id: 'the_procrastinator',
+        name: 'The Procrastinator',
+        description: '+3 Mult per discard',
+        rarity: 'uncommon',
+        price: 5,
+        sellValue: 2,
+        timing: 'on_final_score',
+        condition: 'per_remaining_discard',
+        effectType: 'add_mult',
+        effectValue: 3,
+      },
+      {
+        id: 'the_collector',
+        name: 'The Collector',
+        description: '+2 Mult per enhanced card in deck',
+        rarity: 'rare',
+        price: 8,
+        sellValue: 4,
+        timing: 'on_final_score',
+        condition: 'per_enhanced_in_deck',
+        effectType: 'add_mult',
+        effectValue: 2,
+      },
+      {
+        id: 'the_perfectionist',
+        name: 'The Perfectionist',
+        description: 'Stored mult',
+        rarity: 'legendary',
+        price: 12,
+        sellValue: 6,
+        timing: 'on_final_score',
+        condition: 'streak_scaling',
+        effectType: 'multiply_mult_stored',
+        effectValue: 0.5,
+        storedValue: 2,
+      },
+    ];
+
+    const res = evaluateAnswerScore({
+      selectedCards: cards,
+      question: q3,
+      handSize: 10,
+      hintsUsed: false,
+      discardsRemaining: 2,
+      enhancedCardsInDeck: 3,
+      scholars,
+    });
+
+    // KP: 100 + (2 + 4 + 5) + 45 (Librarian) = 156
+    // Base Mult: 2 (Standard) + 4 (Mathematician) + 10 (Minimalist) + 6 (Procrastinator: 2*3) + 6 (Collector: 3*2) = 28
+    // Multiplied by Perfectionist storedValue 2 => 56
+    expect(res.knowledgePoints).toBe(156);
+    expect(res.finalMultiplier).toBe(56);
+    expect(res.finalScore).toBe(8736);
   });
 });

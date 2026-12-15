@@ -9,6 +9,7 @@ import { GameplayScreen } from '@/screens/Gameplay/GameplayScreen';
 import { MainMenuScreen } from '@/screens/MainMenu/MainMenuScreen';
 import { RunEndScreen } from '@/screens/Results/RunEndScreen';
 import { SettingsModal } from '@/screens/Settings/SettingsModal';
+import { ShopScreen } from '@/screens/Shop/ShopScreen';
 import { WardrobeModal } from '@/screens/Wardrobe/WardrobeModal';
 import { useGameStore } from '@/stores/useGameStore';
 import { resolveSeasonTheme } from '@/theme/seasonalThemes';
@@ -24,6 +25,7 @@ export function App() {
   const settings = useGameStore((s) => s.settings);
   const stats = useGameStore((s) => s.stats);
   const recentUnlocks = useGameStore((s) => s.recentUnlocks);
+  const itemToast = useGameStore((s) => s.itemToast);
 
   const goToMainMenu = useGameStore((s) => s.goToMainMenu);
   const goToDeckSelection = useGameStore((s) => s.goToDeckSelection);
@@ -42,6 +44,16 @@ export function App() {
   const discardSelectedCards = useGameStore((s) => s.discardSelectedCards);
   const skipCurrentQuestion = useGameStore((s) => s.skipCurrentQuestion);
   const proceedToNextRound = useGameStore((s) => s.proceedToNextRound);
+  const openShop = useGameStore((s) => s.openShop);
+  const buyShopScholar = useGameStore((s) => s.buyShopScholar);
+  const buyShopConsumable = useGameStore((s) => s.buyShopConsumable);
+  const buyShopCard = useGameStore((s) => s.buyShopCard);
+  const rerollShop = useGameStore((s) => s.rerollShop);
+  const sellScholar = useGameStore((s) => s.sellScholar);
+  const moveScholar = useGameStore((s) => s.moveScholar);
+  const sellConsumable = useGameStore((s) => s.sellConsumable);
+  const useConsumable = useGameStore((s) => s.useConsumable);
+  const clearItemToast = useGameStore((s) => s.clearItemToast);
   const updateSettings = useGameStore((s) => s.updateSettings);
   const dismissUnlock = useGameStore((s) => s.dismissUnlock);
   const resetAllProgress = useGameStore((s) => s.resetAllProgress);
@@ -122,6 +134,8 @@ export function App() {
               run={run}
               settings={settings}
               seasonTheme={activeSeasonTheme}
+              itemToast={itemToast}
+              onClearItemToast={clearItemToast}
               onToggleCard={toggleCardSelection}
               onSelectByChar={selectFirstMatchingCardByChar}
               onRemoveLast={removeLastSelectedCard}
@@ -132,7 +146,11 @@ export function App() {
               onContinueAfterScoring={continueAfterScoring}
               onDiscard={discardSelectedCards}
               onSkipQuestion={skipCurrentQuestion}
+              onEnterShop={openShop}
               onNextRound={proceedToNextRound}
+              onUseConsumable={useConsumable}
+              onSellScholar={sellScholar}
+              onMoveScholar={moveScholar}
               onToggleMute={() => updateSettings({ muted: !settings.muted })}
               onOpenSettings={() => setSettingsOpen(true)}
               onOpenWardrobe={() => setWardrobeOpen(true)}
@@ -147,6 +165,26 @@ export function App() {
               }
             />
           )}
+
+        {phase === 'shop' && run && (
+          <ShopScreen
+            run={run}
+            settings={settings}
+            seasonTheme={activeSeasonTheme}
+            itemToast={itemToast}
+            onClearItemToast={clearItemToast}
+            onBuyScholar={buyShopScholar}
+            onBuyConsumable={buyShopConsumable}
+            onBuyCard={buyShopCard}
+            onReroll={rerollShop}
+            onSellScholar={sellScholar}
+            onMoveScholar={moveScholar}
+            onSellConsumable={sellConsumable}
+            onUseConsumable={useConsumable}
+            onProceedNextRound={proceedToNextRound}
+            onExitToMenu={goToMainMenu}
+          />
+        )}
 
         {(phase === 'round_lost' || phase === 'run_victory') && run && (
           <RunEndScreen

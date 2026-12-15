@@ -1,5 +1,16 @@
-import { HelpCircle, Home, Palette, Play, RotateCcw } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  HelpCircle,
+  Home,
+  Palette,
+  Play,
+  RotateCcw,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { ScholarCardView } from '@/components/cards/ScholarCardView';
 import { Modal } from '@/components/common/Modal';
 import { AnswerTray } from '@/components/gameplay/AnswerTray';
 import { DeckInspectorModal } from '@/components/gameplay/DeckInspectorModal';
@@ -8,6 +19,7 @@ import { QuestionDisplay } from '@/components/gameplay/QuestionDisplay';
 import { ScoreboardPanel } from '@/components/gameplay/ScoreboardPanel';
 import { ScoringFeedbackOverlay } from '@/components/gameplay/ScoringFeedbackOverlay';
 import { StageHeader } from '@/components/gameplay/StageHeader';
+import { UseConsumableModal } from '@/components/gameplay/UseConsumableModal';
 import { InteractiveTutorial } from '@/components/tutorial/InteractiveTutorial';
 import { detectCombinations } from '@/engine/combinationEngine';
 import { RoundTransitionModal } from '@/screens/Results/RoundTransitionModal';
@@ -15,6 +27,7 @@ import type { SeasonThemeConfig } from '@/theme/seasonalThemes';
 import type {
   ActiveRunState,
   AnswerCard,
+  ConsumableCard,
   GameSettings,
   HandSortMode,
   RunPhase,
@@ -25,6 +38,8 @@ interface GameplayScreenProps {
   run: ActiveRunState;
   settings: GameSettings;
   seasonTheme: SeasonThemeConfig;
+  itemToast: string | null;
+  onClearItemToast: () => void;
   onToggleCard: (cardId: string) => void;
   onSelectByChar: (char: string) => boolean;
   onRemoveLast: () => void;
@@ -35,7 +50,15 @@ interface GameplayScreenProps {
   onContinueAfterScoring: () => void;
   onDiscard: () => void;
   onSkipQuestion: () => void;
+  onEnterShop: () => void;
   onNextRound: () => void;
+  onUseConsumable: (
+    index: number,
+    targetCardId?: string,
+    replacementLetter?: string
+  ) => void;
+  onSellScholar: (index: number) => void;
+  onMoveScholar: (fromIndex: number, toIndex: number) => void;
   onToggleMute: () => void;
   onOpenSettings: () => void;
   onOpenWardrobe: () => void;
@@ -51,6 +74,8 @@ export function GameplayScreen({
   run,
   settings,
   seasonTheme,
+  itemToast,
+  onClearItemToast,
   onToggleCard,
   onSelectByChar,
   onRemoveLast,
@@ -61,7 +86,11 @@ export function GameplayScreen({
   onContinueAfterScoring,
   onDiscard,
   onSkipQuestion,
+  onEnterShop,
   onNextRound,
+  onUseConsumable,
+  onSellScholar,
+  onMoveScholar,
   onToggleMute,
   onOpenSettings,
   onOpenWardrobe,
@@ -73,6 +102,18 @@ export function GameplayScreen({
 }: GameplayScreenProps) {
   const [deckModalOpen, setDeckModalOpen] = useState(false);
   const [pauseModalOpen, setPauseModalOpen] = useState(false);
+  const [pendingItemIndex, setPendingItemIndex] = useState<number | null>(null);
+  const [inspectedScholarIndex, setInspectedScholarIndex] = useState<
+    number | null
+  >(null);
+
+  const consumables = run.consumables ?? [];
+  const pendingItem: ConsumableCard | null =
+    pendingItemIndex !== null ? consumables[pendingItemIndex] ?? null : null;
+  const inspectedScholar =
+    inspectedScholarIndex !== null
+      ? run.scholars[inspectedScholarIndex] ?? null
+      : null;
 
   const selectedCards = useMemo(() => {
     const map = new Map(run.hand.map((c) => [c.id, c]));
@@ -109,7 +150,14 @@ export function GameplayScreen({
   // Keyboard interaction for fast card construction
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (deckModalOpen || pauseModalOpen) return;
+      if (
+        deckModalOpen ||
+        pauseModalOpen ||
+        pendingItem !== null ||
+        inspectedScholar !== null
+      ) {
+        return;
+      }
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -162,6 +210,8 @@ export function GameplayScreen({
     phase,
     deckModalOpen,
     pauseModalOpen,
+    pendingItem,
+    inspectedScholar,
     run.selectedCardIds.length,
     run.handsRemaining,
     onSelectByChar,
@@ -193,7 +243,35 @@ export function GameplayScreen({
           seasonTheme={seasonTheme}
           reducedMotion={settings.reducedMotion}
           onInspectDeck={() => setDeckModalOpen(true)}
+          onClickScholar={(idx) => setInspectedScholarIndex(idx)}
+          onUseConsumable={(idx) => {
+            if (phase !== 'playing') return;
+            const item = consumables[idx];
+            if (!item) return;
+            if (item.requiresTargetCard) {
+              setPendingItemIndex(idx);
+              return;
+            }
+            onUseConsumable(idx);
+          }}
         />
+
+        {itemToast && (
+          <div className="flex items-center justify-between gap-2 rounded-[5px] border border-[#55DDE0]/70 bg-[#102536]/95 px-3.5 py-2 text-xs font-mono-num text-[#F2E8D5]">
+            <span className="flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-[#55DDE0]" />
+              {itemToast}
+            </span>
+            <button
+              type="button"
+              onClick={onClearItemToast}
+              aria-label="Dismiss notification"
+              className="rounded p-0.5 text-[#B8AED1] hover:text-white cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
 
         {run.currentQuestion && (
           <QuestionDisplay
@@ -202,6 +280,8 @@ export function GameplayScreen({
             streak={run.streak}
             skipsRemaining={run.skipsRemaining}
             canSkip={phase === 'playing'}
+            revealedHint={run.revealedHint}
+            revealedClue={run.revealedClue}
             reducedMotion={settings.reducedMotion}
             onSkipQuestion={onSkipQuestion}
           />
@@ -269,8 +349,88 @@ export function GameplayScreen({
       <RoundTransitionModal
         open={phase === 'round_won'}
         run={run}
+        onEnterShop={onEnterShop}
         onNextRound={onNextRound}
       />
+
+      <UseConsumableModal
+        open={Boolean(pendingItem)}
+        consumable={pendingItem}
+        candidateCards={run.hand}
+        initialSelectedCardIds={run.selectedCardIds}
+        cardSetId={settings.equippedCardSet}
+        reducedMotion={settings.reducedMotion}
+        onConfirm={(targetCardId, replacementLetter) => {
+          if (pendingItemIndex !== null) {
+            onUseConsumable(pendingItemIndex, targetCardId, replacementLetter);
+          }
+          setPendingItemIndex(null);
+        }}
+        onClose={() => setPendingItemIndex(null)}
+      />
+
+      <Modal
+        open={inspectedScholar !== null}
+        onClose={() => setInspectedScholarIndex(null)}
+        title={inspectedScholar?.name ?? 'Scholar'}
+        subtitle="Manage Scholar position or sell for currency"
+        maxWidthClass="max-w-sm"
+      >
+        {inspectedScholar && inspectedScholarIndex !== null && (
+          <div className="space-y-4">
+            <ScholarCardView
+              scholar={inspectedScholar}
+              reducedMotion={settings.reducedMotion}
+            />
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={inspectedScholarIndex === 0}
+                  onClick={() => {
+                    onMoveScholar(
+                      inspectedScholarIndex,
+                      inspectedScholarIndex - 1
+                    );
+                    setInspectedScholarIndex(inspectedScholarIndex - 1);
+                  }}
+                  aria-label="Move Scholar left"
+                  className="seasonal-well-cell flex items-center gap-1 rounded-[4px] px-2.5 py-2 font-mono-num text-xs font-bold text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Left
+                </button>
+                <button
+                  type="button"
+                  disabled={inspectedScholarIndex >= run.scholars.length - 1}
+                  onClick={() => {
+                    onMoveScholar(
+                      inspectedScholarIndex,
+                      inspectedScholarIndex + 1
+                    );
+                    setInspectedScholarIndex(inspectedScholarIndex + 1);
+                  }}
+                  aria-label="Move Scholar right"
+                  className="seasonal-well-cell flex items-center gap-1 rounded-[4px] px-2.5 py-2 font-mono-num text-xs font-bold text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  Right
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onSellScholar(inspectedScholarIndex);
+                  setInspectedScholarIndex(null);
+                }}
+                className="rounded-[4px] border-2 border-[#EF6461] bg-[#2D1016] px-3 py-2 font-pixel text-xs font-bold uppercase text-[#F5C451] hover:bg-[#4A1721] cursor-pointer"
+              >
+                Sell +${inspectedScholar.sellValue}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
 
       <Modal
         open={pauseModalOpen}
@@ -336,7 +496,14 @@ export function GameplayScreen({
       </Modal>
 
       <InteractiveTutorial
-        open={!settings.tutorialCompleted && phase === 'playing' && !deckModalOpen && !pauseModalOpen}
+        open={
+          !settings.tutorialCompleted &&
+          phase === 'playing' &&
+          !deckModalOpen &&
+          !pauseModalOpen &&
+          !pendingItem &&
+          !inspectedScholar
+        }
         selectedCount={run.selectedCardIds.length}
         reducedMotion={settings.reducedMotion}
         onComplete={onCompleteTutorial}

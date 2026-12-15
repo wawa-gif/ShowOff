@@ -71,5 +71,77 @@
     "effectType": "multiply_mult_stored",
     "effectValue": 0.5,
     "storedValue": 1
+  },
+  {
+    "id": "the_scientist",
+    "name": "The Scientist",
+    "description": "+80 Knowledge Points on Science questions.",
+    "rarity": "uncommon",
+    "price": 5,
+    "sellValue": 2,
+    "timing": "on_final_score",
+    "condition": "category:Science",
+    "effectType": "add_knowledge",
+    "effectValue": 80
+  },
+  {
+    "id": "the_mathematician",
+    "name": "The Mathematician",
+    "description": "+4 Mult for every number card played.",
+    "rarity": "uncommon",
+    "price": 6,
+    "sellValue": 3,
+    "timing": "on_card_scored",
+    "condition": "is_number",
+    "effectType": "add_mult",
+    "effectValue": 4
+  },
+  {
+    "id": "the_minimalist",
+    "name": "The Minimalist",
+    "description": "+10 Mult when answering with 3 or fewer cards.",
+    "rarity": "rare",
+    "price": 7,
+    "sellValue": 3,
+    "timing": "on_final_score",
+    "condition": "max_cards:3",
+    "effectType": "add_mult",
+    "effectValue": 10
+  },
+  {
+    "id": "the_librarian",
+    "name": "The Librarian",
+    "description": "+45 Knowledge Points when no hints or clues are used.",
+    "rarity": "common",
+    "price": 4,
+    "sellValue": 2,
+    "timing": "on_final_score",
+    "condition": "no_hints",
+    "effectType": "add_knowledge",
+    "effectValue": 45
+  },
+  {
+    "id": "the_procrastinator",
+    "name": "The Procrastinator",
+    "description": "+3 Mult for each remaining discard when scoring.",
+    "rarity": "uncommon",
+    "price": 5,
+    "sellValue": 2,
+    "timing": "on_final_score",
+    "condition": "per_remaining_discard",
+    "effectType": "add_mult",
+    "effectValue": 3
+  },
+  {
+    "id": "the_collector",
+    "name": "The Collector",
+    "description": "+2 Mult for every enhanced card in your deck.",
+    "rarity": "rare",
+    "price": 8,
+    "sellValue": 4,
+    "timing": "on_final_score",
+    "condition": "per_enhanced_in_deck",
+    "effectType": "add_mult",
+    "effectValue": 2
   }
 ]

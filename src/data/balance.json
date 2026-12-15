@@ -135,6 +135,14 @@
     "perStreakStep": 1,
     "maxStreakBonus": 5
   },
+  "shop": {
+    "scholarSlots": 3,
+    "consumableSlots": 3,
+    "cardSlots": 2,
+    "baseRerollCost": 4,
+    "rerollIncrement": 1,
+    "enhancedCardPrice": 4
+  },
   "antes": [
     {
       "ante": 1,

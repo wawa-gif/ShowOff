@@ -21,6 +21,8 @@ export interface EvaluateScoreParams {
   scholars?: readonly ScholarCard[];
   bonusQuestionPoints?: number;
   handsRemainingBeforePlay?: number;
+  discardsRemaining?: number;
+  enhancedCardsInDeck?: number;
   rng?: SeededRNG;
 }
 
@@ -43,6 +45,8 @@ export function evaluateAnswerScore({
   scholars = [],
   bonusQuestionPoints = 0,
   handsRemainingBeforePlay = 1,
+  discardsRemaining = 0,
+  enhancedCardsInDeck = 0,
   rng,
 }: EvaluateScoreParams): ScoringResult {
   const validation = validateAnswer(selectedCards, question);
@@ -189,10 +193,13 @@ export function evaluateAnswerScore({
         currencyEarned += balance.enhancements.golden.bonusCurrency;
       }
 
-      // Per-card Scholar hooks (Phase 3 ready)
+      // Per-card Scholar hooks
       for (const scholar of scholars) {
         if (scholar.timing !== 'on_card_scored') continue;
-        if (scholar.condition === 'is_vowel' && isVowelCard(card)) {
+        const matchesCondition =
+          (scholar.condition === 'is_vowel' && isVowelCard(card)) ||
+          (scholar.condition === 'is_number' && card.kind === 'number');
+        if (matchesCondition) {
           multiplier += scholar.effectValue;
           steps.push({
             id: `step_sch_${scholar.id}_${i}_${t}`,
@@ -244,8 +251,11 @@ export function evaluateAnswerScore({
   for (const scholar of scholars) {
     if (scholar.timing !== 'on_final_score') continue;
     let applies = false;
-    if (scholar.condition === 'always') applies = true;
-    else if (
+    let scaleCount = 1;
+
+    if (scholar.condition === 'always') {
+      applies = true;
+    } else if (
       scholar.condition.startsWith('category:') &&
       question.category === scholar.condition.slice('category:'.length)
     ) {
@@ -255,20 +265,58 @@ export function evaluateAnswerScore({
       handsRemainingBeforePlay === 1
     ) {
       applies = true;
+    } else if (scholar.condition.startsWith('max_cards:')) {
+      const limit = Number(scholar.condition.slice('max_cards:'.length));
+      if (!Number.isNaN(limit) && selectedCards.length <= limit) {
+        applies = true;
+      }
+    } else if (scholar.condition === 'no_hints' && !hintsUsed) {
+      applies = true;
+    } else if (
+      scholar.condition === 'per_remaining_discard' &&
+      discardsRemaining > 0
+    ) {
+      applies = true;
+      scaleCount = discardsRemaining;
+    } else if (
+      scholar.condition === 'per_enhanced_in_deck' &&
+      enhancedCardsInDeck > 0
+    ) {
+      applies = true;
+      scaleCount = enhancedCardsInDeck;
+    } else if (
+      scholar.condition === 'streak_scaling' &&
+      (scholar.storedValue ?? 1) > 1
+    ) {
+      applies = true;
     }
 
     if (!applies) continue;
 
-    if (scholar.effectType === 'add_mult') {
-      additiveBonusMult += scholar.effectValue;
+    if (scholar.effectType === 'add_knowledge') {
+      const bonusKnowledge = scholar.effectValue * scaleCount;
+      knowledgePoints += bonusKnowledge;
+      steps.push({
+        id: `step_sch_${scholar.id}`,
+        kind: 'scholar',
+        label: scholar.name,
+        detail: `+${bonusKnowledge} Knowledge`,
+        scholarId: scholar.id,
+        deltaKnowledge: bonusKnowledge,
+        knowledgeTotal: knowledgePoints,
+        multiplierTotal: multiplier,
+      });
+    } else if (scholar.effectType === 'add_mult') {
+      const bonusMult = scholar.effectValue * scaleCount;
+      additiveBonusMult += bonusMult;
       multiplier = (baseMultiplier + additiveBonusMult) * multiplicativeFactor;
       steps.push({
         id: `step_sch_${scholar.id}`,
         kind: 'scholar',
         label: scholar.name,
-        detail: `+${scholar.effectValue} Mult`,
+        detail: `+${bonusMult} Mult`,
         scholarId: scholar.id,
-        deltaMult: scholar.effectValue,
+        deltaMult: bonusMult,
         knowledgeTotal: knowledgePoints,
         multiplierTotal: multiplier,
       });
@@ -282,6 +330,20 @@ export function evaluateAnswerScore({
         detail: `x${scholar.effectValue} Mult`,
         scholarId: scholar.id,
         multiplyMult: scholar.effectValue,
+        knowledgeTotal: knowledgePoints,
+        multiplierTotal: multiplier,
+      });
+    } else if (scholar.effectType === 'multiply_mult_stored') {
+      const factor = Number((scholar.storedValue ?? 1).toFixed(2));
+      multiplicativeFactor *= factor;
+      multiplier = (baseMultiplier + additiveBonusMult) * multiplicativeFactor;
+      steps.push({
+        id: `step_sch_${scholar.id}`,
+        kind: 'scholar',
+        label: scholar.name,
+        detail: `x${factor} Mult`,
+        scholarId: scholar.id,
+        multiplyMult: factor,
         knowledgeTotal: knowledgePoints,
         multiplierTotal: multiplier,
       });

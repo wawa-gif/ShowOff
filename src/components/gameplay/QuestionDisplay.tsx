@@ -51,7 +51,10 @@ export function QuestionDisplay({
   }, [question.id]);
 
   return (
-    <div className="relative flex items-stretch gap-2">
+    <div
+      data-tour="slot-question"
+      className="relative flex items-stretch gap-2"
+    >
       {/* Main Retro Slot-Machine Cabinet */}
       <section className="slot-cabinet relative flex-1 overflow-hidden rounded-[8px] px-3 py-2 sm:px-4 sm:py-2.5">
         {/* Top Marquee Bulb Header Strip */}

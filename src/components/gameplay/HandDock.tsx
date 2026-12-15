@@ -133,9 +133,9 @@ export function HandDock({
   };
 
   return (
-    <div className="broadcast-panel rounded-[6px] p-3 sm:p-4">
+    <div className="broadcast-panel rounded-[6px] p-2.5 sm:p-3">
       {/* Sort & Deck Controls */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <ArrowDownAZ className="h-4 w-4 text-[#B8AED1]" />
           <span className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[#B8AED1]">
@@ -173,7 +173,10 @@ export function HandDock({
       </div>
 
       {/* Held-in-Hand Curved Card Fan */}
-      <div className="held-hand-felt relative flex min-h-[144px] sm:min-h-[148px] items-end justify-center overflow-x-clip overflow-y-visible rounded-[4px] px-1 pt-5 pb-6 sm:px-3 sm:pt-6 sm:pb-5">
+      <div
+        data-tour="hand-fan"
+        className="held-hand-felt relative flex min-h-[138px] sm:min-h-[138px] items-end justify-center overflow-x-clip overflow-y-visible rounded-[4px] px-1 pt-4 pb-5 sm:px-3 sm:pt-4 sm:pb-4"
+      >
         {isMobile ? (
           <div className="flex w-full flex-col items-center gap-5">
             {renderFanRow(hand.slice(0, 5), 0, true)}
@@ -185,7 +188,10 @@ export function HandDock({
       </div>
 
       {/* Action Buttons Row */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#413363] pt-3">
+      <div
+        data-tour="action-buttons"
+        className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#413363] pt-2.5"
+      >
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"

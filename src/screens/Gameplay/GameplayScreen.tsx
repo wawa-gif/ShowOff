@@ -1,4 +1,4 @@
-import { Home, Play, RotateCcw } from 'lucide-react';
+import { HelpCircle, Home, Play, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { AnswerTray } from '@/components/gameplay/AnswerTray';
@@ -8,6 +8,7 @@ import { QuestionDisplay } from '@/components/gameplay/QuestionDisplay';
 import { ScoreboardPanel } from '@/components/gameplay/ScoreboardPanel';
 import { ScoringFeedbackOverlay } from '@/components/gameplay/ScoringFeedbackOverlay';
 import { StageHeader } from '@/components/gameplay/StageHeader';
+import { InteractiveTutorial } from '@/components/tutorial/InteractiveTutorial';
 import { detectCombinations } from '@/engine/combinationEngine';
 import { RoundTransitionModal } from '@/screens/Results/RoundTransitionModal';
 import type {
@@ -38,6 +39,8 @@ interface GameplayScreenProps {
   onRestartRun: () => void;
   onExitToMenu: () => void;
   onHighScoreHit?: () => void;
+  onCompleteTutorial: () => void;
+  onReplayTutorial: () => void;
 }
 
 export function GameplayScreen({
@@ -60,6 +63,8 @@ export function GameplayScreen({
   onRestartRun,
   onExitToMenu,
   onHighScoreHit,
+  onCompleteTutorial,
+  onReplayTutorial,
 }: GameplayScreenProps) {
   const [deckModalOpen, setDeckModalOpen] = useState(false);
   const [pauseModalOpen, setPauseModalOpen] = useState(false);
@@ -272,6 +277,17 @@ export function GameplayScreen({
             type="button"
             onClick={() => {
               setPauseModalOpen(false);
+              onReplayTutorial();
+            }}
+            className="arcade-btn flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#55DDE0]/60 bg-[#142333] px-4 py-2.5 font-pixel text-sm font-bold uppercase tracking-wider text-[#55DDE0] cursor-pointer"
+          >
+            <HelpCircle className="h-4 w-4" />
+            Replay Tutorial
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPauseModalOpen(false);
               onRestartRun();
             }}
             className="arcade-btn flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#F5C451]/60 bg-[#292039] px-4 py-2.5 font-pixel text-sm font-bold uppercase tracking-wider text-[#F5C451] cursor-pointer"
@@ -292,6 +308,13 @@ export function GameplayScreen({
           </button>
         </div>
       </Modal>
+
+      <InteractiveTutorial
+        open={!settings.tutorialCompleted && phase === 'playing' && !deckModalOpen && !pauseModalOpen}
+        selectedCount={run.selectedCardIds.length}
+        reducedMotion={settings.reducedMotion}
+        onComplete={onCompleteTutorial}
+      />
     </div>
   );
 }

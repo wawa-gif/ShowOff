@@ -28,6 +28,7 @@ interface MainMenuScreenProps {
   seasonTheme: SeasonThemeConfig;
   onNewRun: () => void;
   onContinueRun: () => void;
+  onStartTutorial: () => void;
   onOpenSettings: () => void;
 }
 
@@ -48,6 +49,7 @@ export function MainMenuScreen({
   seasonTheme,
   onNewRun,
   onContinueRun,
+  onStartTutorial,
   onOpenSettings,
 }: MainMenuScreenProps) {
   const [howToPlayOpen, setHowToPlayOpen] = useState(false);
@@ -222,18 +224,33 @@ export function MainMenuScreen({
             </button>
           </div>
 
-          <button
-            type="button"
-            onMouseEnter={() => audioEngine.playMenuHover()}
-            onClick={() => {
-              audioEngine.playButtonClick();
-              setHowToPlayOpen(true);
-            }}
-            className="arcade-btn flex items-center justify-center gap-2 rounded-[4px] border border-[#413363] bg-[#101521]/90 px-4 py-2 font-mono-num text-xs font-bold uppercase tracking-wider text-[#B8AED1] hover:border-[#F5C451] hover:text-[#F2E8D5] cursor-pointer"
-          >
-            <BookOpen className="h-3.5 w-3.5 text-[#F5C451]" />
-            Contestant Rules &amp; Controls
-          </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onMouseEnter={() => audioEngine.playMenuHover()}
+              onClick={() => {
+                audioEngine.playButtonClick();
+                onStartTutorial();
+              }}
+              className="arcade-btn flex items-center justify-center gap-2 rounded-[4px] border border-[#55DDE0]/60 bg-[#142333] px-4 py-2 font-mono-num text-xs font-bold uppercase tracking-wider text-[#55DDE0] hover:border-[#55DDE0] cursor-pointer"
+            >
+              <Play className="h-3.5 w-3.5" />
+              Interactive Tutorial
+            </button>
+
+            <button
+              type="button"
+              onMouseEnter={() => audioEngine.playMenuHover()}
+              onClick={() => {
+                audioEngine.playButtonClick();
+                setHowToPlayOpen(true);
+              }}
+              className="arcade-btn flex items-center justify-center gap-2 rounded-[4px] border border-[#413363] bg-[#101521]/90 px-4 py-2 font-mono-num text-xs font-bold uppercase tracking-wider text-[#B8AED1] hover:border-[#F5C451] hover:text-[#F2E8D5] cursor-pointer"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[#F5C451]" />
+              Rules &amp; Controls
+            </button>
+          </div>
         </div>
 
         {/* Broadcast Telemetry Bar */}

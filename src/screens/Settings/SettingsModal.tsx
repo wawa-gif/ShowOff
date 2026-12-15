@@ -258,6 +258,17 @@ export function SettingsModal({
               className="h-4 w-4 accent-[#65D6A6]"
             />
           </label>
+
+          <button
+            type="button"
+            onClick={() => {
+              onUpdate({ tutorialCompleted: false });
+              onClose();
+            }}
+            className="mt-1 flex w-full items-center justify-center gap-2 rounded-[3px] border border-[#55DDE0]/60 bg-[#142333] px-3 py-1.5 font-pixel text-xs font-bold uppercase tracking-wider text-[#55DDE0] hover:border-[#55DDE0] cursor-pointer"
+          >
+            Replay Interactive Tutorial
+          </button>
         </div>
 
         {/* Reset Data */}

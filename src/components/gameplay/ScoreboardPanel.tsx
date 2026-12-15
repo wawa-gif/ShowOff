@@ -42,9 +42,9 @@ export function ScoreboardPanel({
   const isFinalExam = run.roundConfig.roundType === 'final_exam';
 
   return (
-    <aside className="broadcast-panel flex flex-col justify-between gap-3 rounded-[6px] p-3 sm:p-4 lg:w-[276px] lg:shrink-0">
+    <aside className="broadcast-panel flex flex-col justify-between gap-2.5 rounded-[6px] p-3 lg:w-[276px] lg:shrink-0">
       {/* Top Broadcast Channel & Controls */}
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         <div className="space-y-1.5 border-b border-[#413363] pb-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-1.5">
@@ -102,6 +102,8 @@ export function ScoreboardPanel({
           </div>
         </div>
 
+        {/* Target & Telemetry Group */}
+        <div data-tour="scoreboard-telemetry" className="space-y-3">
         {/* Retro Television Scoreboard Well */}
         <div className="broadcast-screen rounded-[4px] p-3">
           <div className="flex items-baseline justify-between font-mono-num text-[10px] font-semibold uppercase tracking-widest text-[#B8AED1]">
@@ -183,6 +185,7 @@ export function ScoreboardPanel({
               {(previewKnowledge * multValue).toLocaleString()}
             </span>
           </div>
+        </div>
         </div>
 
         {/* Contestant Resources */}

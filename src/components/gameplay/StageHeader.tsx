@@ -19,7 +19,10 @@ export function StageHeader({
   const maxConsumables = balance.roundDefaults.maxConsumableSlots;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <div
+      data-tour="deck-pile"
+      className="flex flex-wrap items-center justify-between gap-3"
+    >
       {/* Vintage Scholar Rack */}
       <div className="broadcast-panel flex flex-1 min-w-[240px] items-center justify-between gap-3 rounded-[6px] px-3 py-2">
         <div className="flex items-center gap-2">

@@ -187,9 +187,9 @@ export function ScoringFeedbackOverlay({
         </motion.div>
       </div>
 
-      {/* Played Cards Showcase with Balatro Pop Cascade */}
+      {/* Played Cards Showcase on Casino Felt with Balatro Pop Cascade */}
       {playedCards.length > 0 && (
-        <div className="tabletop-mat mt-4 flex flex-wrap items-end justify-center gap-1.5 sm:gap-2 rounded-[4px] px-3 pt-7 pb-3">
+        <div className="casino-baize-felt mt-4 flex flex-wrap items-end justify-center gap-1.5 sm:gap-2 rounded-[6px] px-3 pt-7 pb-3">
           {playedCards.map((card, idx) => {
             const isScoringNow = result.isCorrect && activeCardId === card.id;
             const mid = (playedCards.length - 1) / 2;

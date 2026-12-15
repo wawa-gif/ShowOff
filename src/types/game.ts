@@ -231,6 +231,7 @@ export interface GameSettings {
   flashingEffects: boolean;
   backgroundAnimations: boolean;
   seasonTheme: SeasonThemeMode;
+  tutorialCompleted: boolean;
 }
 
 export interface RunStatistics {

@@ -47,6 +47,12 @@ npm run build
 npm run preview
 ```
 
+### Deployment (GitHub Pages)
+
+This repository includes [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) which automatically runs `npm test`, builds `./dist` with `base: './'`, and deploys to GitHub Pages on every push to `main`.
+
+To enable it once in GitHub: open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+
 ---
 
 ## Controls & Shortcuts (Gameplay)

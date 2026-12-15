@@ -26,14 +26,35 @@ export function AnswerTray({
   const constructedText = constructAnswerString(selectedCards);
 
   return (
-    <div className="broadcast-panel rounded-[6px] p-2.5 sm:p-3">
-      {/* Prominent Constructed Answer Marquee & Combination Plaque */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-[#413363] pb-2">
+    <div
+      data-tour="answer-mat"
+      className="casino-table-rail relative rounded-[10px] p-2 sm:p-2.5"
+    >
+      {/* Brass corner rivets */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1.5 left-1.5 h-1.5 w-1.5 rounded-full bg-[#F5C451]/75"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#F5C451]/75"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-1.5 left-1.5 h-1.5 w-1.5 rounded-full bg-[#F5C451]/75"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#F5C451]/75"
+      />
+
+      {/* Inlaid Gold Marquee Staging Strip */}
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono-num text-[11px] font-bold tracking-wider uppercase text-[#B8AED1]">
-            Answer Staging:
+          <span className="font-mono-num text-[11px] font-bold tracking-wider uppercase text-[#F5C451]">
+            Table Playmat:
           </span>
-          <span className="font-card-serif min-w-[100px] rounded-[4px] border-2 border-[#413363] bg-[#101521] px-3 py-0.5 text-center text-base sm:text-lg font-bold tracking-[0.2em] text-[#F2E8D5]">
+          <span className="font-card-serif min-w-[100px] rounded-[4px] border-2 border-[#C89B3C]/70 bg-[#120A08] px-3 py-0.5 text-center text-base sm:text-lg font-bold tracking-[0.2em] text-[#F2E8D5]">
             {constructedText || '—'}
           </span>
         </div>
@@ -47,108 +68,158 @@ export function AnswerTray({
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 460, damping: 20 }}
                 title={bestCombination.description}
-                className="flex items-center gap-1.5 rounded-[4px] border border-[#F5C451]/70 bg-[#292039] px-2.5 py-0.5 text-xs font-bold text-[#F5C451]"
+                className="flex items-center gap-1.5 rounded-[4px] border border-[#F5C451]/80 bg-[#120A08] px-2.5 py-0.5 text-xs font-bold text-[#F5C451]"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#9B6DFF]" />
-                <span className="font-pixel uppercase">{bestCombination.name}</span>
+                <Sparkles className="h-3.5 w-3.5 text-[#55DDE0]" />
+                <span className="font-pixel uppercase">
+                  {bestCombination.name}
+                </span>
                 <span className="font-marquee rounded-[2px] bg-[#EF6461] px-1.5 py-0.5 text-sm leading-none text-[#F2E8D5]">
                   {bestCombination.multiplier}×
                 </span>
               </motion.div>
               {allCombinations.length > 1 && (
-                <span className="hidden sm:inline font-mono-num text-[11px] text-[#B8AED1]">
+                <span className="hidden sm:inline font-mono-num text-[11px] text-[#F2E8D5]/80">
                   (+{allCombinations.length - 1} more)
                 </span>
               )}
             </>
           ) : (
-            <span className="font-mono-num text-xs text-[#8D82AB]">
-              Place cards onto the staging felt
+            <span className="font-mono-num text-[11px] uppercase tracking-wider text-[#F5C451]/80">
+              Combos Pay 2× to 15×
             </span>
           )}
         </div>
       </div>
 
-      {/* Recessed Felt Tabletop Card Staging Mat */}
-      <div className="tabletop-mat flex min-h-[108px] flex-wrap items-center justify-center gap-2 sm:gap-2.5 rounded-[4px] px-3 py-2.5">
+      {/* Authentic Emerald Casino Baize Felt */}
+      <div className="casino-baize-felt relative flex min-h-[96px] flex-wrap items-center justify-center gap-2 sm:gap-2.5 overflow-hidden rounded-[6px] px-3 py-2">
+        {/* Subtle Gold-Leaf Casino Arc & Markings */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 600 120"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
+        >
+          <path
+            d="M 45 108 Q 300 8 555 108"
+            fill="none"
+            stroke="#F5C451"
+            strokeWidth="1.5"
+            strokeDasharray="6 4"
+          />
+          <path
+            d="M 85 112 Q 300 28 515 112"
+            fill="none"
+            stroke="#F5C451"
+            strokeWidth="0.9"
+          />
+          <text
+            x="300"
+            y="24"
+            textAnchor="middle"
+            fill="#F5C451"
+            fontFamily="monospace"
+            fontSize="10"
+            fontWeight="bold"
+            letterSpacing="3"
+          >
+            SHOWOFF CASINO TABLE · LAY ANSWER LEFT TO RIGHT
+          </text>
+        </svg>
+
         {selectedCards.length === 0 ? (
-          <p className="text-center text-xs sm:text-sm text-[#8D82AB]">
-            Select cards from your hand (or type letters/digits) to lay down your answer. Drag or use arrows to reorder.
-          </p>
-        ) : (
-          <AnimatePresence mode="popLayout">
-            {selectedCards.map((card, index) => {
-              const mid = (selectedCards.length - 1) / 2;
-              const tilt = Number(((index - mid) * 2.2).toFixed(2));
-              return (
-                <motion.div
-                  key={card.id}
-                  layout={!reducedMotion}
-                  initial={
-                    reducedMotion ? false : { opacity: 0, y: 18, scale: 0.85 }
-                  }
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={
-                    reducedMotion
-                      ? { opacity: 0 }
-                      : { opacity: 0, y: 14, scale: 0.8 }
-                  }
-                  transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                  className="flex flex-col items-center gap-1.5"
+          <div className="relative z-10 flex flex-col items-center gap-1.5 py-0.5">
+            <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
+              {Array.from({ length: 5 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="casino-card-slot flex h-[48px] w-[36px] items-center justify-center rounded-[4px] font-mono-num text-[10px] font-bold text-[#F5C451]/45"
                 >
-                  <AnswerCardView
-                    card={card}
-                    compact
-                    selected
-                    fanRotate={tilt}
-                    zIndex={index + 1}
-                    hoverIndex={index}
-                    idleSway={!reducedMotion}
-                    reducedMotion={reducedMotion}
-                    draggable
-                    onDragStart={() => setDragIndex(index)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (dragIndex !== null && dragIndex !== index) {
-                        onMoveCard(dragIndex, index);
-                      }
-                      setDragIndex(null);
-                    }}
-                    onClick={() => onRemoveCard(card.id)}
-                  />
-                  {/* Tactile reorder & remove controls */}
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      disabled={index === 0}
-                      onClick={() => onMoveCard(index, index - 1)}
-                      aria-label="Move card left"
-                      className="rounded-[3px] border border-[#413363] bg-[#171326] p-0.5 text-[#D8CEE8] hover:border-[#F5C451] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      <ArrowLeft className="h-3 w-3" />
-                    </button>
-                    <button
-                      type="button"
+                  {idx + 1}
+                </div>
+              ))}
+            </div>
+            <p className="text-center text-xs font-medium text-[#E4F5EC]/90">
+              Deal cards from your hand onto the baize felt (or type letters/digits) to build your answer.
+            </p>
+          </div>
+        ) : (
+          <div className="relative z-10 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+            <AnimatePresence mode="popLayout">
+              {selectedCards.map((card, index) => {
+                const mid = (selectedCards.length - 1) / 2;
+                const tilt = Number(((index - mid) * 2.2).toFixed(2));
+                return (
+                  <motion.div
+                    key={card.id}
+                    layout={!reducedMotion}
+                    initial={
+                      reducedMotion ? false : { opacity: 0, y: 18, scale: 0.85 }
+                    }
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={
+                      reducedMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: 14, scale: 0.8 }
+                    }
+                    transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                    className="flex flex-col items-center gap-1.5"
+                  >
+                    <AnswerCardView
+                      card={card}
+                      compact
+                      selected
+                      fanRotate={tilt}
+                      zIndex={index + 1}
+                      hoverIndex={index}
+                      idleSway={!reducedMotion}
+                      reducedMotion={reducedMotion}
+                      draggable
+                      onDragStart={() => setDragIndex(index)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={() => {
+                        if (dragIndex !== null && dragIndex !== index) {
+                          onMoveCard(dragIndex, index);
+                        }
+                        setDragIndex(null);
+                      }}
                       onClick={() => onRemoveCard(card.id)}
-                      aria-label="Remove card"
-                      className="rounded-[3px] border border-[#413363] bg-[#171326] p-0.5 text-[#EF6461] hover:border-[#EF6461] cursor-pointer"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={index === selectedCards.length - 1}
-                      onClick={() => onMoveCard(index, index + 1)}
-                      aria-label="Move card right"
-                      className="rounded-[3px] border border-[#413363] bg-[#171326] p-0.5 text-[#D8CEE8] hover:border-[#F5C451] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      <ArrowRight className="h-3 w-3" />
-                    </button>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+                    />
+                    {/* Tactile reorder & remove controls */}
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={index === 0}
+                        onClick={() => onMoveCard(index, index - 1)}
+                        aria-label="Move card left"
+                        className="rounded-[3px] border border-[#C89B3C]/60 bg-[#120A08] p-0.5 text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        <ArrowLeft className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveCard(card.id)}
+                        aria-label="Remove card"
+                        className="rounded-[3px] border border-[#C89B3C]/60 bg-[#120A08] p-0.5 text-[#EF6461] hover:border-[#EF6461] cursor-pointer"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={index === selectedCards.length - 1}
+                        onClick={() => onMoveCard(index, index + 1)}
+                        aria-label="Move card right"
+                        className="rounded-[3px] border border-[#C89B3C]/60 bg-[#120A08] p-0.5 text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        <ArrowRight className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
         )}
       </div>
     </div>

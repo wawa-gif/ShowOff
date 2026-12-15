@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   flashingEffects: true,
   backgroundAnimations: true,
   seasonTheme: 'auto',
+  tutorialCompleted: false,
 };
 
 export const DEFAULT_STATS: RunStatistics = {

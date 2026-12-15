@@ -64,6 +64,15 @@ export function App() {
     window.setTimeout(() => setShaking(false), 380);
   }, [settings.screenShake, settings.reducedMotion]);
 
+  const handleStartTutorial = useCallback(() => {
+    updateSettings({ tutorialCompleted: false });
+    if (hasSavedRun) {
+      resumeSavedRun();
+    } else {
+      startNewRun('standard');
+    }
+  }, [updateSettings, hasSavedRun, resumeSavedRun, startNewRun]);
+
   return (
     <div
       data-season={activeSeasonTheme.id}
@@ -86,6 +95,7 @@ export function App() {
             seasonTheme={activeSeasonTheme}
             onNewRun={goToDeckSelection}
             onContinueRun={resumeSavedRun}
+            onStartTutorial={handleStartTutorial}
             onOpenSettings={() => setSettingsOpen(true)}
           />
         )}
@@ -121,6 +131,12 @@ export function App() {
               onRestartRun={goToDeckSelection}
               onExitToMenu={goToMainMenu}
               onHighScoreHit={handleHighScoreHit}
+              onCompleteTutorial={() =>
+                updateSettings({ tutorialCompleted: true })
+              }
+              onReplayTutorial={() =>
+                updateSettings({ tutorialCompleted: false })
+              }
             />
           )}
 

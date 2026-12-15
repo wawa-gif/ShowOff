@@ -2,7 +2,10 @@ import { ArrowLeft, ArrowRight, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
-import { DealerEntity } from '@/components/gameplay/DealerEntity';
+import {
+  DealerEntity,
+  SymbiotePlaymatWrap,
+} from '@/components/gameplay/DealerEntity';
 import { constructAnswerString } from '@/engine/answerValidator';
 import { ENTITY_TIMER_SECONDS } from '@/engine/entityEngine';
 import { getPlaymat } from '@/theme/cosmetics';
@@ -49,10 +52,18 @@ export function AnswerTray({
       data-tour="answer-mat"
       className={`${playmat.railClass} relative flex flex-1 flex-col rounded-[10px] p-2.5 sm:p-3 ${
         entityAwakened
-          ? 'ring-2 ring-[#EF4444]/80 shadow-[0_0_28px_rgba(220,38,38,0.48)]'
+          ? reducedMotion
+            ? 'ring-2 ring-[#EF4444]/85 shadow-[0_0_28px_rgba(220,38,38,0.55)]'
+            : 'symbiote-mat-ring ring-2 ring-[#EF4444]/85'
           : ''
       }`}
     >
+      {entityAwakened && (
+        <SymbiotePlaymatWrap
+          secondsLeft={entitySecondsLeft}
+          reducedMotion={reducedMotion}
+        />
+      )}
       {/* Brass corner rivets */}
       <span
         aria-hidden="true"
@@ -117,7 +128,9 @@ export function AnswerTray({
 
       {/* Equipped Casino Baize Felt */}
       <div
-        className={`${playmat.feltClass} relative flex flex-1 min-h-[136px] lg:min-h-[156px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[6px] px-4 py-3`}
+        className={`${playmat.feltClass} relative flex flex-1 min-h-[136px] lg:min-h-[156px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[6px] px-4 ${
+          entityAwakened ? 'pt-7 pb-4' : 'py-3'
+        }`}
       >
         {/* Subtle Gold-Leaf Casino Arc & Markings */}
         <svg

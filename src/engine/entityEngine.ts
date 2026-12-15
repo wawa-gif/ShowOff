@@ -64,19 +64,19 @@ export function getEntityWhisper(
   hasSelection: boolean
 ): string {
   if (secondsRemaining <= 5) {
-    return 'Zero approaches. Drop the cards now, contestant.';
+    return 'Our tendrils tighten around the felt. Play before zero.';
   }
   if (secondsRemaining <= 10) {
-    return 'The second hand is bleeding out. Play what you know.';
+    return 'Twelve eyes locked on your trembling hand... hurry.';
   }
   if (tabSwitchCount > ENTITY_TAB_SWITCH_THRESHOLD + 2) {
-    return `You keep glancing away (${tabSwitchCount} switches). Nothing outside will save you.`;
+    return `${tabSwitchCount} tab switches... every screen you flee to only feeds the swarm.`;
   }
   if (tabSwitchCount > ENTITY_TAB_SWITCH_THRESHOLD) {
-    return 'Another tab switch? I am already seated across the felt.';
+    return 'You looked away again. Do you feel the ooze creeping closer?';
   }
   if (hasSelection) {
-    return 'You lay letters on my felt... are you truly certain of that spelling?';
+    return 'Our tendrils taste those letters on the felt... commit if you dare.';
   }
-  return 'No outside screens now. Look me in the eyes and play your hand.';
+  return 'Every eye on this table is watching your fingers. Play only what you know.';
 }

@@ -1050,6 +1050,69 @@
   animation: entity-breath 3.6s ease-in-out infinite;
 }
 
+@keyframes symbiote-writhe {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1);
+  }
+  33% {
+    transform: translate3d(2px, -2px, 0) rotate(1.4deg) scale(1.02);
+  }
+  66% {
+    transform: translate3d(-2px, 1.5px, 0) rotate(-1.2deg) scale(0.99);
+  }
+}
+
+.symbiote-tendril-a {
+  animation: symbiote-writhe 4.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.symbiote-tendril-b {
+  animation: symbiote-writhe 5.3s ease-in-out -1.7s infinite reverse;
+  transform-origin: center;
+}
+
+.symbiote-tendril-c {
+  animation: symbiote-writhe 3.7s ease-in-out -0.9s infinite;
+  transform-origin: center;
+}
+
+@keyframes symbiote-eye-blink {
+  0%,
+  91%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.06);
+  }
+}
+
+.symbiote-eye-lid {
+  animation: symbiote-eye-blink 4.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes symbiote-ooze-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 22px rgba(220, 38, 38, 0.45),
+      inset 0 0 22px rgba(153, 27, 27, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 36px rgba(239, 68, 68, 0.72),
+      inset 0 0 32px rgba(220, 38, 38, 0.52);
+  }
+}
+
+.symbiote-mat-ring {
+  animation: symbiote-ooze-pulse 3.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

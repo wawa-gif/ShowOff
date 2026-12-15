@@ -13,6 +13,7 @@ import {
   SeasonalEmblem,
   SeasonalGarlandBar,
 } from '@/components/common/SeasonalDecor';
+import { ScoringGuideBook } from '@/components/gameplay/ScoringGuideBook';
 import type { SeasonThemeConfig } from '@/theme/seasonalThemes';
 import type {
   ActiveRunState,
@@ -24,6 +25,7 @@ interface ScoreboardPanelProps {
   run: ActiveRunState;
   previewKnowledge: number;
   previewCombo: DetectedCombination | null;
+  previewAllCombos?: DetectedCombination[];
   settings: GameSettings;
   seasonTheme: SeasonThemeConfig;
   onToggleMute: () => void;
@@ -35,6 +37,7 @@ export function ScoreboardPanel({
   run,
   previewKnowledge,
   previewCombo,
+  previewAllCombos = [],
   settings,
   seasonTheme,
   onToggleMute,
@@ -56,7 +59,7 @@ export function ScoreboardPanel({
         reducedMotion={settings.reducedMotion}
       />
 
-      <div className="flex flex-1 flex-col justify-between gap-3.5 p-3.5 xl:p-4">
+      <div className="flex flex-1 flex-col gap-3 p-3.5 xl:p-4">
         {/* Top Broadcast Channel & Controls */}
         <div className="space-y-3">
           <div className="space-y-2 border-b border-[var(--season-panel-border)] pb-3">
@@ -299,6 +302,14 @@ export function ScoreboardPanel({
             </div>
           </div>
         </div>
+
+        {/* Interactive Scoring Guide Book */}
+        <ScoringGuideBook
+          combinationLevels={run.combinationLevels}
+          bestCombination={previewCombo}
+          activeCombinations={previewAllCombos}
+          seasonTheme={seasonTheme}
+        />
 
         {/* Broadcast Restriction / Boss Telemetry Plate */}
         <div

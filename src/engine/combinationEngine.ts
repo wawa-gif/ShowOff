@@ -20,6 +20,12 @@ export interface CombinationEvaluation {
   all: DetectedCombination[];
 }
 
+export interface CombinationGuideEntry extends DetectedCombination {
+  minCards: number;
+  baseMultiplier: number;
+  upgradeIncrement: number;
+}
+
 function getMaxRepeatedCharacterCount(cards: readonly AnswerCard[]): number {
   const counts = new Map<string, number>();
   for (const card of cards) {
@@ -77,6 +83,29 @@ export function getCombinationDefinition(
   id: CombinationType
 ): CombinationDefinition | undefined {
   return COMBINATIONS.find((c) => c.id === id);
+}
+
+export function getAllCombinationsWithLevels(
+  combinationLevels?: Partial<Record<CombinationType, number>>
+): CombinationGuideEntry[] {
+  return COMBINATIONS.map((def) => {
+    const level = combinationLevels?.[def.id] ?? 1;
+    const multiplier =
+      def.baseMultiplier + Math.max(0, level - 1) * def.upgradeIncrement;
+    return {
+      id: def.id,
+      name: def.name,
+      description: def.description,
+      level,
+      multiplier,
+      minCards: def.minCards,
+      baseMultiplier: def.baseMultiplier,
+      upgradeIncrement: def.upgradeIncrement,
+    };
+  }).sort(
+    (a, b) =>
+      b.multiplier - a.multiplier || b.baseMultiplier - a.baseMultiplier
+  );
 }
 
 export function detectCombinations(

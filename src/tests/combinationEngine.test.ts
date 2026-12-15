@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createLetterCard } from '@/engine/cardEngine';
-import { detectCombinations } from '@/engine/combinationEngine';
+import {
+  detectCombinations,
+  getAllCombinationsWithLevels,
+} from '@/engine/combinationEngine';
 import type { AnswerCard } from '@/types/game';
 
 describe('combinationEngine', () => {
@@ -101,5 +104,32 @@ describe('combinationEngine', () => {
       }
     );
     expect(upgraded.best?.multiplier).toBe(4);
+  });
+
+  it('lists all combinations sorted by effective multiplier and reflects upgrades', () => {
+    const defaults = getAllCombinationsWithLevels();
+    expect(defaults).toHaveLength(8);
+    expect(defaults[0]?.id).toBe('royal_answer');
+    expect(defaults[0]?.multiplier).toBe(15);
+    expect(defaults[defaults.length - 1]?.id).toBe('standard');
+    expect(defaults[defaults.length - 1]?.multiplier).toBe(2);
+
+    const upgraded = getAllCombinationsWithLevels({
+      double_letter: 4,
+      flush: 2,
+    });
+    const doubleLetter = upgraded.find((c) => c.id === 'double_letter');
+    const flush = upgraded.find((c) => c.id === 'flush');
+    expect(doubleLetter?.level).toBe(4);
+    expect(doubleLetter?.multiplier).toBe(6);
+    expect(flush?.level).toBe(2);
+    expect(flush?.multiplier).toBe(7);
+
+    // Ensure descending sort by effective multiplier after upgrades
+    for (let i = 1; i < upgraded.length; i++) {
+      expect(upgraded[i - 1]!.multiplier).toBeGreaterThanOrEqual(
+        upgraded[i]!.multiplier
+      );
+    }
   });
 });

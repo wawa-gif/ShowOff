@@ -178,6 +178,7 @@ export function GameplayScreen({
         run={run}
         previewKnowledge={previewKnowledge}
         previewCombo={comboPreview.best}
+        previewAllCombos={comboPreview.all}
         settings={settings}
         seasonTheme={seasonTheme}
         onToggleMute={onToggleMute}

@@ -1,0 +1,715 @@
+import { create } from 'zustand';
+import balance from '@/data/balance.json';
+import coreQuestionsRaw from '@/data/questions/coreQuestions.json';
+import { createStartingDeck, sortCards } from '@/engine/deckEngine';
+import {
+  discardAndRedraw,
+  drawAnswerAwareHand,
+  selectCompatibleQuestion,
+} from '@/engine/drawEngine';
+import {
+  calculateRoundReward,
+  getNextRoundPosition,
+  getRoundConfig,
+} from '@/engine/progressionEngine';
+import { generateRandomSeedString, SeededRNG } from '@/engine/randomEngine';
+import { evaluateAnswerScore } from '@/engine/scoringEngine';
+import type {
+  ActiveRunState,
+  AnswerCard,
+  GameSettings,
+  HandSortMode,
+  PersistedSaveData,
+  RoundConfig,
+  RunPhase,
+  RunStatistics,
+  TriviaQuestion,
+} from '@/types/game';
+import { audioEngine } from '@/utilities/audioEngine';
+import {
+  clearAllSavedData,
+  DEFAULT_STATS,
+  loadActiveRun,
+  loadSettings,
+  loadStatistics,
+  SAVE_VERSION,
+  saveActiveRun,
+  saveSettings,
+  saveStatistics,
+} from '@/utilities/storage';
+
+const QUESTIONS = coreQuestionsRaw as TriviaQuestion[];
+
+interface RoundDealResult {
+  hand: AnswerCard[];
+  drawPile: AnswerCard[];
+  discardPile: AnswerCard[];
+  question: TriviaQuestion | null;
+  usedQuestionIds: string[];
+  rngState: number;
+}
+
+function dealQuestionAndHand(params: {
+  permanentDeck: readonly AnswerCard[];
+  drawPile: readonly AnswerCard[];
+  discardPile: readonly AnswerCard[];
+  usedQuestionIds: readonly string[];
+  roundConfig: RoundConfig;
+  sortMode: HandSortMode;
+  rngState: number;
+}): RoundDealResult {
+  const rng = SeededRNG.fromState(params.rngState);
+  const handSize = balance.roundDefaults.handSize;
+
+  const question = selectCompatibleQuestion(
+    QUESTIONS,
+    params.permanentDeck,
+    params.usedQuestionIds,
+    params.roundConfig.difficultyWeights,
+    handSize,
+    rng
+  );
+
+  if (!question) {
+    return {
+      hand: [],
+      drawPile: [...params.drawPile],
+      discardPile: [...params.discardPile],
+      question: null,
+      usedQuestionIds: [...params.usedQuestionIds],
+      rngState: rng.getState(),
+    };
+  }
+
+  const dealt = drawAnswerAwareHand({
+    drawPile: params.drawPile,
+    discardPile: params.discardPile,
+    question,
+    handSize,
+    rng,
+  });
+
+  // Track used question; if all questions were exhausted, reset pool except the one just drawn
+  const allUsed = params.usedQuestionIds.includes(question.id)
+    ? [question.id]
+    : [...params.usedQuestionIds, question.id];
+  const nextUsed =
+    allUsed.length >= QUESTIONS.length ? [question.id] : allUsed;
+
+  return {
+    hand: sortCards(dealt.hand, params.sortMode),
+    drawPile: dealt.drawPile,
+    discardPile: dealt.discardPile,
+    question,
+    usedQuestionIds: nextUsed,
+    rngState: rng.getState(),
+  };
+}
+
+function persistState(phase: RunPhase, run: ActiveRunState | null): void {
+  if (!run || phase === 'main_menu' || phase === 'deck_select') {
+    if (!run) saveActiveRun(null);
+    return;
+  }
+  const payload: PersistedSaveData = {
+    version: SAVE_VERSION,
+    phase,
+    run,
+    savedAt: new Date().toISOString(),
+  };
+  saveActiveRun(payload);
+}
+
+interface GameStoreState {
+  phase: RunPhase;
+  run: ActiveRunState | null;
+  hasSavedRun: boolean;
+  settings: GameSettings;
+  stats: RunStatistics;
+
+  // Navigation & Setup
+  goToMainMenu: () => void;
+  goToDeckSelection: () => void;
+  startNewRun: (deckId: string, customSeed?: string) => void;
+  resumeSavedRun: () => void;
+
+  // Card Selection & Ordering
+  toggleCardSelection: (cardId: string) => void;
+  selectFirstMatchingCardByChar: (char: string) => boolean;
+  removeLastSelectedCard: () => void;
+  clearSelection: () => void;
+  moveSelectedCard: (fromIndex: number, toIndex: number) => void;
+  setHandSortMode: (mode: HandSortMode) => void;
+
+  // Gameplay Actions
+  submitAnswer: () => void;
+  continueAfterScoring: () => void;
+  discardSelectedCards: () => void;
+  skipCurrentQuestion: () => void;
+  proceedToNextRound: () => void;
+
+  // Settings & Stats
+  updateSettings: (partial: Partial<GameSettings>) => void;
+  resetAllProgress: () => void;
+}
+
+const initialSettings = loadSettings();
+audioEngine.setSettings(
+  initialSettings.sfxVolume,
+  initialSettings.muted,
+  initialSettings.musicVolume
+);
+const initialSaved = loadActiveRun();
+
+export const useGameStore = create<GameStoreState>((set, get) => ({
+  phase: 'main_menu',
+  run: null,
+  hasSavedRun: Boolean(initialSaved?.run),
+  settings: initialSettings,
+  stats: loadStatistics(),
+
+  goToMainMenu: () => {
+    const saved = loadActiveRun();
+    audioEngine.playButtonClick();
+    set({
+      phase: 'main_menu',
+      hasSavedRun: Boolean(saved?.run),
+    });
+  },
+
+  goToDeckSelection: () => {
+    audioEngine.playButtonClick();
+    set({ phase: 'deck_select' });
+  },
+
+  startNewRun: (deckId, customSeed) => {
+    const seed =
+      customSeed?.trim().toUpperCase() || generateRandomSeedString();
+    const rng = new SeededRNG(seed);
+    const permanentDeck = createStartingDeck(deckId, rng);
+    const roundConfig = getRoundConfig(1, 0);
+    const sortMode: HandSortMode = 'dealt';
+
+    const deal = dealQuestionAndHand({
+      permanentDeck,
+      drawPile: permanentDeck,
+      discardPile: [],
+      usedQuestionIds: [],
+      roundConfig,
+      sortMode,
+      rngState: rng.getState(),
+    });
+
+    const newRun: ActiveRunState = {
+      runId: `run_${Date.now()}`,
+      seed,
+      rngState: deal.rngState,
+      deckId,
+      ante: 1,
+      roundIndex: 0,
+      roundConfig,
+      roundScore: 0,
+      totalRunScore: 0,
+      handsRemaining: balance.roundDefaults.hands,
+      discardsRemaining: balance.roundDefaults.discards,
+      skipsRemaining: balance.roundDefaults.skipsPerRound,
+      currency: 0,
+      streak: 0,
+      questionsAnsweredInRun: 0,
+      correctInRun: 0,
+      permanentDeck,
+      drawPile: deal.drawPile,
+      discardPile: deal.discardPile,
+      hand: deal.hand,
+      selectedCardIds: [],
+      currentQuestion: deal.question,
+      usedQuestionIds: deal.usedQuestionIds,
+      hintsUsedThisQuestion: false,
+      combinationLevels: {},
+      scholars: [],
+      consumables: [],
+      sortMode,
+      lastPlayedCardIds: [],
+      lastScoringResult: null,
+      lastRewardBreakdown: null,
+    };
+
+    const nextStats: RunStatistics = {
+      ...get().stats,
+      totalRuns: get().stats.totalRuns + 1,
+    };
+    saveStatistics(nextStats);
+    persistState('playing', newRun);
+    audioEngine.playCardDeal(deal.hand.length);
+
+    set({
+      phase: 'playing',
+      run: newRun,
+      hasSavedRun: true,
+      stats: nextStats,
+    });
+  },
+
+  resumeSavedRun: () => {
+    const saved = loadActiveRun();
+    if (!saved || !saved.run) {
+      set({ hasSavedRun: false });
+      return;
+    }
+    audioEngine.playButtonClick();
+    const resumePhase: RunPhase =
+      saved.phase === 'main_menu' || saved.phase === 'deck_select'
+        ? 'playing'
+        : saved.phase;
+    set({
+      phase: resumePhase,
+      run: saved.run,
+      hasSavedRun: true,
+    });
+  },
+
+  toggleCardSelection: (cardId) => {
+    const { run, phase } = get();
+    if (!run || phase !== 'playing') return;
+
+    const exists = run.selectedCardIds.includes(cardId);
+    const nextSelected = exists
+      ? run.selectedCardIds.filter((id) => id !== cardId)
+      : [...run.selectedCardIds, cardId];
+
+    if (exists) {
+      audioEngine.playCardDeselect();
+    } else {
+      audioEngine.playCardSelect(nextSelected.length);
+    }
+
+    const updatedRun: ActiveRunState = {
+      ...run,
+      selectedCardIds: nextSelected,
+    };
+    persistState(phase, updatedRun);
+    set({ run: updatedRun });
+  },
+
+  selectFirstMatchingCardByChar: (char) => {
+    const { run, phase } = get();
+    if (!run || phase !== 'playing') return false;
+    const upper = char.toUpperCase();
+    const selectedSet = new Set(run.selectedCardIds);
+    const match = run.hand.find(
+      (c) => !selectedSet.has(c.id) && c.value.toUpperCase() === upper
+    );
+    if (!match) return false;
+
+    const nextSelected = [...run.selectedCardIds, match.id];
+    audioEngine.playCardSelect(nextSelected.length);
+    const updatedRun: ActiveRunState = {
+      ...run,
+      selectedCardIds: nextSelected,
+    };
+    persistState(phase, updatedRun);
+    set({ run: updatedRun });
+    return true;
+  },
+
+  removeLastSelectedCard: () => {
+    const { run, phase } = get();
+    if (!run || phase !== 'playing' || run.selectedCardIds.length === 0) return;
+
+    audioEngine.playCardDeselect();
+    const updatedRun: ActiveRunState = {
+      ...run,
+      selectedCardIds: run.selectedCardIds.slice(0, -1),
+    };
+    persistState(phase, updatedRun);
+    set({ run: updatedRun });
+  },
+
+  clearSelection: () => {
+    const { run, phase } = get();
+    if (!run || phase !== 'playing' || run.selectedCardIds.length === 0) return;
+    audioEngine.playCardDeselect();
+    const updatedRun: ActiveRunState = {
+      ...run,
+      selectedCardIds: [],
+    };
+    persistState(phase, updatedRun);
+    set({ run: updatedRun });
+  },
+
+  moveSelectedCard: (fromIndex, toIndex) => {
+    const { run, phase } = get();
+    if (!run || phase !== 'playing') return;
+    const list = [...run.selectedCardIds];
+    if (
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= list.length ||
+      toIndex >= list.length ||
+      fromIndex === toIndex
+    ) {
+      return;
+    }
+    const [moved] = list.splice(fromIndex, 1);
+    list.splice(toIndex, 0, moved);
+    audioEngine.playCardReorder();
+
+    const updatedRun: ActiveRunState = {
+      ...run,
+      selectedCardIds: list,
+    };
+    persistState(phase, updatedRun);
+    set({ run: updatedRun });
+  },
+
+  setHandSortMode: (mode) => {
+    const { run, phase } = get();
+    if (!run) return;
+    audioEngine.playButtonClick();
+    const updatedRun: ActiveRunState = {
+      ...run,
+      sortMode: mode,
+      hand: sortCards(run.hand, mode),
+    };
+    persistState(phase, updatedRun);
+    set({ run: updatedRun });
+  },
+
+  submitAnswer: () => {
+    const { run, phase, stats } = get();
+    if (
+      !run ||
+      phase !== 'playing' ||
+      !run.currentQuestion ||
+      run.selectedCardIds.length === 0 ||
+      run.handsRemaining <= 0
+    ) {
+      return;
+    }
+
+    const cardMap = new Map(run.hand.map((c) => [c.id, c]));
+    const selectedCards = run.selectedCardIds
+      .map((id) => cardMap.get(id))
+      .filter((c): c is AnswerCard => Boolean(c));
+
+    if (selectedCards.length === 0) return;
+
+    const rng = SeededRNG.fromState(run.rngState);
+    const result = evaluateAnswerScore({
+      selectedCards,
+      question: run.currentQuestion,
+      handSize: run.hand.length,
+      hintsUsed: run.hintsUsedThisQuestion,
+      combinationLevels: run.combinationLevels,
+      scholars: run.scholars,
+      handsRemainingBeforePlay: run.handsRemaining,
+      rng,
+    });
+
+    if (result.isCorrect) {
+      audioEngine.playCardSelect(selectedCards.length + 2);
+    } else {
+      audioEngine.playIncorrect();
+    }
+
+    const nextHands = Math.max(0, run.handsRemaining - 1);
+    const nextRoundScore = run.roundScore + result.finalScore;
+    const nextTotalRunScore = run.totalRunScore + result.finalScore;
+    const nextStreak = result.isCorrect ? run.streak + 1 : 0;
+
+    // Move played non-temporary cards to discardPile; discard remaining non-temp cards on correct answer
+    // Wait: on incorrect answer, keep hand intact (just deselect)? Or recycle played cards and redraw?
+    // Better UX & deckbuilder feel: on incorrect answer, keep the hand intact and simply clear selection so player can fix their answer or adjust; on correct answer, played + remaining hand cards cycle to discard for the next question!
+    // Actually, let's check Section 3:
+    // "9. If correct, calculate the score... 10. If incorrect, consume one available hand without awarding points. 11. Draw cards and present another question."
+    // Drawing fresh cards and presenting another question on both correct/incorrect (or refreshing hand) keeps every hand exciting and prevents getting stuck on an unknown question!
+    // Let's recycle non-temporary hand cards to discardPile and clear selection, waiting for user to click "Next Question" in scoring_feedback!
+    const cat = run.currentQuestion.category;
+    const nextStats: RunStatistics = {
+      ...stats,
+      highestScore: Math.max(stats.highestScore, nextTotalRunScore),
+      highestSingleAnswer: Math.max(
+        stats.highestSingleAnswer,
+        result.finalScore
+      ),
+      highestAnte: Math.max(stats.highestAnte, run.ante),
+      totalCorrect: stats.totalCorrect + (result.isCorrect ? 1 : 0),
+      totalIncorrect: stats.totalIncorrect + (result.isCorrect ? 0 : 1),
+      longestStreak: Math.max(stats.longestStreak, nextStreak),
+      categoryTotal: {
+        ...stats.categoryTotal,
+        [cat]: (stats.categoryTotal[cat] ?? 0) + 1,
+      },
+      categoryCorrect: {
+        ...stats.categoryCorrect,
+        [cat]: (stats.categoryCorrect[cat] ?? 0) + (result.isCorrect ? 1 : 0),
+      },
+    };
+    saveStatistics(nextStats);
+
+    const updatedRun: ActiveRunState = {
+      ...run,
+      rngState: rng.getState(),
+      roundScore: nextRoundScore,
+      totalRunScore: nextTotalRunScore,
+      handsRemaining: nextHands,
+      streak: nextStreak,
+      questionsAnsweredInRun: run.questionsAnsweredInRun + 1,
+      correctInRun: run.correctInRun + (result.isCorrect ? 1 : 0),
+      currency: run.currency + result.currencyEarned,
+      selectedCardIds: [],
+      lastPlayedCardIds: [...run.selectedCardIds],
+      lastScoringResult: result,
+    };
+
+    persistState('scoring_feedback', updatedRun);
+    set({
+      phase: 'scoring_feedback',
+      run: updatedRun,
+      stats: nextStats,
+    });
+  },
+
+  continueAfterScoring: () => {
+    const { run, phase, stats } = get();
+    if (!run || phase !== 'scoring_feedback') return;
+
+    // 1. Check Round Victory
+    if (run.roundScore >= run.roundConfig.targetScore) {
+      const reward = calculateRoundReward(
+        run.roundConfig,
+        run.handsRemaining,
+        run.streak
+      );
+      const nextPos = getNextRoundPosition(run.ante, run.roundIndex);
+      const updatedRun: ActiveRunState = {
+        ...run,
+        currency: run.currency + reward.total,
+        lastRewardBreakdown: reward,
+      };
+
+      if (nextPos.isRunComplete) {
+        audioEngine.playRoundWin();
+        const victoryStats: RunStatistics = {
+          ...stats,
+          victories: stats.victories + 1,
+          highestAnte: Math.max(stats.highestAnte, run.ante),
+        };
+        saveStatistics(victoryStats);
+        saveActiveRun(null);
+        set({
+          phase: 'run_victory',
+          run: updatedRun,
+          hasSavedRun: false,
+          stats: victoryStats,
+        });
+        return;
+      }
+
+      audioEngine.playRoundWin();
+      persistState('round_won', updatedRun);
+      set({
+        phase: 'round_won',
+        run: updatedRun,
+      });
+      return;
+    }
+
+    // 2. Check Round Loss (out of hands before reaching target)
+    if (run.handsRemaining <= 0) {
+      audioEngine.playRoundLoss();
+      saveActiveRun(null);
+      set({
+        phase: 'round_lost',
+        run,
+        hasSavedRun: false,
+      });
+      return;
+    }
+
+    // 3. Otherwise cycle hand into discardPile and deal next question + hand
+    const nonTempHand = run.hand.filter((c) => !c.isTemporary);
+    const nextDiscardPile = [...run.discardPile, ...nonTempHand];
+    const deal = dealQuestionAndHand({
+      permanentDeck: run.permanentDeck,
+      drawPile: run.drawPile,
+      discardPile: nextDiscardPile,
+      usedQuestionIds: run.usedQuestionIds,
+      roundConfig: run.roundConfig,
+      sortMode: run.sortMode,
+      rngState: run.rngState,
+    });
+
+    audioEngine.playCardDeal(deal.hand.length);
+    const updatedRun: ActiveRunState = {
+      ...run,
+      rngState: deal.rngState,
+      drawPile: deal.drawPile,
+      discardPile: deal.discardPile,
+      hand: deal.hand,
+      selectedCardIds: [],
+      lastPlayedCardIds: [],
+      currentQuestion: deal.question,
+      usedQuestionIds: deal.usedQuestionIds,
+      hintsUsedThisQuestion: false,
+      lastScoringResult: null,
+    };
+
+    persistState('playing', updatedRun);
+    set({
+      phase: 'playing',
+      run: updatedRun,
+    });
+  },
+
+  discardSelectedCards: () => {
+    const { run, phase } = get();
+    if (
+      !run ||
+      phase !== 'playing' ||
+      !run.currentQuestion ||
+      run.discardsRemaining <= 0 ||
+      run.selectedCardIds.length === 0
+    ) {
+      return;
+    }
+
+    const toDiscard = run.selectedCardIds.slice(
+      0,
+      balance.roundDefaults.maxDiscardSelection
+    );
+    const rng = SeededRNG.fromState(run.rngState);
+
+    const redrawn = discardAndRedraw({
+      currentHand: run.hand,
+      selectedCardIds: toDiscard,
+      drawPile: run.drawPile,
+      discardPile: run.discardPile,
+      question: run.currentQuestion,
+      handSize: balance.roundDefaults.handSize,
+      rng,
+    });
+
+    audioEngine.playDiscard(toDiscard.length);
+    const updatedRun: ActiveRunState = {
+      ...run,
+      rngState: rng.getState(),
+      hand: sortCards(redrawn.hand, run.sortMode),
+      drawPile: redrawn.drawPile,
+      discardPile: redrawn.discardPile,
+      selectedCardIds: [],
+      discardsRemaining: run.discardsRemaining - 1,
+    };
+
+    persistState('playing', updatedRun);
+    set({ run: updatedRun });
+  },
+
+  skipCurrentQuestion: () => {
+    const { run, phase } = get();
+    if (!run || phase !== 'playing' || run.skipsRemaining <= 0) return;
+
+    const nonTempHand = run.hand.filter((c) => !c.isTemporary);
+    const nextDiscardPile = [...run.discardPile, ...nonTempHand];
+    const deal = dealQuestionAndHand({
+      permanentDeck: run.permanentDeck,
+      drawPile: run.drawPile,
+      discardPile: nextDiscardPile,
+      usedQuestionIds: run.usedQuestionIds,
+      roundConfig: run.roundConfig,
+      sortMode: run.sortMode,
+      rngState: run.rngState,
+    });
+
+    audioEngine.playCardDeal(deal.hand.length);
+    const updatedRun: ActiveRunState = {
+      ...run,
+      rngState: deal.rngState,
+      drawPile: deal.drawPile,
+      discardPile: deal.discardPile,
+      hand: deal.hand,
+      selectedCardIds: [],
+      currentQuestion: deal.question,
+      usedQuestionIds: deal.usedQuestionIds,
+      hintsUsedThisQuestion: false,
+      skipsRemaining: run.skipsRemaining - 1,
+    };
+
+    persistState('playing', updatedRun);
+    set({ run: updatedRun });
+  },
+
+  proceedToNextRound: () => {
+    const { run, phase, stats } = get();
+    if (!run || phase !== 'round_won') return;
+
+    const nextPos = getNextRoundPosition(run.ante, run.roundIndex);
+    const nextRoundConfig = getRoundConfig(nextPos.ante, nextPos.roundIndex);
+    const rng = SeededRNG.fromState(run.rngState);
+    const freshDrawPile = rng.shuffle(run.permanentDeck);
+
+    const deal = dealQuestionAndHand({
+      permanentDeck: run.permanentDeck,
+      drawPile: freshDrawPile,
+      discardPile: [],
+      usedQuestionIds: run.usedQuestionIds,
+      roundConfig: nextRoundConfig,
+      sortMode: run.sortMode,
+      rngState: rng.getState(),
+    });
+
+    const nextStats: RunStatistics = {
+      ...stats,
+      highestAnte: Math.max(stats.highestAnte, nextPos.ante),
+    };
+    saveStatistics(nextStats);
+    audioEngine.playCardDeal(deal.hand.length);
+
+    const updatedRun: ActiveRunState = {
+      ...run,
+      rngState: deal.rngState,
+      ante: nextPos.ante,
+      roundIndex: nextPos.roundIndex,
+      roundConfig: nextRoundConfig,
+      roundScore: 0,
+      handsRemaining: balance.roundDefaults.hands,
+      discardsRemaining: balance.roundDefaults.discards,
+      skipsRemaining: balance.roundDefaults.skipsPerRound,
+      drawPile: deal.drawPile,
+      discardPile: [],
+      hand: deal.hand,
+      selectedCardIds: [],
+      lastPlayedCardIds: [],
+      currentQuestion: deal.question,
+      usedQuestionIds: deal.usedQuestionIds,
+      hintsUsedThisQuestion: false,
+      lastScoringResult: null,
+      lastRewardBreakdown: null,
+    };
+
+    persistState('playing', updatedRun);
+    set({
+      phase: 'playing',
+      run: updatedRun,
+      stats: nextStats,
+    });
+  },
+
+  updateSettings: (partial) => {
+    const next = { ...get().settings, ...partial };
+    audioEngine.setSettings(next.sfxVolume, next.muted, next.musicVolume);
+    if (!next.muted && next.musicVolume > 0.001) {
+      audioEngine.startAmbientMusic();
+    }
+    saveSettings(next);
+    set({ settings: next });
+  },
+
+  resetAllProgress: () => {
+    clearAllSavedData();
+    set({
+      hasSavedRun: false,
+      stats: { ...DEFAULT_STATS },
+    });
+  },
+}));

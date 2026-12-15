@@ -1,0 +1,357 @@
+import { Sparkles } from 'lucide-react';
+import {
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from 'motion/react';
+import type React from 'react';
+import { SUIT_META, SuitIcon } from '@/components/common/SuitIcon';
+import { getCardEffectiveValue } from '@/engine/cardEngine';
+import { ENHANCEMENT_META } from '@/theme/tokens';
+import type { AnswerCard } from '@/types/game';
+import { audioEngine } from '@/utilities/audioEngine';
+
+export interface CardScoringBadge {
+  text: string;
+  tone: 'knowledge' | 'mult';
+}
+
+interface AnswerCardViewProps {
+  card: AnswerCard;
+  selected?: boolean;
+  selectionOrder?: number;
+  compact?: boolean;
+  inHandFan?: boolean;
+  fanRotate?: number;
+  fanY?: number;
+  zIndex?: number;
+  dealIndex?: number;
+  hoverIndex?: number;
+  idleSway?: boolean;
+  scoringActive?: boolean;
+  scoringBadge?: CardScoringBadge | null;
+  reducedMotion?: boolean;
+  className?: string;
+  onClick?: () => void;
+  disabled?: boolean;
+  draggable?: boolean;
+  onDragStart?: () => void;
+  onDragOver?: (e: React.DragEvent) => void;
+  onDrop?: () => void;
+}
+
+export function AnswerCardView({
+  card,
+  selected = false,
+  selectionOrder,
+  compact = false,
+  inHandFan = false,
+  fanRotate = 0,
+  fanY = 0,
+  zIndex = 1,
+  dealIndex = 0,
+  hoverIndex = 0,
+  idleSway = false,
+  scoringActive = false,
+  scoringBadge = null,
+  reducedMotion = false,
+  className = '',
+  onClick,
+  disabled = false,
+  draggable = false,
+  onDragStart,
+  onDragOver,
+  onDrop,
+}: AnswerCardViewProps) {
+  const isWildcard = card.kind === 'wildcard';
+  const displayVal = isWildcard
+    ? card.assignedValue?.toUpperCase() || '?'
+    : getCardEffectiveValue(card) || '?';
+  const suitMeta = SUIT_META[card.suit];
+  const enhMeta = ENHANCEMENT_META[card.enhancement];
+  const isNumber = card.kind === 'number';
+
+  const sizeClasses = inHandFan
+    ? 'w-[56px] h-[84px] sm:w-[74px] sm:h-[108px] lg:w-[82px] lg:h-[118px]'
+    : compact
+      ? 'w-[58px] h-[84px] sm:w-[68px] sm:h-[96px]'
+      : 'w-[66px] h-[94px] sm:w-[80px] sm:h-[114px]';
+
+  const tooltipText = `${
+    isWildcard ? 'Wildcard' : displayVal
+  } of ${suitMeta.label} (${suitMeta.motif}) • +${card.points} Knowledge Pts${
+    card.enhancement !== 'none' ? ` • ${enhMeta.label}: ${enhMeta.summary}` : ''
+  }${card.isTemporary ? ' • Temporary Fallback Card' : ''}`;
+
+  // 60fps pointer-driven 3D tilt + specular sheen
+  const pointerX = useMotionValue(0.5);
+  const pointerY = useMotionValue(0.5);
+
+  const smoothX = useSpring(pointerX, { stiffness: 320, damping: 24 });
+  const smoothY = useSpring(pointerY, { stiffness: 320, damping: 24 });
+
+  const tiltY = useTransform(smoothX, [0, 1], [-14, 14]);
+  const tiltX = useTransform(smoothY, [0, 1], [14, -14]);
+  const sheenX = useTransform(smoothX, [0, 1], [0, 100]);
+  const sheenY = useTransform(smoothY, [0, 1], [0, 100]);
+  const sheenGradient = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 70%)`;
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || disabled) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    pointerX.set(nx);
+    pointerY.set(ny);
+  };
+
+  const handlePointerLeave = () => {
+    pointerX.set(0.5);
+    pointerY.set(0.5);
+  };
+
+  const restY = fanY + (selected && inHandFan ? -20 : 0);
+  const hoverLiftY = inHandFan ? fanY - 28 : selected ? -8 : -9;
+  const dealDelay = reducedMotion ? 0 : Math.min(dealIndex, 10) * 0.025;
+
+  const surfaceClass = isWildcard
+    ? 'card-wildcard border-2'
+    : scoringActive
+      ? 'flashcard-scoring-pop'
+      : selected
+        ? 'flashcard-selected'
+        : 'flashcard-physical';
+
+  return (
+    <motion.div
+      layout={!reducedMotion}
+      style={{
+        zIndex: scoringActive ? 55 : zIndex,
+        transformOrigin: '50% 90%',
+      }}
+      initial={
+        reducedMotion
+          ? false
+          : {
+              opacity: 0,
+              y: fanY + 26,
+              rotate: fanRotate + 8,
+              scale: 0.84,
+            }
+      }
+      animate={
+        reducedMotion
+          ? { opacity: 1, y: restY, rotate: fanRotate, scale: 1 }
+          : {
+              opacity: 1,
+              y: restY,
+              rotate: scoringActive ? 0 : fanRotate,
+              scale: 1,
+            }
+      }
+      exit={
+        reducedMotion
+          ? { opacity: 0 }
+          : {
+              opacity: 0,
+              y: fanY - 24,
+              scale: 0.78,
+              transition: { duration: 0.14 },
+            }
+      }
+      whileHover={
+        reducedMotion || disabled
+          ? undefined
+          : {
+              y: hoverLiftY,
+              rotate: fanRotate * 0.12,
+              scale: inHandFan ? 1.1 : 1.06,
+              zIndex: 50,
+            }
+      }
+      transition={{
+        type: 'spring',
+        stiffness: 380,
+        damping: 24,
+        delay: dealDelay,
+      }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onMouseEnter={() => {
+        if (!disabled) audioEngine.playCardHover(hoverIndex);
+      }}
+      className={`card-perspective group relative shrink-0 ${className}`}
+    >
+      {/* Floating Balatro scoring badge */}
+      <AnimatePresence>
+        {scoringBadge && (
+          <motion.div
+            key={scoringBadge.text}
+            initial={reducedMotion ? false : { opacity: 0, y: 8, scale: 0.6 }}
+            animate={{ opacity: 1, y: -14, scale: 1.08 }}
+            exit={{ opacity: 0, y: -26, scale: 0.85 }}
+            transition={{ type: 'spring', stiffness: 520, damping: 22 }}
+            className={`font-mono-num pointer-events-none absolute -top-5 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded border border-[#101521] px-2 py-0.5 text-[11px] font-bold shadow-lg ${
+              scoringBadge.tone === 'mult'
+                ? 'bg-[#EF6461] text-[#F2E8D5]'
+                : 'bg-[#55DDE0] text-[#101521]'
+            }`}
+          >
+            {scoringBadge.text}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Idle breathing sway wrapper */}
+      <div
+        className={
+          idleSway && !reducedMotion && !scoringActive ? 'card-sway' : ''
+        }
+        style={
+          idleSway && !reducedMotion
+            ? { animationDelay: `${(dealIndex % 5) * -0.65}s` }
+            : undefined
+        }
+      >
+        <motion.button
+          type="button"
+          title={tooltipText}
+          disabled={disabled}
+          draggable={draggable}
+          onDragStart={onDragStart}
+          onDragOver={onDragOver}
+          onDrop={onDrop}
+          onClick={onClick}
+          style={
+            reducedMotion || disabled
+              ? undefined
+              : {
+                  rotateX: tiltX,
+                  rotateY: tiltY,
+                  transformStyle: 'preserve-3d',
+                }
+          }
+          animate={
+            scoringActive && !reducedMotion
+              ? {
+                  scale: [1, 1.18, 1.06],
+                  rotate: [0, -7, 6, 0],
+                  y: [0, -14, -4],
+                }
+              : { scale: 1, rotate: 0, y: 0 }
+          }
+          whileTap={
+            reducedMotion || disabled ? undefined : { scale: 0.94 }
+          }
+          transition={{ type: 'spring', stiffness: 480, damping: 22 }}
+          className={`relative select-none overflow-hidden rounded-[5px] px-1 sm:px-1.5 py-1 sm:py-1.5 text-left transition-colors cursor-pointer disabled:cursor-default ${sizeClasses} ${surfaceClass} ${enhMeta.cssClass}`}
+        >
+          {/* Specular card sheen overlay */}
+          {!reducedMotion && (
+            <motion.div
+              aria-hidden="true"
+              style={{ background: sheenGradient }}
+              className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+            />
+          )}
+
+          {/* Vintage flashcard inner double-rule frame */}
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-[3px] rounded-[2px] border ${
+              isWildcard ? 'border-[#9B6DFF]/55' : 'border-[#B9A788]/65'
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-1.5 top-[20px] sm:top-[23px] h-[1px] ${
+              isWildcard ? 'bg-[#9B6DFF]/45' : 'bg-[#CEBE9F]'
+            }`}
+          />
+
+          {/* Selection order badge */}
+          {selectionOrder !== undefined && (
+            <span className="font-mono-num absolute top-0.5 right-0.5 z-20 flex h-4 min-w-4 sm:h-5 sm:min-w-5 items-center justify-center rounded-bl-sm rounded-tr-[2px] border border-[#171326] bg-[#F5C451] px-1 text-[10px] sm:text-[11px] font-bold text-[#171326] shadow">
+              {selectionOrder}
+            </span>
+          )}
+
+          {/* Temporary Fallback Stamp */}
+          {card.isTemporary && (
+            <span className="font-mono-num absolute bottom-1 left-1 z-10 rounded-[2px] bg-[#EF6461] px-1 py-0.5 text-[7px] sm:text-[8px] font-bold tracking-wider uppercase text-[#F2E8D5]">
+              TEMP
+            </span>
+          )}
+
+          {/* Enhancement Tag */}
+          {card.enhancement !== 'none' && (
+            <span className="font-mono-num absolute bottom-1 left-1 z-10 rounded-[2px] bg-[#171326]/85 px-1 py-0.5 text-[7px] sm:text-[8px] font-bold tracking-wider uppercase text-[#F5C451]">
+              {enhMeta.shortTag}
+            </span>
+          )}
+
+          {/* Top Corner: Suit + Points */}
+          <div className="relative z-10 flex items-center justify-between gap-0.5">
+            {isWildcard ? (
+              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#55DDE0]" />
+            ) : (
+              <SuitIcon
+                suit={card.suit}
+                surface="light"
+                className="h-3 w-3 sm:h-3.5 sm:w-3.5"
+              />
+            )}
+            <span className="font-mono-num rounded-[2px] bg-[#171326] px-1 py-0.5 text-[9px] sm:text-[10px] font-bold leading-none text-[#55DDE0]">
+              +{card.points}
+            </span>
+          </div>
+
+          {/* Center Character / Digit */}
+          <div className="relative z-10 flex h-[calc(100%-26px)] sm:h-[calc(100%-34px)] flex-col items-center justify-center">
+            <span
+              className={`font-card-serif font-bold leading-none tracking-tight ${
+                inHandFan
+                  ? 'text-xl sm:text-[26px] lg:text-[31px]'
+                  : compact
+                    ? 'text-xl sm:text-2xl'
+                    : 'text-2xl sm:text-[32px]'
+              } ${
+                isWildcard
+                  ? 'text-[#F5C451]'
+                  : isNumber
+                    ? 'text-[#101521]'
+                    : 'text-[#1E1611]'
+              }`}
+            >
+              {displayVal}
+            </span>
+            <span
+              className={`font-mono-num mt-0.5 text-[7px] sm:text-[8px] font-bold tracking-widest uppercase ${
+                isWildcard ? 'text-[#55DDE0]' : 'text-[#7A6B57]'
+              }`}
+            >
+              {isWildcard ? 'WILD' : isNumber ? 'NUM' : 'LTR'}
+            </span>
+          </div>
+
+          {/* Bottom-right mini suit */}
+          <div className="pointer-events-none absolute right-1 sm:right-1.5 bottom-1 opacity-80">
+            {isWildcard ? (
+              <Sparkles className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-[#9B6DFF]" />
+            ) : (
+              <SuitIcon
+                suit={card.suit}
+                surface="light"
+                className="h-2.5 w-2.5 sm:h-3 sm:w-3"
+              />
+            )}
+          </div>
+        </motion.button>
+      </div>
+    </motion.div>
+  );
+}

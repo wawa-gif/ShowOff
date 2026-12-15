@@ -1,0 +1,72 @@
+[
+  {
+    "id": "standard",
+    "name": "Standard Deck",
+    "tagline": "Balanced studio issue",
+    "description": "A well-rounded 84-card archive containing balanced English letter frequencies and a full set of digits across all four suits.",
+    "badgeColor": "#f5b935",
+    "unlockedByDefault": true
+  },
+  {
+    "id": "alphabet",
+    "name": "Alphabet Deck",
+    "tagline": "Letter-rich lexicon",
+    "description": "Packed with extra vowels, high-frequency consonants, and bonus high-value letters for consistent Flush and Double Letter setups.",
+    "badgeColor": "#22d3ee",
+    "unlockedByDefault": true
+  },
+  {
+    "id": "numerical",
+    "name": "Numerical Deck",
+    "tagline": "Precision digits",
+    "description": "Reinforced with double the number cards (0-9) at +2 bonus card points each, paired with core letters for dates, constants, and math.",
+    "badgeColor": "#f43f5e",
+    "unlockedByDefault": true
+  },
+  {
+    "id": "academic",
+    "name": "Academic Deck",
+    "tagline": "Honor roll bonus",
+    "description": "Grants +25 bonus Knowledge Points on every correct answer.",
+    "badgeColor": "#a855f7",
+    "unlockedByDefault": false,
+    "unlockHint": "Unlockable in Phase 4/5: Clear Ante 4",
+    "bonusQuestionPoints": 25
+  },
+  {
+    "id": "wild",
+    "name": "Wild Deck",
+    "tagline": "Anything goes",
+    "description": "Starts with extra Wildcards to bridge tricky spellings.",
+    "badgeColor": "#10b981",
+    "unlockedByDefault": false,
+    "unlockHint": "Unlockable in Phase 4/5: Win a run"
+  },
+  {
+    "id": "lucky",
+    "name": "Lucky Deck",
+    "tagline": "Foil & fortune",
+    "description": "Higher odds of enhanced cards in starting draws and shops.",
+    "badgeColor": "#eab308",
+    "unlockedByDefault": false,
+    "unlockHint": "Unlockable in Phase 4/5: Trigger 10 enhancements"
+  },
+  {
+    "id": "specialist",
+    "name": "Specialist Deck",
+    "tagline": "Major focus",
+    "description": "Increases appearance frequency of your chosen specialty category.",
+    "badgeColor": "#3b82f6",
+    "unlockedByDefault": false,
+    "unlockHint": "Unlockable in Phase 4/5: Answer 50 questions"
+  },
+  {
+    "id": "minimalist",
+    "name": "Minimalist Deck",
+    "tagline": "Lean & surgical",
+    "description": "Smaller, tighter deck built for rapid cycling and combo consistency.",
+    "badgeColor": "#94a3b8",
+    "unlockedByDefault": false,
+    "unlockHint": "Unlockable in Phase 4/5: Win with 60 or fewer cards"
+  }
+]

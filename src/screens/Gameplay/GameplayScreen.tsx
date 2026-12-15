@@ -1,0 +1,297 @@
+import { Home, Play, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Modal } from '@/components/common/Modal';
+import { AnswerTray } from '@/components/gameplay/AnswerTray';
+import { DeckInspectorModal } from '@/components/gameplay/DeckInspectorModal';
+import { HandDock } from '@/components/gameplay/HandDock';
+import { QuestionDisplay } from '@/components/gameplay/QuestionDisplay';
+import { ScoreboardPanel } from '@/components/gameplay/ScoreboardPanel';
+import { ScoringFeedbackOverlay } from '@/components/gameplay/ScoringFeedbackOverlay';
+import { StageHeader } from '@/components/gameplay/StageHeader';
+import { detectCombinations } from '@/engine/combinationEngine';
+import { RoundTransitionModal } from '@/screens/Results/RoundTransitionModal';
+import type {
+  ActiveRunState,
+  AnswerCard,
+  GameSettings,
+  HandSortMode,
+  RunPhase,
+} from '@/types/game';
+
+interface GameplayScreenProps {
+  phase: RunPhase;
+  run: ActiveRunState;
+  settings: GameSettings;
+  onToggleCard: (cardId: string) => void;
+  onSelectByChar: (char: string) => boolean;
+  onRemoveLast: () => void;
+  onClearSelection: () => void;
+  onMoveSelected: (fromIndex: number, toIndex: number) => void;
+  onChangeSort: (mode: HandSortMode) => void;
+  onSubmitAnswer: () => void;
+  onContinueAfterScoring: () => void;
+  onDiscard: () => void;
+  onSkipQuestion: () => void;
+  onNextRound: () => void;
+  onToggleMute: () => void;
+  onOpenSettings: () => void;
+  onRestartRun: () => void;
+  onExitToMenu: () => void;
+  onHighScoreHit?: () => void;
+}
+
+export function GameplayScreen({
+  phase,
+  run,
+  settings,
+  onToggleCard,
+  onSelectByChar,
+  onRemoveLast,
+  onClearSelection,
+  onMoveSelected,
+  onChangeSort,
+  onSubmitAnswer,
+  onContinueAfterScoring,
+  onDiscard,
+  onSkipQuestion,
+  onNextRound,
+  onToggleMute,
+  onOpenSettings,
+  onRestartRun,
+  onExitToMenu,
+  onHighScoreHit,
+}: GameplayScreenProps) {
+  const [deckModalOpen, setDeckModalOpen] = useState(false);
+  const [pauseModalOpen, setPauseModalOpen] = useState(false);
+
+  const selectedCards = useMemo(() => {
+    const map = new Map(run.hand.map((c) => [c.id, c]));
+    return run.selectedCardIds
+      .map((id) => map.get(id))
+      .filter((c): c is AnswerCard => Boolean(c));
+  }, [run.hand, run.selectedCardIds]);
+
+  const playedCards = useMemo(() => {
+    const ids = run.lastPlayedCardIds ?? [];
+    if (ids.length === 0) return [];
+    const map = new Map(run.hand.map((c) => [c.id, c]));
+    return ids
+      .map((id) => map.get(id))
+      .filter((c): c is AnswerCard => Boolean(c));
+  }, [run.hand, run.lastPlayedCardIds]);
+
+  const comboPreview = useMemo(
+    () =>
+      detectCombinations(selectedCards, {
+        handSize: run.hand.length,
+        hintsUsed: run.hintsUsedThisQuestion,
+        combinationLevels: run.combinationLevels,
+      }),
+    [selectedCards, run.hand.length, run.hintsUsedThisQuestion, run.combinationLevels]
+  );
+
+  const previewKnowledge = useMemo(() => {
+    if (selectedCards.length === 0 || !run.currentQuestion) return 0;
+    const cardPts = selectedCards.reduce((sum, c) => sum + c.points, 0);
+    return run.currentQuestion.basePoints + cardPts;
+  }, [selectedCards, run.currentQuestion]);
+
+  // Keyboard interaction for fast card construction
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (deckModalOpen || pauseModalOpen) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (phase === 'scoring_feedback') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onContinueAfterScoring();
+        }
+        return;
+      }
+
+      if (phase !== 'playing') return;
+
+      if (e.key === 'Enter') {
+        if (run.selectedCardIds.length > 0 && run.handsRemaining > 0) {
+          e.preventDefault();
+          onSubmitAnswer();
+        }
+        return;
+      }
+
+      if (e.key === 'Backspace') {
+        if (run.selectedCardIds.length > 0) {
+          e.preventDefault();
+          onRemoveLast();
+        }
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        onClearSelection();
+        return;
+      }
+
+      if (/^[a-zA-Z0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        onSelectByChar(e.key);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    phase,
+    deckModalOpen,
+    pauseModalOpen,
+    run.selectedCardIds.length,
+    run.handsRemaining,
+    onSelectByChar,
+    onRemoveLast,
+    onClearSelection,
+    onSubmitAnswer,
+    onContinueAfterScoring,
+  ]);
+
+  return (
+    <div className="mx-auto flex min-h-screen max-w-[1400px] flex-col lg:flex-row gap-3 p-2.5 sm:p-3 lg:p-3.5">
+      {/* Left Scoreboard Panel */}
+      <ScoreboardPanel
+        run={run}
+        previewKnowledge={previewKnowledge}
+        previewCombo={comboPreview.best}
+        settings={settings}
+        onToggleMute={onToggleMute}
+        onOpenSettings={onOpenSettings}
+        onOpenPause={() => setPauseModalOpen(true)}
+      />
+
+      {/* Right Main Stage */}
+      <main className="flex flex-1 flex-col justify-between gap-2.5 min-w-0">
+        <StageHeader
+          run={run}
+          reducedMotion={settings.reducedMotion}
+          onInspectDeck={() => setDeckModalOpen(true)}
+        />
+
+        {run.currentQuestion && (
+          <QuestionDisplay
+            question={run.currentQuestion}
+            questionNumber={Math.max(1, run.usedQuestionIds.length)}
+            streak={run.streak}
+            skipsRemaining={run.skipsRemaining}
+            canSkip={phase === 'playing'}
+            reducedMotion={settings.reducedMotion}
+            onSkipQuestion={onSkipQuestion}
+          />
+        )}
+
+        {phase === 'scoring_feedback' &&
+        run.lastScoringResult &&
+        run.currentQuestion ? (
+          <ScoringFeedbackOverlay
+            result={run.lastScoringResult}
+            playedCards={playedCards}
+            question={run.currentQuestion}
+            targetScore={run.roundConfig.targetScore}
+            roundScore={run.roundScore}
+            handsRemaining={run.handsRemaining}
+            reducedMotion={settings.reducedMotion}
+            animationSpeed={settings.animationSpeed}
+            onHighScoreHit={onHighScoreHit}
+            onContinue={onContinueAfterScoring}
+          />
+        ) : (
+          <AnswerTray
+            selectedCards={selectedCards}
+            bestCombination={comboPreview.best}
+            allCombinations={comboPreview.all}
+            reducedMotion={settings.reducedMotion}
+            onRemoveCard={onToggleCard}
+            onMoveCard={onMoveSelected}
+          />
+        )}
+
+        <HandDock
+          hand={run.hand}
+          selectedCardIds={run.selectedCardIds}
+          handsRemaining={run.handsRemaining}
+          discardsRemaining={run.discardsRemaining}
+          skipsRemaining={run.skipsRemaining}
+          sortMode={run.sortMode}
+          disabled={phase !== 'playing'}
+          reducedMotion={settings.reducedMotion}
+          onToggleCard={onToggleCard}
+          onSubmitAnswer={onSubmitAnswer}
+          onDiscard={onDiscard}
+          onClear={onClearSelection}
+          onSkipQuestion={onSkipQuestion}
+          onChangeSort={onChangeSort}
+          onInspectDeck={() => setDeckModalOpen(true)}
+        />
+      </main>
+
+      {/* Modals */}
+      <DeckInspectorModal
+        open={deckModalOpen}
+        run={run}
+        onClose={() => setDeckModalOpen(false)}
+      />
+
+      <RoundTransitionModal
+        open={phase === 'round_won'}
+        run={run}
+        onNextRound={onNextRound}
+      />
+
+      <Modal
+        open={pauseModalOpen}
+        onClose={() => setPauseModalOpen(false)}
+        title="Show Paused"
+        subtitle={`Ante ${run.ante} • ${run.roundConfig.title}`}
+        maxWidthClass="max-w-sm"
+      >
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={() => setPauseModalOpen(false)}
+            className="arcade-btn flex w-full items-center justify-center gap-2 rounded-[4px] border-2 border-[#65D6A6] bg-[#65D6A6] px-4 py-2.5 font-pixel text-sm font-bold uppercase tracking-wider text-[#0E291F] cursor-pointer"
+          >
+            <Play className="h-4 w-4 fill-current" />
+            Resume Show
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPauseModalOpen(false);
+              onRestartRun();
+            }}
+            className="arcade-btn flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#F5C451]/60 bg-[#292039] px-4 py-2.5 font-pixel text-sm font-bold uppercase tracking-wider text-[#F5C451] cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" />
+            Restart New Run
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPauseModalOpen(false);
+              onExitToMenu();
+            }}
+            className="arcade-btn flex w-full items-center justify-center gap-2 rounded-[4px] border border-[#413363] bg-[#101521] px-4 py-2.5 font-pixel text-sm font-bold uppercase tracking-wider text-[#F2E8D5] cursor-pointer"
+          >
+            <Home className="h-4 w-4" />
+            Save &amp; Main Menu
+          </button>
+        </div>
+      </Modal>
+    </div>
+  );
+}

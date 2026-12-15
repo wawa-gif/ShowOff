@@ -1,0 +1,75 @@
+[
+  {
+    "id": "the_scholar",
+    "name": "The Scholar",
+    "description": "+4 Mult for every correct answer.",
+    "rarity": "common",
+    "price": 4,
+    "sellValue": 2,
+    "timing": "on_final_score",
+    "condition": "always",
+    "effectType": "add_mult",
+    "effectValue": 4
+  },
+  {
+    "id": "the_historian",
+    "name": "The Historian",
+    "description": "x2 Mult on History questions.",
+    "rarity": "uncommon",
+    "price": 6,
+    "sellValue": 3,
+    "timing": "on_final_score",
+    "condition": "category:History",
+    "effectType": "multiply_mult",
+    "effectValue": 2
+  },
+  {
+    "id": "the_linguist",
+    "name": "The Linguist",
+    "description": "+3 Mult for every vowel card played.",
+    "rarity": "uncommon",
+    "price": 6,
+    "sellValue": 3,
+    "timing": "on_card_scored",
+    "condition": "is_vowel",
+    "effectType": "add_mult",
+    "effectValue": 3
+  },
+  {
+    "id": "the_gambler",
+    "name": "The Gambler",
+    "description": "x3 Mult when answering on your final hand.",
+    "rarity": "rare",
+    "price": 8,
+    "sellValue": 4,
+    "timing": "on_final_score",
+    "condition": "final_hand",
+    "effectType": "multiply_mult",
+    "effectValue": 3
+  },
+  {
+    "id": "photographic_memory",
+    "name": "Photographic Memory",
+    "description": "Retriggers every played answer card once.",
+    "rarity": "rare",
+    "price": 9,
+    "sellValue": 4,
+    "timing": "on_card_scored",
+    "condition": "always",
+    "effectType": "retrigger_card",
+    "effectValue": 1
+  },
+  {
+    "id": "the_perfectionist",
+    "name": "The Perfectionist",
+    "description": "Gains +0.5x Mult per consecutive correct answer; resets on miss.",
+    "rarity": "legendary",
+    "price": 12,
+    "sellValue": 6,
+    "timing": "on_final_score",
+    "condition": "streak_scaling",
+    "effectType": "multiply_mult_stored",
+    "effectValue": 0.5,
+    "storedValue": 1
+  }
+]

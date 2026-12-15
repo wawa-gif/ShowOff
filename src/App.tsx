@@ -1,0 +1,149 @@
+import { useCallback, useMemo, useState } from 'react';
+import {
+  type BackdropMood,
+  BroadcastBackdrop,
+} from '@/components/atmosphere/BroadcastBackdrop';
+import { DeckSelectionScreen } from '@/screens/DeckSelection/DeckSelectionScreen';
+import { GameplayScreen } from '@/screens/Gameplay/GameplayScreen';
+import { MainMenuScreen } from '@/screens/MainMenu/MainMenuScreen';
+import { RunEndScreen } from '@/screens/Results/RunEndScreen';
+import { SettingsModal } from '@/screens/Settings/SettingsModal';
+import { useGameStore } from '@/stores/useGameStore';
+import { resolveSeasonTheme } from '@/theme/seasonalThemes';
+
+export function App() {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [shaking, setShaking] = useState(false);
+
+  const phase = useGameStore((s) => s.phase);
+  const run = useGameStore((s) => s.run);
+  const hasSavedRun = useGameStore((s) => s.hasSavedRun);
+  const settings = useGameStore((s) => s.settings);
+  const stats = useGameStore((s) => s.stats);
+
+  const goToMainMenu = useGameStore((s) => s.goToMainMenu);
+  const goToDeckSelection = useGameStore((s) => s.goToDeckSelection);
+  const startNewRun = useGameStore((s) => s.startNewRun);
+  const resumeSavedRun = useGameStore((s) => s.resumeSavedRun);
+  const toggleCardSelection = useGameStore((s) => s.toggleCardSelection);
+  const selectFirstMatchingCardByChar = useGameStore(
+    (s) => s.selectFirstMatchingCardByChar
+  );
+  const removeLastSelectedCard = useGameStore((s) => s.removeLastSelectedCard);
+  const clearSelection = useGameStore((s) => s.clearSelection);
+  const moveSelectedCard = useGameStore((s) => s.moveSelectedCard);
+  const setHandSortMode = useGameStore((s) => s.setHandSortMode);
+  const submitAnswer = useGameStore((s) => s.submitAnswer);
+  const continueAfterScoring = useGameStore((s) => s.continueAfterScoring);
+  const discardSelectedCards = useGameStore((s) => s.discardSelectedCards);
+  const skipCurrentQuestion = useGameStore((s) => s.skipCurrentQuestion);
+  const proceedToNextRound = useGameStore((s) => s.proceedToNextRound);
+  const updateSettings = useGameStore((s) => s.updateSettings);
+  const resetAllProgress = useGameStore((s) => s.resetAllProgress);
+
+  const activeSeasonTheme = useMemo(
+    () => resolveSeasonTheme(settings.seasonTheme),
+    [settings.seasonTheme]
+  );
+
+  const backdropMood: BackdropMood = useMemo(() => {
+    if (phase === 'run_victory' || phase === 'round_won') return 'victory';
+    if (phase === 'round_lost') return 'gameover';
+    if (phase === 'scoring_feedback' && run?.lastScoringResult) {
+      if (!run.lastScoringResult.isCorrect) return 'incorrect';
+      if (run.lastScoringResult.finalScore >= 400) return 'high_score';
+      return 'correct';
+    }
+    if (run?.roundConfig.roundType === 'final_exam') return 'boss';
+    return 'idle';
+  }, [phase, run]);
+
+  const handleHighScoreHit = useCallback(() => {
+    if (!settings.screenShake || settings.reducedMotion) return;
+    setShaking(true);
+    window.setTimeout(() => setShaking(false), 380);
+  }, [settings.screenShake, settings.reducedMotion]);
+
+  return (
+    <div
+      data-season={activeSeasonTheme.id}
+      className={`relative min-h-screen w-full text-[#F2E8D5] ${
+        shaking ? 'screen-shake-active' : ''
+      }`}
+    >
+      <BroadcastBackdrop
+        mood={backdropMood}
+        seasonTheme={activeSeasonTheme}
+        settings={settings}
+      />
+
+      <div className="relative z-10">
+        {phase === 'main_menu' && (
+          <MainMenuScreen
+            hasSavedRun={hasSavedRun}
+            stats={stats}
+            settings={settings}
+            seasonTheme={activeSeasonTheme}
+            onNewRun={goToDeckSelection}
+            onContinueRun={resumeSavedRun}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        )}
+
+        {phase === 'deck_select' && (
+          <DeckSelectionScreen
+            onBack={goToMainMenu}
+            onStartRun={startNewRun}
+          />
+        )}
+
+        {(phase === 'playing' ||
+          phase === 'scoring_feedback' ||
+          phase === 'round_won') &&
+          run && (
+            <GameplayScreen
+              phase={phase}
+              run={run}
+              settings={settings}
+              onToggleCard={toggleCardSelection}
+              onSelectByChar={selectFirstMatchingCardByChar}
+              onRemoveLast={removeLastSelectedCard}
+              onClearSelection={clearSelection}
+              onMoveSelected={moveSelectedCard}
+              onChangeSort={setHandSortMode}
+              onSubmitAnswer={submitAnswer}
+              onContinueAfterScoring={continueAfterScoring}
+              onDiscard={discardSelectedCards}
+              onSkipQuestion={skipCurrentQuestion}
+              onNextRound={proceedToNextRound}
+              onToggleMute={() => updateSettings({ muted: !settings.muted })}
+              onOpenSettings={() => setSettingsOpen(true)}
+              onRestartRun={goToDeckSelection}
+              onExitToMenu={goToMainMenu}
+              onHighScoreHit={handleHighScoreHit}
+            />
+          )}
+
+        {(phase === 'round_lost' || phase === 'run_victory') && run && (
+          <RunEndScreen
+            victory={phase === 'run_victory'}
+            run={run}
+            reducedMotion={settings.reducedMotion}
+            onPlayAgain={goToDeckSelection}
+            onMainMenu={goToMainMenu}
+          />
+        )}
+      </div>
+
+      <SettingsModal
+        open={settingsOpen}
+        settings={settings}
+        onUpdate={updateSettings}
+        onResetProgress={resetAllProgress}
+        onClose={() => setSettingsOpen(false)}
+      />
+    </div>
+  );
+}
+
+export default App;

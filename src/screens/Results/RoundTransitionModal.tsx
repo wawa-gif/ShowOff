@@ -1,0 +1,88 @@
+import { ArrowRight, DollarSign, Trophy } from 'lucide-react';
+import { Modal } from '@/components/common/Modal';
+import type { ActiveRunState } from '@/types/game';
+
+interface RoundTransitionModalProps {
+  open: boolean;
+  run: ActiveRunState;
+  onNextRound: () => void;
+}
+
+export function RoundTransitionModal({
+  open,
+  run,
+  onNextRound,
+}: RoundTransitionModalProps) {
+  const reward = run.lastRewardBreakdown;
+
+  return (
+    <Modal
+      open={open}
+      title={`${run.roundConfig.title} Cleared!`}
+      subtitle={`Ante ${run.ante} broadcast goal (${run.roundConfig.targetScore.toLocaleString()}) reached`}
+      maxWidthClass="max-w-md"
+    >
+      <div className="space-y-4">
+        <div className="flex items-center justify-between rounded-[4px] border border-[#65D6A6]/60 bg-[#65D6A6]/12 px-4 py-3">
+          <span className="flex items-center gap-2 font-pixel text-sm font-bold uppercase text-[#65D6A6]">
+            <Trophy className="h-5 w-5" />
+            Final Round Score
+          </span>
+          <span className="font-marquee text-2xl text-[#F2E8D5]">
+            {run.roundScore.toLocaleString()}
+          </span>
+        </div>
+
+        {reward && (
+          <div className="broadcast-screen space-y-2 rounded-[4px] p-4 text-sm">
+            <div className="font-mono-num text-xs font-bold uppercase tracking-wider text-[#B8AED1]">
+              Contestant Payout
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#D8CEE8]">Round Completion</span>
+              <span className="font-mono-num font-bold text-[#F5C451]">
+                +${reward.baseReward}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#D8CEE8]">
+                Remaining Hands ({run.handsRemaining})
+              </span>
+              <span className="font-mono-num font-bold text-[#F5C451]">
+                +${reward.handsBonus}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-[#D8CEE8]">
+                Streak Bonus ({run.streak})
+              </span>
+              <span className="font-mono-num font-bold text-[#F5C451]">
+                +${reward.streakBonus}
+              </span>
+            </div>
+            <div className="mt-2 flex items-center justify-between border-t border-[#413363] pt-2 text-base font-bold">
+              <span>Total Earned</span>
+              <span className="font-marquee flex items-center gap-1 text-2xl text-[#F5C451]">
+                <DollarSign className="h-4 w-4" />
+                {reward.total}
+              </span>
+            </div>
+          </div>
+        )}
+
+        <p className="text-center font-mono-num text-xs text-[#B8AED1]">
+          Stationery Shop &amp; Booster Packs arrive in Phase 4. Ready for the next broadcast?
+        </p>
+
+        <button
+          type="button"
+          onClick={onNextRound}
+          className="arcade-btn flex w-full items-center justify-center gap-2 rounded-[4px] border-2 border-[#F5C451] bg-[#F5C451] px-5 py-3 font-pixel text-base font-bold tracking-wider uppercase text-[#171326] shadow-[0_4px_0_#946809] hover:brightness-105 cursor-pointer"
+        >
+          Proceed To Next Round
+          <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+    </Modal>
+  );
+}

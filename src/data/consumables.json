@@ -1,0 +1,42 @@
+[
+  {
+    "id": "dictionary",
+    "name": "Dictionary",
+    "description": "Transform a selected letter card into another letter.",
+    "price": 3,
+    "effectType": "transform_letter",
+    "requiresTargetCard": true
+  },
+  {
+    "id": "encyclopedia",
+    "name": "Encyclopedia",
+    "description": "Reveal the hint for the current question.",
+    "price": 3,
+    "effectType": "reveal_hint",
+    "requiresTargetCard": false
+  },
+  {
+    "id": "eraser",
+    "name": "Eraser",
+    "description": "Permanently remove a selected card from your deck.",
+    "price": 4,
+    "effectType": "remove_card",
+    "requiresTargetCard": true
+  },
+  {
+    "id": "photocopier",
+    "name": "Photocopier",
+    "description": "Duplicate a selected card in your deck.",
+    "price": 4,
+    "effectType": "duplicate_card",
+    "requiresTargetCard": true
+  },
+  {
+    "id": "time_machine",
+    "name": "Time Machine",
+    "description": "Replace the current question without spending a skip.",
+    "price": 3,
+    "effectType": "replace_question",
+    "requiresTargetCard": false
+  }
+]

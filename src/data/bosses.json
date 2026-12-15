@@ -1,0 +1,58 @@
+[
+  {
+    "id": "the_professor",
+    "name": "The Professor",
+    "description": "Incorrect answers consume two hands.",
+    "restrictionType": "double_miss_penalty",
+    "anteMin": 1
+  },
+  {
+    "id": "the_librarian",
+    "name": "The Librarian",
+    "description": "Wildcards are disabled during this exam.",
+    "restrictionType": "disable_wildcards",
+    "anteMin": 1
+  },
+  {
+    "id": "the_examiner",
+    "name": "The Examiner",
+    "description": "Hints cannot be used during this exam.",
+    "restrictionType": "disable_hints",
+    "anteMin": 2
+  },
+  {
+    "id": "the_mathematician",
+    "name": "The Mathematician",
+    "description": "Only numerical and math questions appear.",
+    "restrictionType": "numerical_only",
+    "anteMin": 2
+  },
+  {
+    "id": "the_linguist",
+    "name": "The Linguist",
+    "description": "Vowels provide zero card points.",
+    "restrictionType": "zero_vowel_points",
+    "anteMin": 3
+  },
+  {
+    "id": "the_clock",
+    "name": "The Clock",
+    "description": "Each question has a countdown timer.",
+    "restrictionType": "timed_questions",
+    "anteMin": 4
+  },
+  {
+    "id": "the_principal",
+    "name": "The Principal",
+    "description": "One random Scholar is disabled per question.",
+    "restrictionType": "disable_random_scholar",
+    "anteMin": 5
+  },
+  {
+    "id": "the_final_exam",
+    "name": "The Final Exam",
+    "description": "Trivia categories rotate after every answer.",
+    "restrictionType": "rotating_category",
+    "anteMin": 8
+  }
+]

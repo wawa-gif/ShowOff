@@ -1,0 +1,372 @@
+{
+  "roundDefaults": {
+    "hands": 4,
+    "discards": 3,
+    "handSize": 10,
+    "maxDiscardSelection": 5,
+    "skipsPerRound": 2,
+    "maxScholarSlots": 5,
+    "maxConsumableSlots": 2
+  },
+  "difficultyBasePoints": {
+    "easy": 50,
+    "medium": 100,
+    "hard": 200
+  },
+  "temporaryFallbackPoints": 1,
+  "letterPoints": {
+    "A": 2,
+    "B": 5,
+    "C": 4,
+    "D": 4,
+    "E": 2,
+    "F": 6,
+    "G": 5,
+    "H": 5,
+    "I": 2,
+    "J": 9,
+    "K": 7,
+    "L": 3,
+    "M": 5,
+    "N": 3,
+    "O": 2,
+    "P": 5,
+    "Q": 10,
+    "R": 3,
+    "S": 3,
+    "T": 3,
+    "U": 4,
+    "V": 7,
+    "W": 6,
+    "X": 9,
+    "Y": 6,
+    "Z": 10
+  },
+  "numberPoints": {
+    "0": 4,
+    "1": 4,
+    "2": 4,
+    "3": 4,
+    "4": 4,
+    "5": 5,
+    "6": 5,
+    "7": 5,
+    "8": 5,
+    "9": 5
+  },
+  "combinations": [
+    {
+      "id": "standard",
+      "name": "Standard Answer",
+      "description": "Any valid sequence of cards.",
+      "baseMultiplier": 2,
+      "upgradeIncrement": 1,
+      "minCards": 1
+    },
+    {
+      "id": "double_letter",
+      "name": "Double Letter",
+      "description": "Contains at least two identical characters.",
+      "baseMultiplier": 3,
+      "upgradeIncrement": 1,
+      "minCards": 2
+    },
+    {
+      "id": "triple_letter",
+      "name": "Triple Letter",
+      "description": "Contains at least three identical characters.",
+      "baseMultiplier": 4,
+      "upgradeIncrement": 2,
+      "minCards": 3
+    },
+    {
+      "id": "flush",
+      "name": "Suit Flush",
+      "description": "All played cards (3+) share the same suit.",
+      "baseMultiplier": 5,
+      "upgradeIncrement": 2,
+      "minCards": 3
+    },
+    {
+      "id": "rainbow",
+      "name": "Rainbow",
+      "description": "All four card suits are represented.",
+      "baseMultiplier": 6,
+      "upgradeIncrement": 2,
+      "minCards": 4
+    },
+    {
+      "id": "pure_knowledge",
+      "name": "Pure Knowledge",
+      "description": "6+ cards played with no wildcards, hints, or temp cards.",
+      "baseMultiplier": 7,
+      "upgradeIncrement": 2,
+      "minCards": 6
+    },
+    {
+      "id": "perfect_answer",
+      "name": "Perfect Answer",
+      "description": "Every card in your 10-card hand is played.",
+      "baseMultiplier": 10,
+      "upgradeIncrement": 3,
+      "minCards": 10
+    },
+    {
+      "id": "royal_answer",
+      "name": "Royal Answer",
+      "description": "All played cards (2+) carry a Card Enhancement.",
+      "baseMultiplier": 15,
+      "upgradeIncrement": 4,
+      "minCards": 2
+    }
+  ],
+  "enhancements": {
+    "foil": { "bonusKnowledge": 30 },
+    "holographic": { "bonusMult": 4 },
+    "glass": { "multiplyMult": 2, "breakChance": 0.25 },
+    "golden": { "bonusCurrency": 3 },
+    "lucky": { "bonusKnowledge": 40, "bonusCurrency": 5, "chance": 0.25 },
+    "reinforced": { "indestructible": true },
+    "echo": { "retriggers": 1 },
+    "blank": { "flexible": true }
+  },
+  "rewards": {
+    "perRemainingHand": 2,
+    "perStreakStep": 1,
+    "maxStreakBonus": 5
+  },
+  "antes": [
+    {
+      "ante": 1,
+      "rounds": [
+        {
+          "roundIndex": 0,
+          "roundType": "pop_quiz",
+          "title": "Pop Quiz",
+          "targetScore": 450,
+          "baseReward": 4,
+          "difficultyWeights": { "easy": 70, "medium": 30, "hard": 0 }
+        },
+        {
+          "roundIndex": 1,
+          "roundType": "midterm",
+          "title": "Midterm",
+          "targetScore": 750,
+          "baseReward": 6,
+          "difficultyWeights": { "easy": 45, "medium": 45, "hard": 10 }
+        },
+        {
+          "roundIndex": 2,
+          "roundType": "final_exam",
+          "title": "Final Exam",
+          "targetScore": 1100,
+          "baseReward": 8,
+          "difficultyWeights": { "easy": 25, "medium": 55, "hard": 20 }
+        }
+      ]
+    },
+    {
+      "ante": 2,
+      "rounds": [
+        {
+          "roundIndex": 0,
+          "roundType": "pop_quiz",
+          "title": "Pop Quiz",
+          "targetScore": 900,
+          "baseReward": 5,
+          "difficultyWeights": { "easy": 45, "medium": 45, "hard": 10 }
+        },
+        {
+          "roundIndex": 1,
+          "roundType": "midterm",
+          "title": "Midterm",
+          "targetScore": 1400,
+          "baseReward": 7,
+          "difficultyWeights": { "easy": 30, "medium": 50, "hard": 20 }
+        },
+        {
+          "roundIndex": 2,
+          "roundType": "final_exam",
+          "title": "Final Exam",
+          "targetScore": 2000,
+          "baseReward": 10,
+          "difficultyWeights": { "easy": 20, "medium": 50, "hard": 30 }
+        }
+      ]
+    },
+    {
+      "ante": 3,
+      "rounds": [
+        {
+          "roundIndex": 0,
+          "roundType": "pop_quiz",
+          "title": "Pop Quiz",
+          "targetScore": 1600,
+          "baseReward": 6,
+          "difficultyWeights": { "easy": 30, "medium": 50, "hard": 20 }
+        },
+        {
+          "roundIndex": 1,
+          "roundType": "midterm",
+          "title": "Midterm",
+          "targetScore": 2400,
+          "baseReward": 8,
+          "difficultyWeights": { "easy": 20, "medium": 50, "hard": 30 }
+        },
+        {
+          "roundIndex": 2,
+          "roundType": "final_exam",
+          "title": "Final Exam",
+          "targetScore": 3400,
+          "baseReward": 11,
+          "difficultyWeights": { "easy": 15, "medium": 45, "hard": 40 }
+        }
+      ]
+    },
+    {
+      "ante": 4,
+      "rounds": [
+        {
+          "roundIndex": 0,
+          "roundType": "pop_quiz",
+          "title": "Pop Quiz",
+          "targetScore": 2800,
+          "baseReward": 7,
+          "difficultyWeights": { "easy": 20, "medium": 50, "hard": 30 }
+        },
+        {
+          "roundIndex": 1,
+          "roundType": "midterm",
+          "title": "Midterm",
+          "targetScore": 4200,
+          "baseReward": 9,
+          "difficultyWeights": { "easy": 15, "medium": 45, "hard": 40 }
+        },
+        {
+          "roundIndex": 2,
+          "roundType": "final_exam",
+          "title": "Final Exam",
+          "targetScore": 5800,
+          "baseReward": 12,
+          "difficultyWeights": { "easy": 10, "medium": 45, "hard": 45 }
+        }
+      ]
+    },
+    {
+      "ante": 5,
+      "rounds": [
+        {
+          "roundIndex": 0,
+          "roundType": "pop_quiz",
+          "title": "Pop Quiz",
+          "targetScore": 4600,
+          "baseReward": 8,
+          "difficultyWeights": { "easy": 15, "medium": 45, "hard": 40 }
+        },
+        {
+          "roundIndex": 1,
+          "roundType": "midterm",
+          "title": "Midterm",
+          "targetScore": 6800,
+          "baseReward": 10,
+          "difficultyWeights": { "easy": 10, "medium": 40, "hard": 50 }
+        },
+        {
+          "roundIndex": 2,
+          "roundType": "final_exam",
+          "title": "Final Exam",
+          "targetScore": 9500,
+          "baseReward": 14,
+          "difficultyWeights": { "easy": 10, "medium": 35, "hard": 55 }
+        }
+      ]
+    },
+    {
+      "ante": 6,
+      "rounds": [
+        {
+          "roundIndex": 0,
+          "roundType": "pop_quiz",
+          "title": "Pop Quiz",
+          "targetScore": 7500,
+          "baseReward": 9,
+          "difficultyWeights": { "easy": 10, "medium": 40, "hard": 50 }
+        },
+        {
+          "roundIndex": 1,
+          "roundType": "midterm",
+          "title": "Midterm",
+          "targetScore": 11000,
+          "baseReward": 11,
+          "difficultyWeights": { "easy": 10, "medium": 35, "hard": 55 }
+        },
+        {
+          "roundIndex": 2,
+          "roundType": "final_exam",
+          "title": "Final Exam",
+          "targetScore": 15000,
+          "baseReward": 15,
+          "difficultyWeights": { "easy": 5, "medium": 35, "hard": 60 }
+        }
+      ]
+    },
+    {
+      "ante": 7,
+      "rounds": [
+        {
+          "roundIndex": 0,
+          "roundType": "pop_quiz",
+          "title": "Pop Quiz",
+          "targetScore": 12000,
+          "baseReward": 10,
+          "difficultyWeights": { "easy": 10, "medium": 35, "hard": 55 }
+        },
+        {
+          "roundIndex": 1,
+          "roundType": "midterm",
+          "title": "Midterm",
+          "targetScore": 17500,
+          "baseReward": 13,
+          "difficultyWeights": { "easy": 5, "medium": 35, "hard": 60 }
+        },
+        {
+          "roundIndex": 2,
+          "roundType": "final_exam",
+          "title": "Final Exam",
+          "targetScore": 24000,
+          "baseReward": 17,
+          "difficultyWeights": { "easy": 5, "medium": 30, "hard": 65 }
+        }
+      ]
+    },
+    {
+      "ante": 8,
+      "rounds": [
+        {
+          "roundIndex": 0,
+          "roundType": "pop_quiz",
+          "title": "Pop Quiz",
+          "targetScore": 20000,
+          "baseReward": 12,
+          "difficultyWeights": { "easy": 5, "medium": 35, "hard": 60 }
+        },
+        {
+          "roundIndex": 1,
+          "roundType": "midterm",
+          "title": "Midterm",
+          "targetScore": 28000,
+          "baseReward": 15,
+          "difficultyWeights": { "easy": 5, "medium": 30, "hard": 65 }
+        },
+        {
+          "roundIndex": 2,
+          "roundType": "final_exam",
+          "title": "Final Exam",
+          "targetScore": 40000,
+          "baseReward": 20,
+          "difficultyWeights": { "easy": 5, "medium": 25, "hard": 70 }
+        }
+      ]
+    }
+  ]
+}

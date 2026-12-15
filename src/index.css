@@ -1,0 +1,567 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-midnight: #171326;
+    --color-navy: #101521;
+    --color-plum: #292039;
+    --color-ivory: #F2E8D5;
+    --color-violet: #9B6DFF;
+    --color-cyan: #55DDE0;
+    --color-gold: #F5C451;
+    --color-coral: #EF6461;
+    --color-emerald: #65D6A6;
+
+    --font-pixel: 'Pixelify Sans', 'Jersey 10', system-ui, sans-serif;
+    --font-marquee: 'Jersey 10', 'Pixelify Sans', system-ui, sans-serif;
+    --font-sans: 'Space Grotesk', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --font-card: 'Libre Baskerville', Georgia, serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-navy);
+    color: var(--color-ivory);
+    overflow-x: hidden;
+  }
+}
+
+.font-pixel {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.font-display {
+  font-family: var(--font-marquee);
+  letter-spacing: 0.04em;
+}
+
+.font-marquee {
+  font-family: var(--font-marquee);
+  letter-spacing: 0.04em;
+}
+
+.font-card-serif {
+  font-family: var(--font-card);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Handcrafted broadcast studio chassis & screens */
+.broadcast-panel {
+  background: linear-gradient(180deg, #211a33 0%, #171326 100%);
+  border: 2px solid #413363;
+  box-shadow:
+    inset 0 1px 0 rgba(242, 232, 213, 0.09),
+    inset 0 -2px 0 rgba(10, 8, 18, 0.7),
+    0 10px 26px rgba(6, 5, 14, 0.65);
+}
+
+.broadcast-screen {
+  background: radial-gradient(circle at 50% 0%, #1d1833 0%, #101521 75%);
+  border: 2px solid #352a54;
+  box-shadow:
+    inset 0 2px 12px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(155, 109, 255, 0.14);
+}
+
+.tabletop-mat {
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 45%, rgba(41, 32, 57, 0.7) 0%, rgba(16, 21, 33, 0.92) 85%);
+  border: 2px solid #49386e;
+  box-shadow:
+    inset 0 3px 16px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(245, 196, 81, 0.12);
+}
+
+/* Tactile arcade bezel buttons */
+.arcade-btn {
+  transition: transform 90ms ease, filter 120ms ease, box-shadow 120ms ease;
+}
+
+.arcade-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* CRT scanline, vignette, and subtle chromatic fringe */
+.crt-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(8, 6, 16, 0.2) 3px,
+      rgba(8, 6, 16, 0.2) 4px
+    ),
+    radial-gradient(circle at center, transparent 56%, rgba(8, 6, 15, 0.62) 100%);
+}
+
+/* Vintage analog TV drifting & swirling psychedelic gradients */
+@keyframes plasma-drift {
+  0%,
+  100% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, 2%, 0) scale(1.06);
+  }
+}
+
+.backdrop-plasma-anim {
+  animation: plasma-drift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes swirl-cw {
+  0% {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(-50%, -50%, 0) rotate(180deg) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg) scale(1);
+  }
+}
+
+@keyframes swirl-ccw {
+  0% {
+    transform: translate3d(-50%, -50%, 0) rotate(360deg) scale(1.06);
+  }
+  50% {
+    transform: translate3d(-50%, -50%, 0) rotate(180deg) scale(0.96);
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) rotate(0deg) scale(1.06);
+  }
+}
+
+@keyframes swirl-hue-cycle {
+  0% {
+    filter: hue-rotate(0deg) saturate(1.15);
+  }
+  50% {
+    filter: hue-rotate(180deg) saturate(1.32);
+  }
+  100% {
+    filter: hue-rotate(360deg) saturate(1.15);
+  }
+}
+
+@keyframes orb-orbit-a {
+  0%,
+  100% {
+    transform: translate3d(-16%, -12%, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(18%, -18%, 0) scale(1.14);
+  }
+  66% {
+    transform: translate3d(10%, 16%, 0) scale(0.92);
+  }
+}
+
+@keyframes orb-orbit-b {
+  0%,
+  100% {
+    transform: translate3d(18%, 14%, 0) scale(1.08);
+  }
+  33% {
+    transform: translate3d(-14%, 18%, 0) scale(0.94);
+  }
+  66% {
+    transform: translate3d(-18%, -10%, 0) scale(1.16);
+  }
+}
+
+@keyframes orb-orbit-c {
+  0%,
+  100% {
+    transform: translate3d(0%, -18%, 0) scale(0.96);
+  }
+  50% {
+    transform: translate3d(-14%, 16%, 0) scale(1.15);
+  }
+}
+
+.swirl-layer-cw {
+  animation: swirl-cw 24s linear infinite;
+  will-change: transform;
+}
+
+.swirl-layer-ccw {
+  animation: swirl-ccw 32s linear infinite;
+  will-change: transform;
+}
+
+.swirl-hue-shift {
+  animation: swirl-hue-cycle 34s linear infinite;
+  will-change: filter;
+}
+
+.swirl-orb-a {
+  animation: orb-orbit-a 21s ease-in-out infinite;
+  will-change: transform;
+}
+
+.swirl-orb-b {
+  animation: orb-orbit-b 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.swirl-orb-c {
+  animation: orb-orbit-c 19s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes tv-static-flicker {
+  0%,
+  100% {
+    opacity: 0.05;
+  }
+  50% {
+    opacity: 0.09;
+  }
+}
+
+.analog-noise-layer {
+  background-image:
+    radial-gradient(rgba(242, 232, 213, 0.14) 1px, transparent 0),
+    radial-gradient(rgba(155, 109, 255, 0.1) 1px, transparent 0);
+  background-size: 18px 18px, 27px 27px;
+  background-position: 0 0, 9px 13px;
+  animation: tv-static-flicker 0.35s steps(2) infinite;
+}
+
+@keyframes screen-shake-hit {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-5px, 2px, 0);
+  }
+  40% {
+    transform: translate3d(5px, -3px, 0);
+  }
+  60% {
+    transform: translate3d(-3px, -2px, 0);
+  }
+  80% {
+    transform: translate3d(3px, 2px, 0);
+  }
+}
+
+.screen-shake-active {
+  animation: screen-shake-hit 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(105vh) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+.victory-confetti-piece {
+  animation: confetti-fall linear infinite;
+}
+
+/* Vintage Ivory Flashcard Stock */
+.flashcard-physical {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 98, 65, 0.03) 0px,
+      rgba(120, 98, 65, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(170deg, #F7EFE0 0%, #EFE1C6 100%);
+  border: 2px solid #35291E;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 6px 0 #1B1410,
+    0 12px 22px rgba(6, 5, 14, 0.62);
+}
+
+.flashcard-physical:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 0 #1B1410,
+    0 20px 30px rgba(6, 5, 14, 0.72);
+}
+
+.flashcard-selected {
+  background: linear-gradient(170deg, #FFFBF0 0%, #FCE7A2 100%);
+  border: 2px solid #F5C451;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 7px 0 #946809,
+    0 0 22px rgba(245, 196, 81, 0.5);
+}
+
+.flashcard-scoring-pop {
+  background: linear-gradient(170deg, #FFFFFF 0%, #CFFAFE 100%);
+  border: 2px solid #55DDE0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 7px 0 #15747B,
+    0 0 26px rgba(85, 221, 224, 0.72);
+}
+
+/* Wildcard Iridescent Appearance */
+@keyframes wildcard-hue {
+  0%,
+  100% {
+    border-color: #9B6DFF;
+    box-shadow: 0 6px 0 #311B63, 0 0 18px rgba(155, 109, 255, 0.55);
+  }
+  50% {
+    border-color: #55DDE0;
+    box-shadow: 0 6px 0 #185161, 0 0 20px rgba(85, 221, 224, 0.6);
+  }
+}
+
+.card-wildcard {
+  background: linear-gradient(155deg, #2D1F4F 0%, #1D2542 52%, #3A2049 100%);
+  color: #F2E8D5;
+  animation: wildcard-hue 3.4s ease-in-out infinite;
+}
+
+/* Card Enhancement Treatments */
+.enh-foil {
+  background: linear-gradient(135deg, #E8EEF5 0%, #B8C7DC 45%, #F2F6FA 65%, #9DB0CA 100%);
+  border-color: #5A7394;
+}
+
+.enh-holographic {
+  background: linear-gradient(135deg, #F6E2FF 0%, #D9F7FF 35%, #FFE7CE 70%, #E7DCFF 100%);
+  border-color: #9B6DFF;
+}
+
+.enh-golden {
+  background: linear-gradient(150deg, #FFF3B0 0%, #F5C451 55%, #D99B16 100%);
+  border-color: #7D5406;
+}
+
+.enh-glass {
+  background: linear-gradient(145deg, rgba(226, 248, 255, 0.92) 0%, rgba(169, 226, 245, 0.85) 100%);
+  border-color: #55DDE0;
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.9), 0 6px 0 #18646E;
+}
+
+.enh-lucky {
+  background: linear-gradient(160deg, #E7FBEB 0%, #BDF2D2 50%, #F9F0C8 100%);
+  border-color: #2E8B5F;
+}
+
+.enh-reinforced {
+  border-width: 3px;
+  border-color: #4A5568;
+  box-shadow: inset 0 0 0 2px #CBD5E1, 0 6px 0 #1A202C;
+}
+
+.enh-echo {
+  box-shadow:
+    5px 5px 0 rgba(155, 109, 255, 0.45),
+    0 6px 0 #1B1410;
+}
+
+.enh-blank {
+  background: linear-gradient(170deg, #EDE7DC 0%, #D8CFC2 100%);
+  border-style: dashed;
+  border-color: #6B5B95;
+}
+
+/* Scholar Rarity Frames */
+.scholar-frame-common {
+  background: linear-gradient(180deg, #27203A 0%, #191529 100%);
+  border: 2px solid #6E658C;
+  box-shadow: 0 4px 0 #0D0B16;
+}
+
+.scholar-frame-uncommon {
+  background: linear-gradient(180deg, #1A2B3D 0%, #141B2D 100%);
+  border: 2px solid #55DDE0;
+  box-shadow: 0 4px 0 #0E3B42, 0 0 14px rgba(85, 221, 224, 0.25);
+}
+
+.scholar-frame-rare {
+  background: linear-gradient(180deg, #2B1D4A 0%, #18132B 100%);
+  border: 2px solid #9B6DFF;
+  box-shadow: 0 4px 0 #311963, 0 0 18px rgba(155, 109, 255, 0.38);
+}
+
+@keyframes legendary-gold-pulse {
+  0%,
+  100% {
+    box-shadow: 0 4px 0 #6E4A03, 0 0 18px rgba(245, 196, 81, 0.55);
+  }
+  50% {
+    box-shadow: 0 4px 0 #6E4A03, 0 0 28px rgba(245, 196, 81, 0.85);
+  }
+}
+
+.scholar-frame-legendary {
+  background: linear-gradient(160deg, #3D2B10 0%, #241926 55%, #3B280E 100%);
+  border: 2px solid #F5C451;
+  animation: legendary-gold-pulse 2.6s ease-in-out infinite;
+}
+
+/* 3D card perspective & Balatro-inspired organic idle sway */
+.card-perspective {
+  perspective: 900px;
+}
+
+@keyframes card-idle-sway {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1.1deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(1.1deg);
+  }
+}
+
+.card-sway {
+  animation: card-idle-sway 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.group:hover .card-sway {
+  animation-play-state: paused;
+}
+
+/* Held-hand felt lip shadow */
+.held-hand-felt {
+  background: radial-gradient(
+    78% 92% at 50% 100%,
+    rgba(155, 109, 255, 0.14) 0%,
+    rgba(23, 19, 38, 0.72) 60%,
+    transparent 100%
+  );
+}
+
+/* Seasonal particle drift animations */
+@keyframes seasonal-fall {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(28px, 105vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes seasonal-float-up {
+  0% {
+    transform: translate3d(0, 105vh, 0) scale(0.85);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(-22px, -24px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.seasonal-particle-fall {
+  animation: seasonal-fall linear infinite;
+  will-change: transform, opacity;
+}
+
+.seasonal-particle-rise {
+  animation: seasonal-float-up linear infinite;
+  will-change: transform, opacity;
+}
+
+/* Slot-machine trivia board cabinet */
+.slot-cabinet {
+  background: linear-gradient(180deg, #271E3D 0%, #161126 100%);
+  border: 2px solid #7C5C24;
+  box-shadow:
+    inset 0 1px 0 rgba(245, 196, 81, 0.32),
+    inset 0 -3px 0 rgba(8, 6, 16, 0.85),
+    0 10px 26px rgba(6, 5, 14, 0.65);
+}
+
+.slot-reel-window {
+  background: linear-gradient(
+    180deg,
+    #080A12 0%,
+    #191E31 22%,
+    #222842 50%,
+    #191E31 78%,
+    #080A12 100%
+  );
+  border: 2px solid #594420;
+  box-shadow:
+    inset 0 5px 8px rgba(0, 0, 0, 0.85),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(245, 196, 81, 0.25);
+}
+
+@keyframes marquee-bulb-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.slot-marquee-bulb {
+  animation: marquee-bulb-pulse 1.4s ease-in-out infinite;
+}
+
+/* 3D stacked physical deck thickness */
+.deck-stack-edge {
+  box-shadow:
+    2px 2px 0 #D8CBB2,
+    4px 4px 0 #35291E,
+    6px 6px 0 #CBBBA0,
+    8px 8px 0 #1B1410,
+    0 14px 24px rgba(6, 5, 14, 0.68);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

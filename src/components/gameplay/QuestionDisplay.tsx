@@ -1,6 +1,6 @@
 import { Clock, Flame, Lightbulb } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { SymbioteQuestionTendrils } from '@/components/gameplay/DealerEntity';
 import {
   ENTITY_TIMER_SECONDS,
@@ -49,7 +49,7 @@ const DIFFICULTY_STYLES: Record<
 
 const CROWN_BULBS = Array.from({ length: 8 }, (_, idx) => idx);
 
-export function QuestionDisplay({
+export const QuestionDisplay = memo(function QuestionDisplay({
   question,
   questionNumber,
   streak,
@@ -93,6 +93,7 @@ export function QuestionDisplay({
       return;
     }
     const id = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       setGlitchTick((prev) => prev + 1);
     }, 450);
     return () => window.clearInterval(id);
@@ -411,4 +412,4 @@ export function QuestionDisplay({
       </div>
     </div>
   );
-}
+});

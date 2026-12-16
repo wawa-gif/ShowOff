@@ -125,7 +125,12 @@ function dealQuestionAndHand(params: {
   };
 }
 
-function persistState(phase: RunPhase, run: ActiveRunState | null): void {
+let pendingPersistTimer: number | null = null;
+let pendingPersistArgs: { phase: RunPhase; run: ActiveRunState | null } | null =
+  null;
+let unloadFlushHooked = false;
+
+function writePersistNow(phase: RunPhase, run: ActiveRunState | null): void {
   if (!run || phase === 'main_menu' || phase === 'deck_select') {
     if (!run) saveActiveRun(null);
     return;
@@ -137,6 +142,52 @@ function persistState(phase: RunPhase, run: ActiveRunState | null): void {
     savedAt: new Date().toISOString(),
   };
   saveActiveRun(payload);
+}
+
+function flushPendingPersist(): void {
+  if (pendingPersistTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(pendingPersistTimer);
+    pendingPersistTimer = null;
+  }
+  if (pendingPersistArgs) {
+    const { phase, run } = pendingPersistArgs;
+    pendingPersistArgs = null;
+    writePersistNow(phase, run);
+  }
+}
+
+function cancelPendingPersist(): void {
+  if (pendingPersistTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(pendingPersistTimer);
+    pendingPersistTimer = null;
+  }
+  pendingPersistArgs = null;
+}
+
+function persistState(
+  phase: RunPhase,
+  run: ActiveRunState | null,
+  immediate = false
+): void {
+  if (typeof window !== 'undefined' && !unloadFlushHooked) {
+    unloadFlushHooked = true;
+    window.addEventListener('pagehide', flushPendingPersist);
+    window.addEventListener('beforeunload', flushPendingPersist);
+  }
+
+  if (immediate || typeof window === 'undefined') {
+    cancelPendingPersist();
+    writePersistNow(phase, run);
+    return;
+  }
+
+  pendingPersistArgs = { phase, run };
+  if (pendingPersistTimer !== null) {
+    window.clearTimeout(pendingPersistTimer);
+  }
+  pendingPersistTimer = window.setTimeout(() => {
+    flushPendingPersist();
+  }, 250);
 }
 
 interface GameStoreState {
@@ -214,6 +265,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   itemToast: null,
 
   goToMainMenu: () => {
+    flushPendingPersist();
     const saved = loadActiveRun();
     audioEngine.playButtonClick();
     set({
@@ -291,7 +343,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       totalRuns: get().stats.totalRuns + 1,
     };
     saveStatistics(nextStats);
-    persistState('playing', newRun);
+    persistState('playing', newRun, true);
     audioEngine.playCardDeal(deal.hand.length);
 
     set({
@@ -303,6 +355,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
 
   resumeSavedRun: () => {
+    flushPendingPersist();
     const saved = loadActiveRun();
     if (!saved || !saved.run) {
       set({ hasSavedRun: false });
@@ -560,7 +613,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       lastScoringResult: result,
     };
 
-    persistState('scoring_feedback', updatedRun);
+    persistState('scoring_feedback', updatedRun, true);
     set({
       phase: 'scoring_feedback',
       run: updatedRun,
@@ -598,6 +651,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           highestAnte: Math.max(stats.highestAnte, run.ante),
         };
         saveStatistics(victoryStats);
+        cancelPendingPersist();
         saveActiveRun(null);
         set({
           phase: 'run_victory',
@@ -609,7 +663,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       }
 
       audioEngine.playRoundWin();
-      persistState('round_won', updatedRun);
+      persistState('round_won', updatedRun, true);
       set({
         phase: 'round_won',
         run: updatedRun,
@@ -620,6 +674,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     // 2. Check Round Loss (out of hands before reaching target)
     if (run.handsRemaining <= 0) {
       audioEngine.playRoundLoss();
+      cancelPendingPersist();
       saveActiveRun(null);
       set({
         phase: 'round_lost',
@@ -659,7 +714,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       lastScoringResult: null,
     };
 
-    persistState('playing', updatedRun);
+    persistState('playing', updatedRun, true);
     set({
       phase: 'playing',
       run: updatedRun,
@@ -705,7 +760,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       discardsRemaining: run.discardsRemaining - 1,
     };
 
-    persistState('playing', updatedRun);
+    persistState('playing', updatedRun, true);
     set({ run: updatedRun });
   },
 
@@ -741,7 +796,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       skipsRemaining: run.skipsRemaining - 1,
     };
 
-    persistState('playing', updatedRun);
+    persistState('playing', updatedRun, true);
     set({ run: updatedRun });
   },
 
@@ -797,7 +852,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       shop: null,
     };
 
-    persistState('playing', updatedRun);
+    persistState('playing', updatedRun, true);
     set({
       phase: 'playing',
       run: updatedRun,
@@ -821,7 +876,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       shop,
     };
     audioEngine.playButtonClick();
-    persistState('shop', updatedRun);
+    persistState('shop', updatedRun, true);
     set({
       phase: 'shop',
       run: updatedRun,
@@ -849,7 +904,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         ),
       },
     };
-    persistState('shop', updatedRun);
+    persistState('shop', updatedRun, true);
     set({
       run: updatedRun,
       itemToast: `Hired ${offer.scholar.name}!`,
@@ -880,7 +935,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         ),
       },
     };
-    persistState('shop', updatedRun);
+    persistState('shop', updatedRun, true);
     set({
       run: updatedRun,
       itemToast: `Purchased ${offer.consumable.name}!`,
@@ -907,7 +962,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         ),
       },
     };
-    persistState('shop', updatedRun);
+    persistState('shop', updatedRun, true);
     set({
       run: updatedRun,
       itemToast: `Added "${offer.card.value}" (${offer.card.enhancement}) to deck!`,
@@ -935,7 +990,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       currency: run.currency - run.shop.rerollCost,
       shop: nextShop,
     };
-    persistState('shop', updatedRun);
+    persistState('shop', updatedRun, true);
     set({
       run: updatedRun,
       itemToast: 'Rerolled store shelves!',
@@ -954,7 +1009,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       currency: run.currency + target.sellValue,
       scholars: run.scholars.filter((_, idx) => idx !== scholarIndex),
     };
-    persistState(phase, updatedRun);
+    persistState(phase, updatedRun, true);
     set({
       run: updatedRun,
       itemToast: `Sold ${target.name} for +$${target.sellValue}.`,
@@ -982,7 +1037,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       ...run,
       scholars: list,
     };
-    persistState(phase, updatedRun);
+    persistState(phase, updatedRun, true);
     set({ run: updatedRun });
   },
 
@@ -999,7 +1054,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       currency: run.currency + value,
       consumables: run.consumables.filter((_, idx) => idx !== consumableIndex),
     };
-    persistState(phase, updatedRun);
+    persistState(phase, updatedRun, true);
     set({
       run: updatedRun,
       itemToast: `Sold ${target.name} for +$${value}.`,
@@ -1065,7 +1120,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         revealedHint: null,
         revealedClue: null,
       };
-      persistState(phase, updatedRun);
+      persistState(phase, updatedRun, true);
       set({
         run: updatedRun,
         itemToast: result.message,
@@ -1088,7 +1143,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       revealedHint: result.revealedHint ?? run.revealedHint,
       revealedClue: result.revealedClue ?? run.revealedClue,
     };
-    persistState(phase, updatedRun);
+    persistState(phase, updatedRun, true);
     set({
       run: updatedRun,
       itemToast: result.message,
@@ -1184,7 +1239,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       lastScoringResult: result,
     };
 
-    persistState('scoring_feedback', updatedRun);
+    persistState('scoring_feedback', updatedRun, true);
     set({
       phase: 'scoring_feedback',
       run: updatedRun,
@@ -1209,6 +1264,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
 
   resetAllProgress: () => {
+    cancelPendingPersist();
     clearAllSavedData();
     set({
       hasSavedRun: false,

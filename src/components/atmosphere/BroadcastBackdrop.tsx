@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { SeasonThemeConfig } from '@/theme/seasonalThemes';
 import type { GameSettings } from '@/types/game';
 
@@ -104,7 +105,7 @@ function SeasonalParticleShape({
   );
 }
 
-export function BroadcastBackdrop({
+export const BroadcastBackdrop = memo(function BroadcastBackdrop({
   mood,
   seasonTheme,
   settings,
@@ -199,6 +200,7 @@ export function BroadcastBackdrop({
         mood === 'gameover' ? 'grayscale-[0.65] contrast-110' : ''
       }`}
       style={{
+        contain: 'strict',
         backgroundColor:
           mood === 'entity'
             ? '#160307'
@@ -218,18 +220,21 @@ export function BroadcastBackdrop({
         }}
       />
 
-      {/* Hue-shifting container for liquid blurred swirls & orbiting color blobs */}
+      {/* GPU-composited container for liquid swirls & pre-softened orbiting color orbs */}
       <div
         className={`absolute inset-0 ${isHueCycling ? 'swirl-hue-shift' : ''}`}
-        style={isHueCycling ? { animationDuration: hueDuration } : undefined}
+        style={{
+          contain: 'layout style paint',
+          ...(isHueCycling ? { animationDuration: hueDuration } : {}),
+        }}
       >
         <div
-          className={`absolute left-1/2 top-1/2 h-[165vmax] w-[165vmax] opacity-65 ${
+          className={`absolute left-1/2 top-1/2 h-[118vmax] w-[118vmax] opacity-60 ${
             animateBg ? 'swirl-layer-cw' : ''
           }`}
           style={{
             backgroundImage: primaryConic,
-            filter: 'blur(64px)',
+            filter: 'blur(22px)',
             animationDuration: cwDuration,
             transform: animateBg
               ? undefined
@@ -238,12 +243,12 @@ export function BroadcastBackdrop({
         />
 
         <div
-          className={`absolute left-1/2 top-1/2 h-[155vmax] w-[155vmax] opacity-60 mix-blend-screen ${
+          className={`absolute left-1/2 top-1/2 h-[112vmax] w-[112vmax] opacity-50 ${
             animateBg ? 'swirl-layer-ccw' : ''
           }`}
           style={{
             backgroundImage: secondaryConic,
-            filter: 'blur(74px)',
+            filter: 'blur(24px)',
             animationDuration: ccwDuration,
             transform: animateBg
               ? undefined
@@ -252,30 +257,27 @@ export function BroadcastBackdrop({
         />
 
         <div
-          className={`absolute left-[10%] top-[10%] h-[56vmax] w-[56vmax] rounded-full opacity-45 mix-blend-screen ${
+          className={`absolute left-[10%] top-[10%] h-[46vmax] w-[46vmax] rounded-full opacity-55 ${
             animateBg ? 'swirl-orb-a' : ''
           }`}
           style={{
-            background: `radial-gradient(circle, ${orbColors.a} 0%, transparent 68%)`,
-            filter: 'blur(70px)',
+            background: `radial-gradient(circle, ${orbColors.a} 0%, transparent 70%)`,
           }}
         />
         <div
-          className={`absolute right-[6%] bottom-[8%] h-[52vmax] w-[52vmax] rounded-full opacity-45 mix-blend-screen ${
+          className={`absolute right-[6%] bottom-[8%] h-[44vmax] w-[44vmax] rounded-full opacity-55 ${
             animateBg ? 'swirl-orb-b' : ''
           }`}
           style={{
-            background: `radial-gradient(circle, ${orbColors.b} 0%, transparent 68%)`,
-            filter: 'blur(72px)',
+            background: `radial-gradient(circle, ${orbColors.b} 0%, transparent 70%)`,
           }}
         />
         <div
-          className={`absolute left-[28%] top-[28%] h-[48vmax] w-[48vmax] rounded-full opacity-40 mix-blend-screen ${
+          className={`absolute left-[28%] top-[28%] h-[42vmax] w-[42vmax] rounded-full opacity-50 ${
             animateBg ? 'swirl-orb-c' : ''
           }`}
           style={{
-            background: `radial-gradient(circle, ${orbColors.c} 0%, transparent 68%)`,
-            filter: 'blur(68px)',
+            background: `radial-gradient(circle, ${orbColors.c} 0%, transparent 70%)`,
           }}
         />
       </div>
@@ -395,4 +397,4 @@ export function BroadcastBackdrop({
       {settings.crtEnabled && <div className="crt-overlay" />}
     </div>
   );
-}
+});

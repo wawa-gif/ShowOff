@@ -7,7 +7,7 @@ import {
   RotateCcw,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
 import { SymbioteHandTendrils } from '@/components/gameplay/DealerEntity';
 import balance from '@/data/balance.json';
@@ -67,7 +67,7 @@ function useIsMobile(): boolean {
   return isMobile;
 }
 
-export function HandDock({
+export const HandDock = memo(function HandDock({
   hand,
   selectedCardIds,
   handsRemaining,
@@ -150,7 +150,7 @@ export function HandDock({
                   ? 'corrupt-card-taint'
                   : ''
               }`}
-              onClick={() => onToggleCard(card.id)}
+              onSelectCard={onToggleCard}
             />
           );
         })}
@@ -313,4 +313,4 @@ export function HandDock({
       </div>
     </div>
   );
-}
+});

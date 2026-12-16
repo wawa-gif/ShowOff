@@ -8,6 +8,7 @@ import {
   useTransform,
 } from 'motion/react';
 import type React from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { CardSetArtwork } from '@/components/cards/CardSetArtwork';
 import { SUIT_META, SuitIcon } from '@/components/common/SuitIcon';
 import { getCardEffectiveValue } from '@/engine/cardEngine';
@@ -39,6 +40,7 @@ interface AnswerCardViewProps {
   reducedMotion?: boolean;
   className?: string;
   onClick?: () => void;
+  onSelectCard?: (cardId: string) => void;
   disabled?: boolean;
   draggable?: boolean;
   onDragStart?: () => void;
@@ -46,7 +48,7 @@ interface AnswerCardViewProps {
   onDrop?: () => void;
 }
 
-export function AnswerCardView({
+export const AnswerCardView = memo(function AnswerCardView({
   card,
   cardSetId = 'vintage_ivory',
   selected = false,
@@ -64,6 +66,7 @@ export function AnswerCardView({
   reducedMotion = false,
   className = '',
   onClick,
+  onSelectCard,
   disabled = false,
   draggable = false,
   onDragStart,
@@ -106,20 +109,62 @@ export function AnswerCardView({
   const sheenY = useTransform(smoothY, [0, 1], [0, 100]);
   const sheenGradient = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 70%)`;
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reducedMotion || disabled) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    pointerX.set(nx);
-    pointerY.set(ny);
-  };
+  const cardRectRef = useRef<DOMRect | null>(null);
+  const pointerRafRef = useRef<number | null>(null);
+  const pendingClientRef = useRef<{ x: number; y: number } | null>(null);
 
-  const handlePointerLeave = () => {
+  useEffect(() => {
+    return () => {
+      if (pointerRafRef.current !== null) {
+        window.cancelAnimationFrame(pointerRafRef.current);
+      }
+    };
+  }, []);
+
+  const handlePointerEnter = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (reducedMotion || disabled) return;
+      cardRectRef.current = e.currentTarget.getBoundingClientRect();
+    },
+    [reducedMotion, disabled]
+  );
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (reducedMotion || disabled) return;
+      if (!cardRectRef.current) {
+        cardRectRef.current = e.currentTarget.getBoundingClientRect();
+      }
+      pendingClientRef.current = { x: e.clientX, y: e.clientY };
+      if (pointerRafRef.current !== null) return;
+      pointerRafRef.current = window.requestAnimationFrame(() => {
+        pointerRafRef.current = null;
+        const rect = cardRectRef.current;
+        const pt = pendingClientRef.current;
+        if (!rect || !pt || rect.width <= 0 || rect.height <= 0) return;
+        const nx = Math.max(0, Math.min(1, (pt.x - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(1, (pt.y - rect.top) / rect.height));
+        pointerX.set(nx);
+        pointerY.set(ny);
+      });
+    },
+    [reducedMotion, disabled, pointerX, pointerY]
+  );
+
+  const handlePointerLeave = useCallback(() => {
+    cardRectRef.current = null;
+    pendingClientRef.current = null;
     pointerX.set(0.5);
     pointerY.set(0.5);
-  };
+  }, [pointerX, pointerY]);
+
+  const handleButtonClick = useCallback(() => {
+    if (onSelectCard) {
+      onSelectCard(card.id);
+    } else {
+      onClick?.();
+    }
+  }, [onSelectCard, onClick, card.id]);
 
   const restY = fanY + (selected && inHandFan ? -20 : 0);
   const hoverLiftY = inHandFan ? fanY - 28 : selected ? -8 : -9;
@@ -168,7 +213,7 @@ export function AnswerCardView({
 
   return (
     <motion.div
-      layout={!reducedMotion}
+      layout={!reducedMotion && !inHandFan}
       style={{
         zIndex: scoringActive ? 55 : zIndex,
         transformOrigin: '50% 90%',
@@ -219,6 +264,7 @@ export function AnswerCardView({
         damping: 24,
         delay: dealDelay,
       }}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onMouseEnter={() => {
@@ -265,7 +311,7 @@ export function AnswerCardView({
           onDragStart={onDragStart}
           onDragOver={onDragOver}
           onDrop={onDrop}
-          onClick={onClick}
+          onClick={handleButtonClick}
           style={
             reducedMotion || disabled
               ? undefined
@@ -401,4 +447,4 @@ export function AnswerCardView({
       </div>
     </motion.div>
   );
-}
+});

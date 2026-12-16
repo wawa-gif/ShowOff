@@ -9,6 +9,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { memo } from 'react';
 import {
   SeasonalEmblem,
   SeasonalGarlandBar,
@@ -38,7 +39,7 @@ interface ScoreboardPanelProps {
   onOpenPause: () => void;
 }
 
-export function ScoreboardPanel({
+export const ScoreboardPanel = memo(function ScoreboardPanel({
   run,
   previewKnowledge,
   previewCombo,
@@ -390,4 +391,4 @@ export function ScoreboardPanel({
       </div>
     </aside>
   );
-}
+});

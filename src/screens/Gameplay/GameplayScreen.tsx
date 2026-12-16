@@ -9,7 +9,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScholarCardView } from '@/components/cards/ScholarCardView';
 import { Modal } from '@/components/common/Modal';
 import { AnswerTray } from '@/components/gameplay/AnswerTray';
@@ -242,13 +242,29 @@ export function GameplayScreen({
   ]);
 
   // Tab-switch & window-blur anomaly detection for The Proctor
+  // Defer onRecordTabSwitch slightly on return so Chromium paints the restored tab before mutating state/DOM/audio.
   useEffect(() => {
     if (phase !== 'playing') {
       leftTabAtRef.current = null;
       return;
     }
 
+    let rafId: number | null = null;
+    let timerId: number | null = null;
+
+    const clearPendingReturn = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+    };
+
     const markDeparture = () => {
+      clearPendingReturn();
       if (leftTabAtRef.current === null) {
         leftTabAtRef.current = Date.now();
       }
@@ -261,7 +277,14 @@ export function GameplayScreen({
       const now = Date.now();
       if (now - leftAt >= 350 && now - lastTabCountedAtRef.current >= 1200) {
         lastTabCountedAtRef.current = now;
-        onRecordTabSwitch();
+        clearPendingReturn();
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          timerId = window.setTimeout(() => {
+            timerId = null;
+            onRecordTabSwitch();
+          }, 80);
+        });
       }
     };
 
@@ -277,6 +300,7 @@ export function GameplayScreen({
     window.addEventListener('blur', markDeparture);
     window.addEventListener('focus', markReturn);
     return () => {
+      clearPendingReturn();
       document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('blur', markDeparture);
       window.removeEventListener('focus', markReturn);
@@ -310,6 +334,7 @@ export function GameplayScreen({
     }
 
     const id = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       setSecondsLeft((prev) => {
         if (prev <= 1) return 0;
         const next = prev - 1;
@@ -352,6 +377,26 @@ export function GameplayScreen({
     onExpireQuestionTimer,
   ]);
 
+  const handleOpenPause = useCallback(() => setPauseModalOpen(true), []);
+  const handleInspectDeck = useCallback(() => setDeckModalOpen(true), []);
+  const handleClickScholar = useCallback(
+    (idx: number) => setInspectedScholarIndex(idx),
+    []
+  );
+  const handleUseConsumableClick = useCallback(
+    (idx: number) => {
+      if (phase !== 'playing') return;
+      const item = consumables[idx];
+      if (!item) return;
+      if (item.requiresTargetCard) {
+        setPendingItemIndex(idx);
+        return;
+      }
+      onUseConsumable(idx);
+    },
+    [phase, consumables, onUseConsumable]
+  );
+
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[1680px] flex-col lg:flex-row gap-3.5 lg:gap-4 p-3 sm:p-4">
       {/* Left Scoreboard Panel */}
@@ -364,7 +409,7 @@ export function GameplayScreen({
         seasonTheme={seasonTheme}
         onToggleMute={onToggleMute}
         onOpenSettings={onOpenSettings}
-        onOpenPause={() => setPauseModalOpen(true)}
+        onOpenPause={handleOpenPause}
       />
 
       {/* Right Main Stage */}
@@ -373,18 +418,9 @@ export function GameplayScreen({
           run={run}
           seasonTheme={seasonTheme}
           reducedMotion={settings.reducedMotion}
-          onInspectDeck={() => setDeckModalOpen(true)}
-          onClickScholar={(idx) => setInspectedScholarIndex(idx)}
-          onUseConsumable={(idx) => {
-            if (phase !== 'playing') return;
-            const item = consumables[idx];
-            if (!item) return;
-            if (item.requiresTargetCard) {
-              setPendingItemIndex(idx);
-              return;
-            }
-            onUseConsumable(idx);
-          }}
+          onInspectDeck={handleInspectDeck}
+          onClickScholar={handleClickScholar}
+          onUseConsumable={handleUseConsumableClick}
         />
 
         {itemToast && (
@@ -475,7 +511,7 @@ export function GameplayScreen({
           onClear={onClearSelection}
           onSkipQuestion={onSkipQuestion}
           onChangeSort={onChangeSort}
-          onInspectDeck={() => setDeckModalOpen(true)}
+          onInspectDeck={handleInspectDeck}
           onOpenWardrobe={onOpenWardrobe}
         />
       </main>

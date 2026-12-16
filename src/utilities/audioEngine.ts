@@ -31,20 +31,64 @@ class RetroAudioEngine {
   private muted = false;
   private lastHoverAtMs = 0;
   private musicTimer: number | null = null;
+  private resumeTimer: number | null = null;
+  private musicWanted = false;
+  private visibilityHooked = false;
   private chordIndex = 0;
   private musicMode: 'ambient' | 'proctor' = 'ambient';
   private proctorCorruption = 0;
   private proctorStep = 0;
+
+  private ensureVisibilityListener(): void {
+    if (this.visibilityHooked || typeof document === 'undefined') return;
+    this.visibilityHooked = true;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (this.resumeTimer !== null && typeof window !== 'undefined') {
+          window.clearTimeout(this.resumeTimer);
+          this.resumeTimer = null;
+        }
+        if (this.musicTimer !== null && typeof window !== 'undefined') {
+          window.clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
+        return;
+      }
+
+      if (
+        this.musicWanted &&
+        !this.muted &&
+        this.musicVolume > 0.001 &&
+        this.musicTimer === null &&
+        typeof window !== 'undefined'
+      ) {
+        if (this.resumeTimer !== null) {
+          window.clearTimeout(this.resumeTimer);
+        }
+        // Let Chromium finish restoring/painting the tab before restarting Web Audio loops
+        this.resumeTimer = window.setTimeout(() => {
+          this.resumeTimer = null;
+          if (
+            typeof document !== 'undefined' &&
+            !document.hidden &&
+            this.musicWanted
+          ) {
+            this.startAmbientMusic();
+          }
+        }, 120);
+      }
+    });
+  }
 
   setMusicMode(mode: 'ambient' | 'proctor', corruptionLevel = 0): void {
     const clamped = Math.max(0, Math.min(5, Math.floor(corruptionLevel)));
     if (this.musicMode === mode && this.proctorCorruption === clamped) {
       return;
     }
-    const wasRunning = this.musicTimer !== null;
+    const shouldBeActive = this.musicTimer !== null || this.musicWanted;
     this.musicMode = mode;
     this.proctorCorruption = clamped;
-    if (wasRunning) {
+    if (shouldBeActive) {
       this.stopAmbientMusic();
       this.startAmbientMusic();
     }
@@ -86,6 +130,9 @@ class RetroAudioEngine {
   startAmbientMusic(): void {
     if (this.muted || this.musicVolume <= 0.001) return;
     if (typeof window === 'undefined') return;
+    this.ensureVisibilityListener();
+    this.musicWanted = true;
+    if (typeof document !== 'undefined' && document.hidden) return;
     if (this.musicTimer !== null) return;
 
     if (this.musicMode === 'proctor') {
@@ -100,6 +147,7 @@ class RetroAudioEngine {
           this.stopAmbientMusic();
           return;
         }
+        if (typeof document !== 'undefined' && document.hidden) return;
         const ctx = this.ensureContext();
         if (!ctx || ctx.state !== 'running') return;
 
@@ -192,6 +240,7 @@ class RetroAudioEngine {
         this.stopAmbientMusic();
         return;
       }
+      if (typeof document !== 'undefined' && document.hidden) return;
       const ctx = this.ensureContext();
       if (!ctx || ctx.state !== 'running') return;
 
@@ -227,6 +276,11 @@ class RetroAudioEngine {
   }
 
   stopAmbientMusic(): void {
+    this.musicWanted = false;
+    if (this.resumeTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(this.resumeTimer);
+      this.resumeTimer = null;
+    }
     if (this.musicTimer !== null && typeof window !== 'undefined') {
       window.clearInterval(this.musicTimer);
       this.musicTimer = null;
@@ -255,6 +309,7 @@ class RetroAudioEngine {
     gainLevel = 0.16,
     delaySec = 0
   ): void {
+    if (typeof document !== 'undefined' && document.hidden) return;
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -291,6 +346,7 @@ class RetroAudioEngine {
     gainLevel?: number;
     delaySec?: number;
   }): void {
+    if (typeof document !== 'undefined' && document.hidden) return;
     const ctx = this.getContext();
     if (!ctx) return;
 

@@ -1,5 +1,5 @@
 import { BookOpen, Calculator, Maximize2, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { SeasonalEmblem } from '@/components/common/SeasonalDecor';
 import balance from '@/data/balance.json';
@@ -30,7 +30,7 @@ const COMBO_EXAMPLES: Record<CombinationType, string> = {
   standard: 'e.g. M-A-R-S',
 };
 
-export function ScoringGuideBook({
+export const ScoringGuideBook = memo(function ScoringGuideBook({
   combinationLevels,
   bestCombination,
   activeCombinations,
@@ -370,4 +370,4 @@ export function ScoringGuideBook({
       </Modal>
     </>
   );
-}
+});

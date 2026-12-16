@@ -1,4 +1,5 @@
 import { BookOpen, Sparkles } from 'lucide-react';
+import { memo } from 'react';
 import { ConsumableCardView } from '@/components/cards/ConsumableCardView';
 import { DeckBackArt } from '@/components/cards/DeckBackArt';
 import { ScholarCardView } from '@/components/cards/ScholarCardView';
@@ -16,7 +17,7 @@ interface StageHeaderProps {
   onUseConsumable?: (index: number) => void;
 }
 
-export function StageHeader({
+export const StageHeader = memo(function StageHeader({
   run,
   seasonTheme,
   reducedMotion = false,
@@ -157,4 +158,4 @@ export function StageHeader({
       </div>
     </div>
   );
-}
+});

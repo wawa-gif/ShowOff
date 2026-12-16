@@ -1,14 +1,70 @@
 import { AlertOctagon, Eye } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { memo, useEffect } from 'react';
 import {
   getEntityWhisper,
   getProctorScoreMultiplier,
 } from '@/engine/entityEngine';
 
-interface GazeOffset {
-  x: number;
-  y: number;
+// Shared single-listener rAF pointer tracker writing CSS vars (--proctor-gaze-x / --proctor-gaze-y)
+// so 16+ symbiote eyes follow the cursor on the GPU with zero React re-renders.
+let activeGazeSubscribers = 0;
+let pendingPointerX = 0;
+let pendingPointerY = 0;
+let gazeRafId: number | null = null;
+let gazeListenerAttached = false;
+
+function flushGazeVars() {
+  gazeRafId = null;
+  if (typeof document === 'undefined' || document.hidden) return;
+  const w = Math.max(1, window.innerWidth);
+  const h = Math.max(1, window.innerHeight);
+  const nx = Math.max(-1, Math.min(1, (pendingPointerX / w - 0.5) * 2));
+  const ny = Math.max(-1, Math.min(1, (pendingPointerY / h - 0.5) * 2));
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--proctor-gaze-x', nx.toFixed(3));
+  rootStyle.setProperty('--proctor-gaze-y', ny.toFixed(3));
+}
+
+function handleSharedPointerMove(e: PointerEvent) {
+  if (typeof document !== 'undefined' && document.hidden) return;
+  pendingPointerX = e.clientX;
+  pendingPointerY = e.clientY;
+  if (gazeRafId === null && typeof window !== 'undefined') {
+    gazeRafId = window.requestAnimationFrame(flushGazeVars);
+  }
+}
+
+function useRegisterProctorGaze(reducedMotion: boolean): void {
+  useEffect(() => {
+    if (reducedMotion || typeof window === 'undefined') {
+      if (typeof document !== 'undefined') {
+        document.documentElement.style.setProperty('--proctor-gaze-x', '0');
+        document.documentElement.style.setProperty('--proctor-gaze-y', '0');
+      }
+      return;
+    }
+
+    activeGazeSubscribers += 1;
+    if (!gazeListenerAttached) {
+      gazeListenerAttached = true;
+      window.addEventListener('pointermove', handleSharedPointerMove, {
+        passive: true,
+      });
+    }
+
+    return () => {
+      activeGazeSubscribers = Math.max(0, activeGazeSubscribers - 1);
+      if (activeGazeSubscribers === 0 && gazeListenerAttached) {
+        gazeListenerAttached = false;
+        window.removeEventListener('pointermove', handleSharedPointerMove);
+        if (gazeRafId !== null) {
+          window.cancelAnimationFrame(gazeRafId);
+          gazeRafId = null;
+        }
+      }
+    };
+  }, [reducedMotion]);
 }
 
 interface SymbioteEyeProps {
@@ -16,12 +72,12 @@ interface SymbioteEyeProps {
   cy: number;
   rx: number;
   ry: number;
-  gaze: GazeOffset;
   urgent: boolean;
   blinkDuration?: string;
   blinkDelay?: string;
   tiltDeg?: number;
   reducedMotion?: boolean;
+  staticEye?: boolean;
 }
 
 function SymbioteEye({
@@ -29,16 +85,16 @@ function SymbioteEye({
   cy,
   rx,
   ry,
-  gaze,
   urgent,
   blinkDuration = '4.6s',
   blinkDelay = '0s',
   tiltDeg = 0,
   reducedMotion = false,
+  staticEye = false,
 }: SymbioteEyeProps) {
   const irisR = Math.max(1.8, Math.min(rx, ry) * (urgent ? 0.64 : 0.56));
-  const gx = gaze.x * (rx * 0.24);
-  const gy = gaze.y * (ry * 0.24);
+  const maxGx = Number((rx * 0.24).toFixed(2));
+  const maxGy = Number((ry * 0.24).toFixed(2));
 
   return (
     <g transform={tiltDeg !== 0 ? `rotate(${tiltDeg} ${cx} ${cy})` : undefined}>
@@ -70,67 +126,52 @@ function SymbioteEye({
           stroke="#EF4444"
           strokeWidth="0.8"
         />
-        {/* Glowing crimson iris */}
-        <circle cx={cx + gx} cy={cy + gy} r={irisR} fill="#EF4444" />
-        {/* Sharp feline/abyssal vertical slit pupil */}
-        <ellipse
-          cx={cx + gx}
-          cy={cy + gy}
-          rx={Math.max(0.7, irisR * 0.34)}
-          ry={Math.max(1.3, irisR * 0.85)}
-          fill="#090102"
-        />
-        {/* Wet glint highlight */}
-        <circle
-          cx={cx + gx - irisR * 0.35}
-          cy={cy + gy - irisR * 0.38}
-          r={Math.max(0.55, irisR * 0.24)}
-          fill="#FEF2F2"
-        />
+        {/* GPU-translated iris, slit pupil & glint */}
+        <g
+          style={
+            staticEye || reducedMotion
+              ? undefined
+              : {
+                  transform: `translate3d(calc(var(--proctor-gaze-x, 0) * ${maxGx}px), calc(var(--proctor-gaze-y, 0) * ${maxGy}px), 0)`,
+                }
+          }
+        >
+          {/* Glowing crimson iris */}
+          <circle cx={cx} cy={cy} r={irisR} fill="#EF4444" />
+          {/* Sharp feline/abyssal vertical slit pupil */}
+          <ellipse
+            cx={cx}
+            cy={cy}
+            rx={Math.max(0.7, irisR * 0.34)}
+            ry={Math.max(1.3, irisR * 0.85)}
+            fill="#090102"
+          />
+          {/* Wet glint highlight */}
+          <circle
+            cx={cx - irisR * 0.35}
+            cy={cy - irisR * 0.38}
+            r={Math.max(0.55, irisR * 0.24)}
+            fill="#FEF2F2"
+          />
+        </g>
       </g>
     </g>
   );
 }
 
-function usePointerGaze(reducedMotion: boolean): GazeOffset {
-  const [gaze, setGaze] = useState<GazeOffset>({ x: 0, y: 0 });
-
-  useEffect(() => {
-    if (reducedMotion) {
-      setGaze({ x: 0, y: 0 });
-      return;
-    }
-    const handleMove = (e: PointerEvent) => {
-      const nx = Math.max(
-        -1,
-        Math.min(1, (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2)
-      );
-      const ny = Math.max(
-        -1,
-        Math.min(1, (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2)
-      );
-      setGaze({ x: nx, y: ny });
-    };
-    window.addEventListener('pointermove', handleMove, { passive: true });
-    return () => window.removeEventListener('pointermove', handleMove);
-  }, [reducedMotion]);
-
-  return gaze;
-}
-
 interface SymbiotePlaymatWrapProps {
-  secondsLeft: number;
+  isUrgent?: boolean;
   corruptionLevel?: number;
   reducedMotion?: boolean;
 }
 
-export function SymbiotePlaymatWrap({
-  secondsLeft,
+export const SymbiotePlaymatWrap = memo(function SymbiotePlaymatWrap({
+  isUrgent = false,
   corruptionLevel = 0,
   reducedMotion = false,
 }: SymbiotePlaymatWrapProps) {
-  const gaze = usePointerGaze(reducedMotion);
-  const urgent = secondsLeft <= 10 || corruptionLevel >= 4;
+  useRegisterProctorGaze(reducedMotion);
+  const urgent = isUrgent || corruptionLevel >= 4;
   const heavy = corruptionLevel >= 4;
   const edgeSpread = corruptionLevel >= 2;
 
@@ -219,7 +260,6 @@ export function SymbiotePlaymatWrap({
             cy={20}
             rx={6.5}
             ry={4.6}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={-12}
             blinkDuration="5.2s"
@@ -231,7 +271,6 @@ export function SymbiotePlaymatWrap({
             cy={25}
             rx={8}
             ry={5.6}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={6}
             blinkDuration="4.1s"
@@ -243,7 +282,6 @@ export function SymbiotePlaymatWrap({
             cy={20}
             rx={10.5}
             ry={7.2}
-            gaze={gaze}
             urgent={urgent}
             blinkDuration="6.0s"
             blinkDelay="0.2s"
@@ -254,7 +292,6 @@ export function SymbiotePlaymatWrap({
             cy={25}
             rx={8}
             ry={5.6}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={-6}
             blinkDuration="4.5s"
@@ -266,7 +303,6 @@ export function SymbiotePlaymatWrap({
             cy={20}
             rx={6.5}
             ry={4.6}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={12}
             blinkDuration="5.7s"
@@ -302,7 +338,6 @@ export function SymbiotePlaymatWrap({
             cy={20}
             rx={7.2}
             ry={5.2}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={-16}
             blinkDuration="4.9s"
@@ -314,7 +349,6 @@ export function SymbiotePlaymatWrap({
             cy={42}
             rx={5.8}
             ry={4.3}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={18}
             blinkDuration="5.6s"
@@ -350,7 +384,6 @@ export function SymbiotePlaymatWrap({
             cy={20}
             rx={7.2}
             ry={5.2}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={16}
             blinkDuration="4.3s"
@@ -362,7 +395,6 @@ export function SymbiotePlaymatWrap({
             cy={42}
             rx={5.8}
             ry={4.3}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={-18}
             blinkDuration="6.2s"
@@ -398,7 +430,6 @@ export function SymbiotePlaymatWrap({
             cy={60}
             rx={6.8}
             ry={4.8}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={14}
             blinkDuration="5.1s"
@@ -410,7 +441,6 @@ export function SymbiotePlaymatWrap({
             cy={67}
             rx={5}
             ry={3.8}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={-8}
             blinkDuration="4.7s"
@@ -446,7 +476,6 @@ export function SymbiotePlaymatWrap({
             cy={60}
             rx={7}
             ry={5}
-            gaze={gaze}
             urgent={urgent}
             tiltDeg={-15}
             blinkDuration="4.4s"
@@ -477,7 +506,6 @@ export function SymbiotePlaymatWrap({
                 cy={44}
                 rx={6.5}
                 ry={4.8}
-                gaze={gaze}
                 urgent={urgent}
                 tiltDeg={8}
                 blinkDuration="3.9s"
@@ -504,7 +532,6 @@ export function SymbiotePlaymatWrap({
                 cy={44}
                 rx={6.5}
                 ry={4.8}
-                gaze={gaze}
                 urgent={urgent}
                 tiltDeg={-8}
                 blinkDuration="4.2s"
@@ -517,18 +544,18 @@ export function SymbiotePlaymatWrap({
       )}
     </div>
   );
-}
+});
 
 interface BoardTendrilsProps {
   corruptionLevel: number;
   reducedMotion?: boolean;
 }
 
-export function SymbioteQuestionTendrils({
+export const SymbioteQuestionTendrils = memo(function SymbioteQuestionTendrils({
   corruptionLevel,
   reducedMotion = false,
 }: BoardTendrilsProps) {
-  const gaze = usePointerGaze(reducedMotion);
+  useRegisterProctorGaze(reducedMotion);
   const urgent = corruptionLevel >= 4;
 
   return (
@@ -556,7 +583,6 @@ export function SymbioteQuestionTendrils({
               cy={20}
               rx={6.4}
               ry={4.6}
-              gaze={gaze}
               urgent={urgent}
               tiltDeg={-12}
               blinkDuration="4.3s"
@@ -587,7 +613,6 @@ export function SymbioteQuestionTendrils({
               cy={20}
               rx={6.4}
               ry={4.6}
-              gaze={gaze}
               urgent={urgent}
               tiltDeg={12}
               blinkDuration="4.8s"
@@ -619,7 +644,6 @@ export function SymbioteQuestionTendrils({
                 cy={21}
                 rx={7}
                 ry={4.5}
-                gaze={gaze}
                 urgent
                 blinkDuration="3.6s"
                 reducedMotion={reducedMotion}
@@ -630,13 +654,13 @@ export function SymbioteQuestionTendrils({
       )}
     </div>
   );
-}
+});
 
-export function SymbioteHandTendrils({
+export const SymbioteHandTendrils = memo(function SymbioteHandTendrils({
   corruptionLevel,
   reducedMotion = false,
 }: BoardTendrilsProps) {
-  const gaze = usePointerGaze(reducedMotion);
+  useRegisterProctorGaze(reducedMotion);
   const urgent = corruptionLevel >= 4;
 
   return (
@@ -663,7 +687,6 @@ export function SymbioteHandTendrils({
               cy={18}
               rx={5.8}
               ry={4.2}
-              gaze={gaze}
               urgent={urgent}
               blinkDuration="4.4s"
               blinkDelay="0.8s"
@@ -691,7 +714,6 @@ export function SymbioteHandTendrils({
               cy={18}
               rx={5.8}
               ry={4.2}
-              gaze={gaze}
               urgent={urgent}
               blinkDuration="4.9s"
               blinkDelay="2.2s"
@@ -702,7 +724,7 @@ export function SymbioteHandTendrils({
       </div>
     </div>
   );
-}
+});
 
 interface DealerEntityProps {
   secondsLeft: number;
@@ -712,7 +734,7 @@ interface DealerEntityProps {
   reducedMotion?: boolean;
 }
 
-export function DealerEntity({
+export const DealerEntity = memo(function DealerEntity({
   secondsLeft,
   tabSwitchCount,
   hasSelection,
@@ -750,7 +772,7 @@ export function DealerEntity({
       </div>
     </div>
   );
-}
+});
 
 interface EntityAwakenOverlayProps {
   open: boolean;
@@ -798,13 +820,13 @@ export function EntityAwakenOverlay({
                 strokeWidth="2.4"
                 strokeLinecap="round"
               />
-              <SymbioteEye cx={90} cy={38} rx={11} ry={8} gaze={{ x: 0, y: 0 }} urgent />
-              <SymbioteEye cx={62} cy={46} rx={7.5} ry={5.4} gaze={{ x: 0, y: 0 }} urgent tiltDeg={-10} />
-              <SymbioteEye cx={118} cy={46} rx={7.5} ry={5.4} gaze={{ x: 0, y: 0 }} urgent tiltDeg={10} />
-              <SymbioteEye cx={72} cy={26} rx={5.5} ry={4} gaze={{ x: 0, y: 0 }} urgent tiltDeg={12} />
-              <SymbioteEye cx={108} cy={26} rx={5.5} ry={4} gaze={{ x: 0, y: 0 }} urgent tiltDeg={-12} />
-              <SymbioteEye cx={44} cy={58} rx={4.8} ry={3.6} gaze={{ x: 0, y: 0 }} urgent />
-              <SymbioteEye cx={136} cy={58} rx={4.8} ry={3.6} gaze={{ x: 0, y: 0 }} urgent />
+              <SymbioteEye cx={90} cy={38} rx={11} ry={8} urgent staticEye />
+              <SymbioteEye cx={62} cy={46} rx={7.5} ry={5.4} urgent tiltDeg={-10} staticEye />
+              <SymbioteEye cx={118} cy={46} rx={7.5} ry={5.4} urgent tiltDeg={10} staticEye />
+              <SymbioteEye cx={72} cy={26} rx={5.5} ry={4} urgent tiltDeg={12} staticEye />
+              <SymbioteEye cx={108} cy={26} rx={5.5} ry={4} urgent tiltDeg={-12} staticEye />
+              <SymbioteEye cx={44} cy={58} rx={4.8} ry={3.6} urgent staticEye />
+              <SymbioteEye cx={136} cy={58} rx={4.8} ry={3.6} urgent staticEye />
             </svg>
           </div>
 

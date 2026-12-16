@@ -78,24 +78,58 @@ export function App() {
   const entityCorruption = run?.corruptionLevel ?? 0;
 
   useEffect(() => {
+    const syncVisibilityAttr = () => {
+      document.documentElement.dataset.tabHidden = document.hidden
+        ? 'true'
+        : 'false';
+    };
+    syncVisibilityAttr();
+    document.addEventListener('visibilitychange', syncVisibilityAttr);
+    return () => {
+      document.removeEventListener('visibilitychange', syncVisibilityAttr);
+      delete document.documentElement.dataset.tabHidden;
+    };
+  }, []);
+
+  useEffect(() => {
     audioEngine.setMusicMode(
       entityActive ? 'proctor' : 'ambient',
       entityCorruption
     );
   }, [entityActive, entityCorruption]);
 
+  const lastScoringResult = run?.lastScoringResult;
+  const currentRoundType = run?.roundConfig.roundType;
+
   const backdropMood: BackdropMood = useMemo(() => {
     if (phase === 'run_victory' || phase === 'round_won') return 'victory';
     if (phase === 'round_lost') return 'gameover';
     if (entityActive) return 'entity';
-    if (phase === 'scoring_feedback' && run?.lastScoringResult) {
-      if (!run.lastScoringResult.isCorrect) return 'incorrect';
-      if (run.lastScoringResult.finalScore >= 400) return 'high_score';
+    if (phase === 'scoring_feedback' && lastScoringResult) {
+      if (!lastScoringResult.isCorrect) return 'incorrect';
+      if (lastScoringResult.finalScore >= 400) return 'high_score';
       return 'correct';
     }
-    if (run?.roundConfig.roundType === 'final_exam') return 'boss';
+    if (currentRoundType === 'final_exam') return 'boss';
     return 'idle';
-  }, [phase, run, entityActive]);
+  }, [phase, lastScoringResult, currentRoundType, entityActive]);
+
+  const handleToggleMute = useCallback(() => {
+    updateSettings({ muted: !settings.muted });
+  }, [updateSettings, settings.muted]);
+
+  const handleOpenSettings = useCallback(() => setSettingsOpen(true), []);
+  const handleCloseSettings = useCallback(() => setSettingsOpen(false), []);
+  const handleOpenWardrobe = useCallback(() => setWardrobeOpen(true), []);
+  const handleCloseWardrobe = useCallback(() => setWardrobeOpen(false), []);
+  const handleCompleteTutorial = useCallback(
+    () => updateSettings({ tutorialCompleted: true }),
+    [updateSettings]
+  );
+  const handleReplayTutorial = useCallback(
+    () => updateSettings({ tutorialCompleted: false }),
+    [updateSettings]
+  );
 
   const handleHighScoreHit = useCallback(() => {
     if (!settings.screenShake || settings.reducedMotion) return;
@@ -137,8 +171,8 @@ export function App() {
             onNewRun={goToDeckSelection}
             onContinueRun={resumeSavedRun}
             onStartTutorial={handleStartTutorial}
-            onOpenSettings={() => setSettingsOpen(true)}
-            onOpenWardrobe={() => setWardrobeOpen(true)}
+            onOpenSettings={handleOpenSettings}
+            onOpenWardrobe={handleOpenWardrobe}
           />
         )}
 
@@ -179,18 +213,14 @@ export function App() {
               onRecordTabSwitch={recordTabSwitch}
               onAcknowledgeEntity={acknowledgeEntityAwakening}
               onExpireQuestionTimer={expireQuestionTimer}
-              onToggleMute={() => updateSettings({ muted: !settings.muted })}
-              onOpenSettings={() => setSettingsOpen(true)}
-              onOpenWardrobe={() => setWardrobeOpen(true)}
+              onToggleMute={handleToggleMute}
+              onOpenSettings={handleOpenSettings}
+              onOpenWardrobe={handleOpenWardrobe}
               onRestartRun={goToDeckSelection}
               onExitToMenu={goToMainMenu}
               onHighScoreHit={handleHighScoreHit}
-              onCompleteTutorial={() =>
-                updateSettings({ tutorialCompleted: true })
-              }
-              onReplayTutorial={() =>
-                updateSettings({ tutorialCompleted: false })
-              }
+              onCompleteTutorial={handleCompleteTutorial}
+              onReplayTutorial={handleReplayTutorial}
             />
           )}
 
@@ -228,7 +258,7 @@ export function App() {
       <UnlockToast
         unlocks={recentUnlocks}
         reducedMotion={settings.reducedMotion}
-        onOpenWardrobe={() => setWardrobeOpen(true)}
+        onOpenWardrobe={handleOpenWardrobe}
         onDismiss={dismissUnlock}
       />
 
@@ -237,7 +267,7 @@ export function App() {
         settings={settings}
         onUpdate={updateSettings}
         onResetProgress={resetAllProgress}
-        onClose={() => setSettingsOpen(false)}
+        onClose={handleCloseSettings}
       />
 
       <WardrobeModal
@@ -246,7 +276,7 @@ export function App() {
         stats={stats}
         onSelectPlaymat={(id) => updateSettings({ equippedPlaymat: id })}
         onSelectCardSet={(id) => updateSettings({ equippedCardSet: id })}
-        onClose={() => setWardrobeOpen(false)}
+        onClose={handleCloseWardrobe}
       />
     </div>
   );

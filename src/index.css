@@ -342,14 +342,12 @@
 }
 
 @keyframes swirl-hue-cycle {
-  0% {
-    filter: hue-rotate(0deg) saturate(1.15);
+  0%,
+  100% {
+    opacity: 0.78;
   }
   50% {
-    filter: hue-rotate(180deg) saturate(1.32);
-  }
-  100% {
-    filter: hue-rotate(360deg) saturate(1.15);
+    opacity: 1;
   }
 }
 
@@ -400,8 +398,8 @@
 }
 
 .swirl-hue-shift {
-  animation: swirl-hue-cycle 34s linear infinite;
-  will-change: filter;
+  animation: swirl-hue-cycle 14s ease-in-out infinite;
+  will-change: opacity;
 }
 
 .swirl-orb-a {
@@ -422,10 +420,10 @@
 @keyframes tv-static-flicker {
   0%,
   100% {
-    opacity: 0.05;
+    opacity: 0.04;
   }
   50% {
-    opacity: 0.09;
+    opacity: 0.075;
   }
 }
 
@@ -435,7 +433,9 @@
     radial-gradient(rgba(155, 109, 255, 0.1) 1px, transparent 0);
   background-size: 18px 18px, 27px 27px;
   background-position: 0 0, 9px 13px;
-  animation: tv-static-flicker 0.35s steps(2) infinite;
+  animation: tv-static-flicker 1.8s ease-in-out infinite;
+  will-change: opacity;
+  contain: strict;
 }
 
 @keyframes screen-shake-hit {
@@ -605,20 +605,10 @@
   box-shadow: 0 4px 0 #311963, 0 0 18px rgba(155, 109, 255, 0.38);
 }
 
-@keyframes legendary-gold-pulse {
-  0%,
-  100% {
-    box-shadow: 0 4px 0 #6E4A03, 0 0 18px rgba(245, 196, 81, 0.55);
-  }
-  50% {
-    box-shadow: 0 4px 0 #6E4A03, 0 0 28px rgba(245, 196, 81, 0.85);
-  }
-}
-
 .scholar-frame-legendary {
   background: linear-gradient(160deg, #3D2B10 0%, #241926 55%, #3B280E 100%);
   border: 2px solid #F5C451;
-  animation: legendary-gold-pulse 2.6s ease-in-out infinite;
+  box-shadow: 0 4px 0 #6E4A03, 0 0 22px rgba(245, 196, 81, 0.65);
 }
 
 /* 3D card perspective & Balatro-inspired organic idle sway */
@@ -1212,20 +1202,10 @@
   box-shadow: inset 0 0 14px rgba(85, 221, 224, 0.3), 0 6px 0 #06282E, 0 12px 22px rgba(4, 3, 10, 0.74);
 }
 
-@keyframes ember-glow-pulse {
-  0%,
-  100% {
-    box-shadow: inset 0 0 16px rgba(234, 88, 12, 0.45), 0 6px 0 #260902, 0 10px 20px rgba(249, 115, 22, 0.3);
-  }
-  50% {
-    box-shadow: inset 0 0 24px rgba(250, 204, 21, 0.55), 0 6px 0 #260902, 0 12px 26px rgba(239, 68, 68, 0.52);
-  }
-}
-
 .cardset-ember {
   background: radial-gradient(circle at 50% 60%, #431407 0%, #1C0A05 70%, #0F0502 100%);
   border: 2px solid #FB923C;
-  animation: ember-glow-pulse 2.8s ease-in-out infinite;
+  box-shadow: inset 0 0 18px rgba(234, 88, 12, 0.5), 0 6px 0 #260902, 0 10px 22px rgba(249, 115, 22, 0.38);
 }
 
 @keyframes sparkle-twinkle {
@@ -1419,22 +1399,10 @@
   transform-origin: center;
 }
 
-@keyframes symbiote-ooze-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 22px rgba(220, 38, 38, 0.45),
-      inset 0 0 22px rgba(153, 27, 27, 0.35);
-  }
-  50% {
-    box-shadow:
-      0 0 36px rgba(239, 68, 68, 0.72),
-      inset 0 0 32px rgba(220, 38, 38, 0.52);
-  }
-}
-
 .symbiote-mat-ring {
-  animation: symbiote-ooze-pulse 3.2s ease-in-out infinite;
+  box-shadow:
+    0 0 26px rgba(220, 38, 38, 0.55),
+    inset 0 0 24px rgba(153, 27, 27, 0.42);
 }
 
 /* Escalating Symbiote Corruption Effects */
@@ -1499,17 +1467,27 @@
   0%,
   35%,
   100% {
-    filter: blur(0px);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) skewX(0deg) scaleX(1);
   }
   65%,
   82% {
-    filter: blur(2.6px);
+    opacity: 0.32;
+    transform: translate3d(1px, 0, 0) skewX(-9deg) scaleX(1.06);
   }
 }
 
 .corrupt-word-blur {
   display: inline-block;
   animation: corrupt-blur-wave 2.3s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Pause decorative CSS animations immediately when browser tab is hidden */
+[data-tab-hidden='true'] *,
+[data-tab-hidden='true'] *::before,
+[data-tab-hidden='true'] *::after {
+  animation-play-state: paused !important;
 }
 
 @keyframes corrupt-scan-slide {

@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
 import {
   DealerEntity,
@@ -31,7 +31,7 @@ interface AnswerTrayProps {
   onMoveCard: (fromIndex: number, toIndex: number) => void;
 }
 
-export function AnswerTray({
+export const AnswerTray = memo(function AnswerTray({
   selectedCards,
   bestCombination,
   allCombinations,
@@ -62,7 +62,7 @@ export function AnswerTray({
     >
       {entityAwakened && (
         <SymbiotePlaymatWrap
-          secondsLeft={entitySecondsLeft}
+          isUrgent={entitySecondsLeft <= 10}
           corruptionLevel={corruptionLevel}
           reducedMotion={reducedMotion}
         />
@@ -238,7 +238,7 @@ export function AnswerTray({
                         }
                         setDragIndex(null);
                       }}
-                      onClick={() => onRemoveCard(card.id)}
+                      onSelectCard={onRemoveCard}
                     />
                     {/* Tactile reorder & remove controls */}
                     <div className="flex items-center gap-1">
@@ -278,4 +278,4 @@ export function AnswerTray({
       </div>
     </div>
   );
-}
+});

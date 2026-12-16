@@ -119,3 +119,86 @@ export function getBossVisualTheme(
     }
   );
 }
+
+export interface BossTauntParams {
+  handsRemaining: number;
+  hasSelection: boolean;
+  secondsLeft?: number;
+}
+
+export function getBossTaunt(
+  bossId: string,
+  { handsRemaining, hasSelection, secondsLeft = 20 }: BossTauntParams
+): string {
+  const lowHands = handsRemaining <= 1;
+
+  switch (bossId) {
+    case 'the_professor':
+      if (handsRemaining <= 2) {
+        return 'One wrong card costs two hands — tread carefully.';
+      }
+      return hasSelection
+        ? 'Check your spelling twice before turning in that paper.'
+        : 'Red ink is uncapped. Do not disappoint the department.';
+
+    case 'the_librarian':
+      if (lowHands) {
+        return 'No wildcards to rescue you on your final hand...';
+      }
+      return hasSelection
+        ? 'Only exact letters belong in the closed archives.'
+        : 'Shhh... every wildcard has been locked in the vault.';
+
+    case 'the_examiner':
+      if (lowHands) {
+        return 'Final hand, isolated desk, zero clues remaining.';
+      }
+      return hasSelection
+        ? 'Trust your own recall — no encyclopedias here.'
+        : 'Hints are sealed. Prove you studied the material.';
+
+    case 'the_mathematician':
+      if (lowHands) {
+        return 'Final equation on the board. Make the digits count.';
+      }
+      return hasSelection
+        ? 'Sum the digits cleanly — precision is everything.'
+        : 'Only pure numbers and equations survive this broadcast.';
+
+    case 'the_linguist':
+      if (lowHands) {
+        return 'Last hand — lean on high-value consonants!';
+      }
+      return hasSelection
+        ? 'Notice how A, E, I, O, U contribute nothing today...'
+        : 'Vowels have been stripped of points. Consonants rule.';
+
+    case 'the_clock':
+      if (secondsLeft <= 5) {
+        return 'Tick-tock! Play your hand before the chime strikes!';
+      }
+      if (secondsLeft <= 10) {
+        return 'Ten seconds slipping away on the studio chronometer...';
+      }
+      return hasSelection
+        ? 'Hurry — lock that spelling in before zero.'
+        : 'Twenty seconds per prompt. Do not blink.';
+
+    case 'the_principal':
+      if (lowHands) {
+        return 'Your Scholar stays suspended. Finish this exam anyway.';
+      }
+      return hasSelection
+        ? 'Even with one Scholar sealed, show me discipline.'
+        : 'A Scholar has been placed on academic suspension.';
+
+    case 'the_final_exam':
+    default:
+      if (lowHands) {
+        return 'Last hand of Ante 8! Survive the shifting signal!';
+      }
+      return hasSelection
+        ? 'Spell cleanly — the next channel shifts immediately.'
+        : 'Every answer scrambles the broadcast into a new category.';
+  }
+}

@@ -521,6 +521,8 @@ export function GameplayScreen({
             entitySecondsLeft={secondsLeft}
             tabSwitchCount={run.tabSwitchCount ?? 0}
             corruptionLevel={corruptionLevel}
+            activeBoss={activeBoss}
+            handsRemaining={run.handsRemaining}
             onRemoveCard={onToggleCard}
             onMoveCard={onMoveSelected}
           />

@@ -35,7 +35,7 @@ function handleSharedPointerMove(e: PointerEvent) {
   }
 }
 
-function useRegisterProctorGaze(reducedMotion: boolean): void {
+export function useRegisterProctorGaze(reducedMotion: boolean): void {
   useEffect(() => {
     if (reducedMotion || typeof window === 'undefined') {
       if (typeof document !== 'undefined') {

@@ -2,7 +2,6 @@ import { Clock, Flame, Lightbulb, ShieldAlert } from 'lucide-react';
 import { motion } from 'motion/react';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { SymbioteQuestionTendrils } from '@/components/gameplay/DealerEntity';
-import { BossSprite } from '@/components/gameplay/BossSprite';
 import { getBossVisualTheme } from '@/engine/bossEngine';
 import {
   ENTITY_TIMER_SECONDS,
@@ -217,47 +216,6 @@ export const QuestionDisplay = memo(function QuestionDisplay({
         </div>
 
         {/* Chrome Bezel + 3 Cylindrical Ivory Drum Reels + Crimson Payline */}
-        {activeBoss && bossTheme && (
-          <div
-            className="mb-2 flex items-center justify-between gap-3 rounded-[5px] border bg-[#120A1D]/95 px-3 py-1.5"
-            style={{ borderColor: `${bossTheme.accentHex}88` }}
-          >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <BossSprite
-                bossId={activeBoss.id}
-                size="sm"
-                animated={!reducedMotion}
-              />
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className="font-pixel text-xs sm:text-sm font-bold uppercase"
-                    style={{ color: bossTheme.accentHex }}
-                  >
-                    {activeBoss.name}
-                  </span>
-                  <span className="font-mono-num text-[10px] font-bold uppercase text-[#F5C451]">
-                    {bossTheme.subtitle}
-                  </span>
-                </div>
-                <p className="truncate text-xs text-[#FEE2E2]/90">
-                  {activeBoss.description}
-                </p>
-              </div>
-            </div>
-            <span
-              className="hidden md:inline-block shrink-0 rounded-[3px] border px-2 py-0.5 font-mono-num text-[10px] font-extrabold uppercase"
-              style={{
-                borderColor: `${bossTheme.accentHex}88`,
-                backgroundColor: `${bossTheme.accentHex}22`,
-                color: bossTheme.accentHex,
-              }}
-            >
-              {bossTheme.badgeText}
-            </span>
-          </div>
-        )}
-
         <div className="vegas-reel-bezel relative mb-2">
           {/* Left & Right Payline Pointer Triangles */}
           <span

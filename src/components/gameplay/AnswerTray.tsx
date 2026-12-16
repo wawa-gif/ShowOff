@@ -3,14 +3,20 @@ import { AnimatePresence, motion } from 'motion/react';
 import { memo, useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
 import {
+  BossDealerBanner,
+  BossPlaymatWrap,
+} from '@/components/gameplay/BossPlaymatDealer';
+import {
   DealerEntity,
   SymbiotePlaymatWrap,
 } from '@/components/gameplay/DealerEntity';
 import { constructAnswerString } from '@/engine/answerValidator';
+import { getBossVisualTheme } from '@/engine/bossEngine';
 import { ENTITY_TIMER_SECONDS } from '@/engine/entityEngine';
 import { getPlaymat } from '@/theme/cosmetics';
 import type {
   AnswerCard,
+  BossDefinition,
   CardSetId,
   DetectedCombination,
   PlaymatId,
@@ -31,6 +37,8 @@ interface AnswerTrayProps {
   entitySecondsLeft?: number;
   tabSwitchCount?: number;
   corruptionLevel?: number;
+  activeBoss?: BossDefinition | null;
+  handsRemaining?: number;
   onRemoveCard: (cardId: string) => void;
   onMoveCard: (fromIndex: number, toIndex: number) => void;
 }
@@ -50,12 +58,15 @@ export const AnswerTray = memo(function AnswerTray({
   entitySecondsLeft = ENTITY_TIMER_SECONDS,
   tabSwitchCount = 0,
   corruptionLevel = 0,
+  activeBoss = null,
+  handsRemaining = 4,
   onRemoveCard,
   onMoveCard,
 }: AnswerTrayProps) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const constructedText = constructAnswerString(selectedCards);
   const playmat = getPlaymat(playmatId);
+  const bossTheme = activeBoss ? getBossVisualTheme(activeBoss.id) : null;
 
   return (
     <div
@@ -68,12 +79,19 @@ export const AnswerTray = memo(function AnswerTray({
           : ''
       }`}
     >
-      {entityAwakened && (
+      {entityAwakened ? (
         <SymbiotePlaymatWrap
           isUrgent={entitySecondsLeft <= 10}
           corruptionLevel={corruptionLevel}
           reducedMotion={reducedMotion}
         />
+      ) : (
+        activeBoss && (
+          <BossPlaymatWrap
+            bossId={activeBoss.id}
+            reducedMotion={reducedMotion}
+          />
+        )
       )}
       {/* Brass corner rivets */}
       <span
@@ -175,7 +193,7 @@ export const AnswerTray = memo(function AnswerTray({
       {/* Equipped Casino Baize Felt */}
       <div
         className={`${playmat.feltClass} relative flex flex-1 min-h-[136px] lg:min-h-[156px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[6px] px-4 ${
-          entityAwakened ? 'pt-7 pb-4' : 'py-3'
+          entityAwakened || activeBoss ? 'pt-8 pb-4' : 'py-3'
         }`}
       >
         {/* Subtle Gold-Leaf Casino Arc & Markings */}
@@ -188,21 +206,39 @@ export const AnswerTray = memo(function AnswerTray({
           <path
             d="M 45 108 Q 300 8 555 108"
             fill="none"
-            stroke={entityAwakened ? '#EF4444' : '#F5C451'}
+            stroke={
+              entityAwakened
+                ? '#EF4444'
+                : bossTheme
+                  ? bossTheme.accentHex
+                  : '#F5C451'
+            }
             strokeWidth="1.5"
             strokeDasharray="6 4"
           />
           <path
             d="M 85 112 Q 300 28 515 112"
             fill="none"
-            stroke={entityAwakened ? '#EF4444' : '#F5C451'}
+            stroke={
+              entityAwakened
+                ? '#EF4444'
+                : bossTheme
+                  ? bossTheme.accentHex
+                  : '#F5C451'
+            }
             strokeWidth="0.9"
           />
           <text
             x="300"
             y="24"
             textAnchor="middle"
-            fill={entityAwakened ? '#FCA5A5' : '#F5C451'}
+            fill={
+              entityAwakened
+                ? '#FCA5A5'
+                : bossTheme
+                  ? bossTheme.accentHex
+                  : '#F5C451'
+            }
             fontFamily="monospace"
             fontSize="10"
             fontWeight="bold"
@@ -210,7 +246,9 @@ export const AnswerTray = memo(function AnswerTray({
           >
             {entityAwakened
               ? 'THE PROCTOR IS WATCHING · LAY CARDS BEFORE ZERO'
-              : 'SHOWOFF CASINO TABLE · LAY ANSWER LEFT TO RIGHT'}
+              : activeBoss && bossTheme
+                ? `${activeBoss.name.toUpperCase()} PRESIDES · ${bossTheme.badgeText}`
+                : 'SHOWOFF CASINO TABLE · LAY ANSWER LEFT TO RIGHT'}
           </text>
         </svg>
 
@@ -221,6 +259,15 @@ export const AnswerTray = memo(function AnswerTray({
             hasSelection={selectedCards.length > 0}
             corruptionLevel={corruptionLevel}
             reducedMotion={reducedMotion}
+          />
+        )}
+
+        {activeBoss && (
+          <BossDealerBanner
+            boss={activeBoss}
+            handsRemaining={handsRemaining}
+            hasSelection={selectedCards.length > 0}
+            secondsLeft={entitySecondsLeft}
           />
         )}
 

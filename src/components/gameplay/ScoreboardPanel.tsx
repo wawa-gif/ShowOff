@@ -165,6 +165,7 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
               roundIndex={run.roundIndex}
               anteBossId={run.anteBossId}
               encounteredBossIds={run.encounteredBossIds}
+              corrupted={Boolean(run.entityAwakened)}
               reducedMotion={settings.reducedMotion}
               variant="compact"
             />
@@ -381,6 +382,7 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
               {activeBoss ? (
                 <BossSprite
                   bossId={activeBoss.id}
+                  corrupted={Boolean(run.entityAwakened)}
                   size="sm"
                   animated={!settings.reducedMotion}
                 />
@@ -418,6 +420,7 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
                 <div className="flex items-center gap-1.5 font-mono-num text-[10px] text-[#F5C451]/90">
                   <BossSprite
                     bossId={upcomingBoss.id}
+                    corrupted={Boolean(run.entityAwakened)}
                     size="xs"
                     animated={false}
                     className="h-6 w-6"

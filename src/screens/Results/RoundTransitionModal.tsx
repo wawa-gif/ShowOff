@@ -92,12 +92,17 @@ export function RoundTransitionModal({
           roundCompleted
           anteBossId={run.anteBossId}
           encounteredBossIds={run.encounteredBossIds}
+          corrupted={Boolean(run.entityAwakened)}
           variant="banner"
         />
 
         {nextBoss && (
           <div className="flex items-center gap-3 rounded-[4px] border border-[#EF6461]/70 bg-[#2A1019] px-3 py-2 text-xs">
-            <BossSprite bossId={nextBoss.id} size="sm" />
+            <BossSprite
+              bossId={nextBoss.id}
+              corrupted={Boolean(run.entityAwakened)}
+              size="sm"
+            />
             <div className="min-w-0">
               <div className="font-pixel font-bold uppercase text-[#F5C451]">
                 Next Exam Boss: {nextBoss.name}

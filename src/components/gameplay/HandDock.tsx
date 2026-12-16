@@ -166,7 +166,9 @@ export const HandDock = memo(function HandDock({
   return (
     <div
       className={`${playmat.railClass} relative rounded-[10px] ${
-        compactLayout ? 'p-2 sm:p-2.5' : 'p-2.5 sm:p-3.5'
+        compactLayout
+          ? 'p-2 sm:p-2.5'
+          : 'flex flex-1 flex-col p-2.5 sm:p-3.5'
       }`}
     >
       {entityAwakened && corruptionLevel >= 2 && (
@@ -243,10 +245,10 @@ export const HandDock = memo(function HandDock({
       {/* Customizable Held-Hand Casino Playmat */}
       <div
         data-tour="hand-fan"
-        className={`${playmat.feltClass} relative flex items-end justify-center overflow-x-clip overflow-y-visible rounded-[6px] ${
+        className={`${playmat.feltClass} relative flex justify-center overflow-x-clip overflow-y-visible rounded-[6px] ${
           compactLayout
-            ? 'min-h-[132px] sm:min-h-[140px] px-1 pt-4 pb-4 sm:px-3 sm:pt-4 sm:pb-4'
-            : 'min-h-[164px] sm:min-h-[184px] xl:min-h-[208px] px-1 pt-5 pb-5 sm:px-4 sm:pt-5 sm:pb-5'
+            ? 'min-h-[132px] sm:min-h-[140px] items-end px-1 pt-4 pb-4 sm:px-3 sm:pt-4 sm:pb-4'
+            : 'flex-1 min-h-[164px] sm:min-h-[184px] xl:min-h-[208px] items-center px-1 pt-5 pb-6 sm:px-4 sm:pt-6 sm:pb-7'
         }`}
       >
         {/* Subtle Gold-Leaf Hand Zone Arc */}

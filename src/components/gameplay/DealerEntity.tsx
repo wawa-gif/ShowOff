@@ -163,8 +163,8 @@ interface ProctorDealerBackdropProps {
 }
 
 /**
- * Towering pitch-black shadow Proctor figure with only glowing crimson eyes,
- * standing *behind* the casino playmat (z-0) so the z-10 rail sits in front of its torso.
+ * Non-human, distorted eldritch void anomaly standing *behind* the casino playmat (z-0),
+ * escalating visibly from a crooked ink-rift (Lv.0) to a shattering 15-eyed crimson fracture (Lv.5).
  */
 export const ProctorDealerBackdrop = memo(function ProctorDealerBackdrop({
   isUrgent = false,
@@ -172,182 +172,337 @@ export const ProctorDealerBackdrop = memo(function ProctorDealerBackdrop({
   reducedMotion = false,
 }: ProctorDealerBackdropProps) {
   useRegisterProctorGaze(reducedMotion);
-  const urgent = isUrgent || corruptionLevel >= 4;
-  const midCorrupt = corruptionLevel >= 2;
-  const highCorrupt = corruptionLevel >= 4;
+  const lv = Math.max(0, Math.min(5, corruptionLevel));
+  const urgent = isUrgent || lv >= 4;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute -top-[132px] sm:-top-[168px] lg:-top-[186px] left-1/2 z-0 flex -translate-x-1/2 select-none items-center justify-center"
+      className="pointer-events-none absolute -top-[142px] sm:-top-[178px] lg:-top-[198px] left-1/2 z-0 flex -translate-x-1/2 select-none items-center justify-center"
     >
-      {/* Pulsing crimson void aura behind the dark figure */}
+      {/* Pulsing crimson void aura escalating with corruption */}
       <div
-        className="absolute h-44 w-64 sm:h-56 sm:w-80 rounded-full opacity-75 blur-xl"
+        className="absolute h-48 w-72 sm:h-60 sm:w-96 rounded-full blur-xl transition-opacity duration-300"
         style={{
-          background: urgent
-            ? 'radial-gradient(circle, rgba(239,68,68,0.68) 0%, rgba(127,29,29,0.42) 48%, rgba(8,1,2,0) 76%)'
-            : 'radial-gradient(circle, rgba(220,38,38,0.52) 0%, rgba(127,29,29,0.34) 48%, rgba(8,1,2,0) 76%)',
+          opacity: 0.55 + lv * 0.08,
+          background:
+            lv >= 4
+              ? 'radial-gradient(circle, rgba(239,68,68,0.78) 0%, rgba(153,27,27,0.48) 46%, rgba(8,1,2,0) 76%)'
+              : 'radial-gradient(circle, rgba(220,38,38,0.52) 0%, rgba(127,29,29,0.34) 48%, rgba(8,1,2,0) 76%)',
         }}
       />
 
       <svg
-        viewBox="0 0 360 240"
-        className={`relative h-[198px] w-[280px] sm:h-[252px] sm:w-[356px] lg:h-[280px] lg:w-[396px] drop-shadow-[0_14px_26px_rgba(0,0,0,0.98)] ${
-          reducedMotion ? '' : 'entity-breathing'
+        viewBox="0 0 420 260"
+        className={`relative h-[210px] w-[320px] sm:h-[268px] sm:w-[410px] lg:h-[296px] lg:w-[456px] drop-shadow-[0_14px_26px_rgba(0,0,0,0.98)] ${
+          reducedMotion
+            ? ''
+            : lv >= 4
+              ? 'proctor-corrupt-jitter'
+              : 'entity-breathing'
         }`}
       >
         <defs>
-          <linearGradient id="proctorVoidBody" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#050102" />
-            <stop offset="62%" stopColor="#090104" />
-            <stop offset="100%" stopColor="#160207" />
+          <linearGradient id="proctorVoidBody" x1="0.1" y1="0" x2="0.9" y2="1">
+            <stop offset="0%" stopColor="#040001" />
+            <stop offset="58%" stopColor="#0A0104" />
+            <stop offset="100%" stopColor="#1B0308" />
           </linearGradient>
         </defs>
 
-        {/* Shadowy creeping wisps / dark silhouette tendrils behind the playmat */}
+        {/* Lv.3+: Double-exposure crimson chromatic ghosting offset behind main rift */}
+        {lv >= 3 && (
+          <path
+            d="M 58 254 L 78 192 L 42 158 L 96 138 L 76 74 L 136 96 L 146 28 L 194 64 L 244 18 L 246 84 L 312 52 L 296 122 L 368 134 L 324 184 L 352 254 Z"
+            transform={lv >= 5 ? 'translate(9, -4)' : 'translate(5, -2)'}
+            fill="#EF4444"
+            fillOpacity={lv >= 5 ? 0.42 : 0.25}
+          />
+        )}
+
+        {/* Base Lv.0+: Unrecognizable, jagged, asymmetric crooked black void mass (NO human silhouette) */}
         <path
-          d="M 46 236 C 54 188, 72 152, 108 128 C 122 118, 128 98, 126 78 C 124 44, 146 18, 180 16 C 214 18, 236 44, 234 78 C 232 98, 238 118, 252 128 C 288 152, 306 188, 314 236 Z"
+          d="M 66 254 L 84 198 L 52 162 L 106 144 L 84 82 L 142 102 L 154 36 L 198 70 L 246 24 L 248 88 L 308 58 L 290 124 L 356 138 L 316 186 L 344 254 Z"
           fill="url(#proctorVoidBody)"
-          stroke="#991B1B"
-          strokeWidth="2"
+          stroke={lv >= 4 ? '#EF4444' : '#991B1B'}
+          strokeWidth={lv >= 4 ? 2.2 : 1.7}
+          strokeLinejoin="miter"
         />
 
-        {/* Jagged dark-crimson outer shroud wisps rising from shoulders */}
+        {/* Deep pitch-black concave inner fracture */}
         <path
-          d="M 52 224 C 38 190, 42 156, 66 138 C 60 156, 70 168, 84 156 C 86 134, 100 116, 122 108 M 308 224 C 322 190, 318 156, 294 138 C 300 156, 290 168, 276 156 C 274 134, 260 116, 238 108"
-          fill="#060103"
-          stroke="#7F1D1D"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-
-        {/* Darker inner hood cavity so only the eyes burn from the pitch black */}
-        <path
-          d="M 136 74 C 138 36, 156 24, 180 24 C 204 24, 222 36, 224 74 C 222 108, 204 128, 180 132 C 156 128, 138 108, 136 74 Z"
-          fill="#030001"
+          d="M 118 242 L 132 168 L 114 114 L 176 92 L 236 62 L 274 118 L 266 178 L 292 242 Z"
+          fill="#020001"
           stroke="#7F1D1D"
           strokeWidth="1.2"
-          strokeOpacity="0.7"
+          strokeOpacity="0.8"
         />
 
-        {/* Subtle crimson rim highlights along cloak folds */}
-        <path
-          d="M 142 134 Q 180 152 218 134 M 92 178 Q 134 154 158 176 M 268 178 Q 226 154 202 176"
-          fill="none"
-          stroke="rgba(239, 68, 68, 0.34)"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
+        {/* Lv.1+: Elongating asymmetric jagged void spikes & internal crimson static fissure */}
+        {lv >= 1 && (
+          <g>
+            <path
+              d="M 88 94 L 38 66 L 78 118 M 298 66 L 358 36 L 316 96 M 150 48 L 122 10 L 174 56"
+              fill="#050102"
+              stroke="#B91C1C"
+              strokeWidth="1.4"
+            />
+            <path
+              d="M 134 148 L 166 132 L 194 142 L 228 116 L 264 132"
+              fill="none"
+              stroke="#DC2626"
+              strokeWidth="1.5"
+              strokeOpacity="0.72"
+            />
+            <rect x="96" y="104" width="68" height="2" fill="#EF4444" fillOpacity="0.55" />
+          </g>
+        )}
 
-        {/* Primary piercing glowing crimson eyes staring from pitch-black head */}
+        {/* Lv.2+: Detached floating void-splinters peeling away in empty space */}
+        {lv >= 2 && (
+          <g fill="#050102" stroke="#B91C1C" strokeWidth="1.3">
+            <polygon points="32,120 56,104 46,134" />
+            <polygon points="364,96 392,82 378,116" />
+            <polygon points="184,18 206,6 196,34" />
+            <polygon points="104,34 120,22 114,48" />
+            <polygon points="334,196 368,176 346,214" />
+            <polygon points="48,202 22,218 56,222" />
+          </g>
+        )}
+
+        {/* Lv.3+: Horizontal VHS tracking shear bars slicing through the anomaly */}
+        {lv >= 3 && (
+          <g>
+            <rect x="74" y="88" width="118" height="3.5" fill="#EF4444" fillOpacity="0.7" />
+            <rect x="218" y="146" width="136" height="4" fill="#DC2626" fillOpacity="0.65" />
+            <rect x="118" y="182" width="164" height="3" fill="#FCA5A5" fillOpacity="0.35" />
+            <path
+              d="M 164 82 L 196 120 L 174 160 L 216 194"
+              fill="none"
+              stroke="#EF4444"
+              strokeWidth="2.2"
+              strokeOpacity="0.85"
+            />
+          </g>
+        )}
+
+        {/* Lv.4+: Sprawling non-Euclidean abyssal antlers reaching wide across backdrop */}
+        {lv >= 4 && (
+          <g fill="#040001" stroke="#EF4444" strokeWidth="1.6">
+            <path d="M 62 152 L 10 112 L 42 164 L 6 184 L 58 188 Z" />
+            <path d="M 358 152 L 410 112 L 378 164 L 414 184 L 362 188 Z" />
+            <path d="M 228 32 L 266 2 L 252 48 Z" />
+          </g>
+        )}
+
+        {/* Lv.5: Reality fracture — violent red static tear bars & orbiting splinter storm */}
+        {lv >= 5 && (
+          <g>
+            <rect x="22" y="64" width="168" height="2.5" fill="#EF4444" fillOpacity="0.85" />
+            <rect x="234" y="114" width="174" height="3" fill="#EF4444" fillOpacity="0.85" />
+            <rect x="92" y="210" width="242" height="4" fill="#DC2626" fillOpacity="0.72" />
+            <g fill="#080102" stroke="#EF4444" strokeWidth="1.2">
+              <polygon points="16,144 34,134 28,158" />
+              <polygon points="390,144 408,132 402,158" />
+              <polygon points="146,8 166,2 158,20" />
+              <polygon points="274,16 296,8 286,28" />
+            </g>
+          </g>
+        )}
+
+        {/* === Asymmetric Mismatched Watching Crimson Eyes (3 -> 5 -> 7 -> 9 -> 12 -> 15) === */}
+        {/* Lv.0 Base (3 offset non-human eyes) */}
         <SymbioteEye
-          cx={156}
-          cy={76}
-          rx={12}
-          ry={7.6}
+          cx={162}
+          cy={102}
+          rx={13}
+          ry={8.2}
           urgent={urgent}
-          tiltDeg={9}
-          blinkDuration="4.8s"
-          blinkDelay="0.3s"
+          tiltDeg={-22}
+          blinkDuration="4.9s"
+          blinkDelay="0.2s"
           reducedMotion={reducedMotion}
         />
         <SymbioteEye
-          cx={204}
-          cy={76}
-          rx={12}
-          ry={7.6}
+          cx={232}
+          cy={82}
+          rx={10.5}
+          ry={6.8}
           urgent={urgent}
-          tiltDeg={-9}
-          blinkDuration="4.8s"
-          blinkDelay="0.3s"
+          tiltDeg={16}
+          blinkDuration="4.1s"
+          blinkDelay="1.7s"
           reducedMotion={reducedMotion}
         />
-        {/* Forehead third eye */}
         <SymbioteEye
-          cx={180}
-          cy={50}
-          rx={9}
-          ry={6}
+          cx={198}
+          cy={148}
+          rx={11.5}
+          ry={7.2}
           urgent={urgent}
-          blinkDuration="5.9s"
-          blinkDelay="1.8s"
+          tiltDeg={84}
+          blinkDuration="5.8s"
+          blinkDelay="0.9s"
           reducedMotion={reducedMotion}
         />
 
-        {/* Corruption Lv.2+: shoulder shadow eyes awaken */}
-        {midCorrupt && (
+        {/* Lv.1+ (+2 eyes = 5 total) */}
+        {lv >= 1 && (
           <>
             <SymbioteEye
-              cx={112}
-              cy={152}
-              rx={8.5}
-              ry={5.6}
+              cx={118}
+              cy={138}
+              rx={7.2}
+              ry={4.8}
               urgent={urgent}
-              tiltDeg={-14}
-              blinkDuration="4.2s"
-              blinkDelay="1.1s"
+              tiltDeg={-34}
+              blinkDuration="3.9s"
+              blinkDelay="2.2s"
               reducedMotion={reducedMotion}
             />
             <SymbioteEye
-              cx={248}
-              cy={152}
-              rx={8.5}
-              ry={5.6}
+              cx={264}
+              cy={126}
+              rx={8}
+              ry={5.4}
               urgent={urgent}
-              tiltDeg={14}
-              blinkDuration="5.1s"
-              blinkDelay="2.4s"
+              tiltDeg={28}
+              blinkDuration="5.2s"
+              blinkDelay="0.5s"
               reducedMotion={reducedMotion}
             />
           </>
         )}
 
-        {/* Corruption Lv.4+: extra cluster of crimson eyes erupt across shroud */}
-        {highCorrupt && (
+        {/* Lv.2+ (+2 eyes = 7 total, including pinprick cluster & detached shard eye) */}
+        {lv >= 2 && (
           <>
             <SymbioteEye
-              cx={142}
-              cy={116}
-              rx={6.8}
-              ry={4.6}
-              urgent
+              cx={168}
+              cy={62}
+              rx={6.4}
+              ry={4.4}
+              urgent={urgent}
               tiltDeg={12}
-              blinkDuration="3.7s"
-              blinkDelay="0.6s"
+              blinkDuration="4.4s"
+              blinkDelay="1.3s"
               reducedMotion={reducedMotion}
             />
             <SymbioteEye
-              cx={218}
-              cy={116}
-              rx={6.8}
-              ry={4.6}
-              urgent
-              tiltDeg={-12}
-              blinkDuration="3.9s"
+              cx={302}
+              cy={88}
+              rx={6.2}
+              ry={4.2}
+              urgent={urgent}
+              tiltDeg={-18}
+              blinkDuration="4.7s"
+              blinkDelay="2.8s"
+              reducedMotion={reducedMotion}
+            />
+          </>
+        )}
+
+        {/* Lv.3+ (+2 eyes = 9 total) */}
+        {lv >= 3 && (
+          <>
+            <SymbioteEye
+              cx={92}
+              cy={176}
+              rx={7.5}
+              ry={5.2}
+              urgent={urgent}
+              tiltDeg={19}
+              blinkDuration="3.8s"
+              blinkDelay="0.8s"
+              reducedMotion={reducedMotion}
+            />
+            <SymbioteEye
+              cx={248}
+              cy={178}
+              rx={7.8}
+              ry={5.4}
+              urgent={urgent}
+              tiltDeg={-25}
+              blinkDuration="4.6s"
               blinkDelay="1.9s"
               reducedMotion={reducedMotion}
             />
+          </>
+        )}
+
+        {/* Lv.4+ (+3 eyes = 12 total) */}
+        {lv >= 4 && (
+          <>
             <SymbioteEye
-              cx={82}
+              cx={144}
               cy={178}
-              rx={7}
-              ry={4.8}
+              rx={6}
+              ry={4.2}
               urgent
-              tiltDeg={-18}
-              blinkDuration="4.4s"
-              blinkDelay="0.2s"
+              tiltDeg={42}
+              blinkDuration="3.5s"
+              blinkDelay="0.3s"
               reducedMotion={reducedMotion}
             />
             <SymbioteEye
-              cx={278}
-              cy={178}
-              rx={7}
-              ry={4.8}
+              cx={292}
+              cy={158}
+              rx={6.8}
+              ry={4.6}
               urgent
-              tiltDeg={18}
+              tiltDeg={-40}
               blinkDuration="4.0s"
-              blinkDelay="2.7s"
+              blinkDelay="2.5s"
+              reducedMotion={reducedMotion}
+            />
+            <SymbioteEye
+              cx={210}
+              cy={112}
+              rx={5.8}
+              ry={4}
+              urgent
+              tiltDeg={-12}
+              blinkDuration="3.3s"
+              blinkDelay="1.4s"
+              reducedMotion={reducedMotion}
+            />
+          </>
+        )}
+
+        {/* Lv.5 (+3 eyes = 15 total across splintered wing shards & top crack) */}
+        {lv >= 5 && (
+          <>
+            <SymbioteEye
+              cx={48}
+              cy={150}
+              rx={5.8}
+              ry={4}
+              urgent
+              tiltDeg={-15}
+              blinkDuration="3.1s"
+              blinkDelay="0.4s"
+              reducedMotion={reducedMotion}
+            />
+            <SymbioteEye
+              cx={372}
+              cy={150}
+              rx={5.8}
+              ry={4}
+              urgent
+              tiltDeg={15}
+              blinkDuration="3.4s"
+              blinkDelay="1.6s"
+              reducedMotion={reducedMotion}
+            />
+            <SymbioteEye
+              cx={242}
+              cy={42}
+              rx={5.4}
+              ry={3.8}
+              urgent
+              tiltDeg={24}
+              blinkDuration="3.2s"
+              blinkDelay="2.1s"
               reducedMotion={reducedMotion}
             />
           </>
@@ -913,20 +1068,23 @@ export function EntityAwakenOverlay({
       >
         <div className="seasonal-trim-bar h-2 w-full" aria-hidden="true" />
         <div className="space-y-4 p-6 text-center">
-          {/* Towering pitch-black shadow figure with only glowing crimson eyes */}
-          <div className="mx-auto flex h-36 w-52 items-center justify-center rounded-[6px] border border-[#EF4444]/70 bg-[#070102] shadow-[inset_0_0_28px_rgba(220,38,38,0.3)]">
-            <svg viewBox="0 0 220 140" className="h-32 w-48" aria-hidden="true">
+          {/* Non-human fractured void anomaly with mismatched crimson eyes */}
+          <div className="mx-auto flex h-36 w-56 items-center justify-center rounded-[6px] border border-[#EF4444]/70 bg-[#070102] shadow-[inset_0_0_28px_rgba(220,38,38,0.32)]">
+            <svg viewBox="0 0 240 140" className="h-32 w-52" aria-hidden="true">
               <path
-                d="M 24 138 C 34 98, 52 78, 72 68 C 80 56, 82 40, 82 28 C 82 10, 96 4, 110 4 C 124 4, 138 10, 138 28 C 138 40, 140 56, 148 68 C 168 78, 186 98, 196 138 Z"
+                d="M 44 134 L 58 98 L 32 76 L 68 62 L 54 26 L 94 42 L 106 10 L 134 32 L 166 12 L 164 52 L 204 38 L 188 78 L 222 92 L 194 134 Z"
                 fill="#030001"
                 stroke="#B91C1C"
-                strokeWidth="1.8"
+                strokeWidth="1.6"
               />
-              <SymbioteEye cx={95} cy={46} rx={9} ry={5.8} urgent tiltDeg={10} staticEye />
-              <SymbioteEye cx={125} cy={46} rx={9} ry={5.8} urgent tiltDeg={-10} staticEye />
-              <SymbioteEye cx={110} cy={26} rx={6.8} ry={4.6} urgent staticEye />
-              <SymbioteEye cx={74} cy={92} rx={6.4} ry={4.4} urgent tiltDeg={-14} staticEye />
-              <SymbioteEye cx={146} cy={92} rx={6.4} ry={4.4} urgent tiltDeg={14} staticEye />
+              <polygon points="18,46 38,38 30,58" fill="#050102" stroke="#EF4444" strokeWidth="1" />
+              <polygon points="208,58 228,46 218,72" fill="#050102" stroke="#EF4444" strokeWidth="1" />
+              <rect x="64" y="54" width="76" height="2" fill="#EF4444" fillOpacity="0.65" />
+              <SymbioteEye cx={96} cy={56} rx={9} ry={5.8} urgent tiltDeg={-20} staticEye />
+              <SymbioteEye cx={146} cy={44} rx={7.6} ry={5} urgent tiltDeg={18} staticEye />
+              <SymbioteEye cx={124} cy={88} rx={8.4} ry={5.4} urgent tiltDeg={78} staticEye />
+              <SymbioteEye cx={76} cy={98} rx={5.8} ry={4} urgent tiltDeg={-30} staticEye />
+              <SymbioteEye cx={166} cy={92} rx={6.2} ry={4.2} urgent tiltDeg={26} staticEye />
             </svg>
           </div>
 
@@ -943,10 +1101,10 @@ export function EntityAwakenOverlay({
           </h2>
 
           <p className="text-sm leading-relaxed text-[#FECACA]">
-            Searching outside the broadcast has awakened a{' '}
-            <strong className="text-[#F5C451]">red-and-black shadow entity</strong>{' '}
-            looming behind your playmat. Its glowing eyes watch every card you lay, and every question now carries a strict{' '}
-            <strong className="text-[#EF4444]">{timerSeconds}-second timer</strong>. Hit zero and you forfeit a hand.
+            Searching outside the broadcast has torn open an{' '}
+            <strong className="text-[#F5C451]">unnatural crimson-and-black void anomaly</strong>{' '}
+            behind your playmat. Its mismatched eyes fracture and multiply if you keep tabbing away, corrupting Bosses and clamping every question to a{' '}
+            <strong className="text-[#EF4444]">{timerSeconds}-second timer</strong>.
           </p>
 
           <button
@@ -954,7 +1112,7 @@ export function EntityAwakenOverlay({
             onClick={onAcknowledge}
             className="arcade-btn w-full rounded-[4px] border-2 border-[#EF4444] bg-[#DC2626] px-5 py-3 font-pixel text-base font-bold uppercase tracking-wider text-white shadow-[0_4px_0_#7F1D1D] hover:brightness-110 cursor-pointer"
           >
-            Face the Shadow
+            Face the Anomaly
           </button>
         </div>
       </motion.div>

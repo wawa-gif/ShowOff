@@ -78,20 +78,21 @@ export const AnswerTray = memo(function AnswerTray({
         reducedMotion ? '' : 'transition-[margin] duration-300 ease-out'
       } ${hasEntityOrBoss ? 'mt-[128px] sm:mt-[164px] lg:mt-[182px]' : ''}`}
     >
-      {/* Layer 0: Dealer looming behind the casino playmat rail */}
-      {entityAwakened ? (
+      {/* Layer 0: Dealer(s) looming behind the casino playmat rail */}
+      {entityAwakened && (
         <ProctorDealerBackdrop
           isUrgent={entitySecondsLeft <= 10}
           corruptionLevel={corruptionLevel}
           reducedMotion={reducedMotion}
         />
-      ) : (
-        activeBoss && (
-          <BossDealerBackdrop
-            bossId={activeBoss.id}
-            reducedMotion={reducedMotion}
-          />
-        )
+      )}
+      {activeBoss && (
+        <BossDealerBackdrop
+          bossId={activeBoss.id}
+          corrupted={Boolean(entityAwakened)}
+          corruptionLevel={corruptionLevel}
+          reducedMotion={reducedMotion}
+        />
       )}
 
       {/* Layer 10: Casino Playmat sitting in front of the dealer */}
@@ -307,6 +308,7 @@ export const AnswerTray = memo(function AnswerTray({
             handsRemaining={handsRemaining}
             hasSelection={selectedCards.length > 0}
             secondsLeft={entitySecondsLeft}
+            corrupted={Boolean(entityAwakened)}
           />
         )}
 

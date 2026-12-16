@@ -146,7 +146,7 @@ export function ScoringFeedbackOverlay({
     <motion.div
       initial={reducedMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="broadcast-panel flex-1 rounded-[8px] p-4 sm:p-6"
+      className="broadcast-panel flex flex-1 flex-col justify-between rounded-[8px] p-4 sm:p-6"
     >
       {/* Result Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--season-panel-border)] pb-3">

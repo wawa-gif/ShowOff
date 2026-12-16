@@ -1509,6 +1509,31 @@
     inset 0 0 24px rgba(153, 27, 27, 0.48);
 }
 
+@keyframes proctor-corrupt-jitter {
+  0%,
+  84%,
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+  87% {
+    transform: translate3d(-3px, 1px, 0) skewX(-2deg);
+  }
+  90% {
+    transform: translate3d(4px, -2px, 0) skewX(2.5deg);
+  }
+  93% {
+    transform: translate3d(-2px, 0, 0) skewX(-1deg);
+  }
+  96% {
+    transform: translate3d(2px, 1px, 0) skewX(1.5deg);
+  }
+}
+
+.proctor-corrupt-jitter {
+  animation: proctor-corrupt-jitter 2.4s steps(2, end) infinite;
+  will-change: transform;
+}
+
 /* Escalating Symbiote Corruption Effects */
 .corrupt-text-chromatic {
   text-shadow:

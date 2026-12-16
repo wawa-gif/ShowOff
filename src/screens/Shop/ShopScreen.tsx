@@ -145,6 +145,7 @@ export function ShopScreen({
                 <div className="mt-1 flex items-center gap-2 rounded-[4px] border border-[#EF6461]/60 bg-[#2A1019] px-2.5 py-1.5 font-mono-num text-xs text-[#FEE2E2]">
                   <BossSprite
                     bossId={upcomingBoss.id}
+                    corrupted={Boolean(run.entityAwakened)}
                     size="sm"
                     animated={!settings.reducedMotion}
                   />
@@ -216,6 +217,7 @@ export function ShopScreen({
             roundCompleted
             anteBossId={run.anteBossId}
             encounteredBossIds={run.encounteredBossIds}
+            corrupted={Boolean(run.entityAwakened)}
             reducedMotion={settings.reducedMotion}
             variant="banner"
           />

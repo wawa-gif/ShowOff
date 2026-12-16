@@ -736,6 +736,7 @@ export function GameplayScreen({
         boss={activeBoss}
         ante={run.ante}
         targetScore={run.roundConfig.targetScore}
+        corrupted={Boolean(run.entityAwakened)}
         reducedMotion={settings.reducedMotion}
         onAcknowledge={onAcknowledgeBoss}
       />

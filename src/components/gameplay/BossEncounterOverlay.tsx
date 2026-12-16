@@ -9,6 +9,7 @@ interface BossEncounterOverlayProps {
   boss: BossDefinition | null;
   ante: number;
   targetScore: number;
+  corrupted?: boolean;
   reducedMotion?: boolean;
   onAcknowledge: () => void;
 }
@@ -18,12 +19,14 @@ export function BossEncounterOverlay({
   boss,
   ante,
   targetScore,
+  corrupted = false,
   reducedMotion = false,
   onAcknowledge,
 }: BossEncounterOverlayProps) {
   if (!open || !boss) return null;
 
   const theme = getBossVisualTheme(boss.id);
+  const accent = corrupted ? '#EF4444' : theme.accentHex;
 
   return (
     <div
@@ -37,19 +40,20 @@ export function BossEncounterOverlay({
         animate={{ scale: 1, opacity: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 320, damping: 24 }}
         className="w-full max-w-lg overflow-hidden rounded-[8px] border-2 bg-gradient-to-b from-[#29172E] to-[#110C1E] shadow-[0_0_55px_rgba(239,100,97,0.38)]"
-        style={{ borderColor: theme.accentHex }}
+        style={{ borderColor: accent }}
       >
         <div className="seasonal-trim-bar h-2 w-full" aria-hidden="true" />
         <div className="space-y-4 p-6 text-center">
           <div
             className="relative mx-auto flex h-44 w-44 items-center justify-center rounded-full border-2 bg-[#140E24] shadow-[0_0_32px_rgba(0,0,0,0.8)]"
             style={{
-              borderColor: theme.accentHex,
-              backgroundImage: `radial-gradient(circle, ${theme.accentHex}2A 0%, #140E24 72%)`,
+              borderColor: accent,
+              backgroundImage: `radial-gradient(circle, ${accent}2A 0%, #140E24 72%)`,
             }}
           >
             <BossSprite
               bossId={boss.id}
+              corrupted={corrupted}
               size="xl"
               animated={!reducedMotion}
             />
@@ -58,13 +62,14 @@ export function BossEncounterOverlay({
           <div
             className="inline-flex items-center gap-1.5 rounded-[3px] border px-2.5 py-1 font-mono-num text-xs font-bold uppercase tracking-widest"
             style={{
-              borderColor: `${theme.accentHex}99`,
-              backgroundColor: `${theme.accentHex}22`,
-              color: theme.accentHex,
+              borderColor: `${accent}99`,
+              backgroundColor: `${accent}22`,
+              color: accent,
             }}
           >
             <ShieldAlert className="h-3.5 w-3.5" />
-            Ante {ante} Final Exam • {theme.badgeText}
+            Ante {ante} Final Exam • {corrupted ? 'CORRUPTED • ' : ''}
+            {theme.badgeText}
           </div>
 
           <div>
@@ -72,7 +77,7 @@ export function BossEncounterOverlay({
               id="boss-encounter-title"
               className="font-marquee text-3xl sm:text-4xl tracking-wider uppercase text-[#F2E8D5]"
             >
-              {boss.name}
+              {corrupted ? `Corrupted ${boss.name}` : boss.name}
             </h2>
             <p className="mt-0.5 font-mono-num text-xs uppercase tracking-wider text-[#B8AED1]">
               {theme.subtitle}

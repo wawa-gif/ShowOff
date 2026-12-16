@@ -11,6 +11,7 @@ interface RunRoadmapProps {
   roundCompleted?: boolean;
   anteBossId?: string | null;
   encounteredBossIds?: readonly string[];
+  corrupted?: boolean;
   reducedMotion?: boolean;
   variant?: 'compact' | 'banner';
 }
@@ -34,6 +35,7 @@ export const RunRoadmap = memo(function RunRoadmap({
   roundCompleted = false,
   anteBossId,
   encounteredBossIds = [],
+  corrupted = false,
   reducedMotion = false,
   variant = 'compact',
 }: RunRoadmapProps) {
@@ -138,6 +140,7 @@ export const RunRoadmap = memo(function RunRoadmap({
                   ) : isBossNode && anteBoss ? (
                     <BossSprite
                       bossId={anteBoss.id}
+                      corrupted={corrupted}
                       size="xs"
                       animated={false}
                       className="h-6 w-6"
@@ -220,6 +223,7 @@ export const RunRoadmap = memo(function RunRoadmap({
               >
                 <BossSprite
                   bossId={anteBoss.id}
+                  corrupted={corrupted}
                   size="md"
                   animated={!reducedMotion}
                 />

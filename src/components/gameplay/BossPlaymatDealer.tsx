@@ -33,29 +33,36 @@ function getCornerBadgeInfo(bossId: string): {
 
 interface BossDealerBackdropProps {
   bossId: string;
+  corrupted?: boolean;
+  corruptionLevel?: number;
   reducedMotion?: boolean;
 }
 
 /**
- * Renders the enlarged front-facing Boss dealer standing *behind* the casino playmat (z-0),
- * so the z-10 mahogany rail and felt sit in front of its lower torso like a table dealer.
+ * Renders the enlarged front-facing Boss dealer standing *behind* the casino playmat (z-[1]),
+ * sitting in front of any background Proctor void anomaly while still tucked behind the z-10 playmat rail.
  */
 export const BossDealerBackdrop = memo(function BossDealerBackdrop({
   bossId,
+  corrupted = false,
+  corruptionLevel = 0,
   reducedMotion = false,
 }: BossDealerBackdropProps) {
   const theme = getBossVisualTheme(bossId);
-  const spriteSrc = getBossSpriteSrc(bossId);
+  const spriteSrc = getBossSpriteSrc(bossId, corrupted);
+  const heavyGlitch = corrupted && corruptionLevel >= 4;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute -top-[132px] sm:-top-[168px] lg:-top-[186px] left-1/2 z-0 flex -translate-x-1/2 select-none items-center justify-center"
+      className="pointer-events-none absolute -top-[132px] sm:-top-[168px] lg:-top-[186px] left-1/2 z-[1] flex -translate-x-1/2 select-none items-center justify-center"
     >
       <div
-        className="absolute h-44 w-56 sm:h-56 sm:w-72 rounded-full opacity-60 blur-xl"
+        className="absolute h-44 w-56 sm:h-56 sm:w-72 rounded-full opacity-65 blur-xl"
         style={{
-          background: `radial-gradient(circle, ${theme.accentHex}88 0%, rgba(10,6,18,0) 72%)`,
+          background: corrupted
+            ? 'radial-gradient(circle, rgba(220,38,38,0.72) 0%, rgba(90,8,16,0.45) 48%, rgba(10,2,4,0) 74%)'
+            : `radial-gradient(circle, ${theme.accentHex}88 0%, rgba(10,6,18,0) 72%)`,
         }}
       />
       <img
@@ -63,8 +70,16 @@ export const BossDealerBackdrop = memo(function BossDealerBackdrop({
         alt=""
         aria-hidden="true"
         draggable={false}
-        className={`pixel-sprite relative h-[192px] w-[192px] sm:h-[244px] sm:w-[244px] lg:h-[272px] lg:w-[272px] object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.96)] ${
-          reducedMotion ? '' : 'boss-sprite-float'
+        className={`pixel-sprite relative h-[192px] w-[192px] sm:h-[244px] sm:w-[244px] lg:h-[272px] lg:w-[272px] object-contain ${
+          corrupted
+            ? 'drop-shadow-[0_0_22px_rgba(239,68,68,0.75)]'
+            : 'drop-shadow-[0_14px_24px_rgba(0,0,0,0.96)]'
+        } ${
+          reducedMotion
+            ? ''
+            : heavyGlitch
+              ? 'proctor-corrupt-jitter'
+              : 'boss-sprite-float'
         }`}
       />
     </div>
@@ -120,6 +135,7 @@ interface BossDealerBannerProps {
   handsRemaining: number;
   hasSelection: boolean;
   secondsLeft?: number;
+  corrupted?: boolean;
 }
 
 export const BossDealerBanner = memo(function BossDealerBanner({
@@ -127,8 +143,10 @@ export const BossDealerBanner = memo(function BossDealerBanner({
   handsRemaining,
   hasSelection,
   secondsLeft = 20,
+  corrupted = false,
 }: BossDealerBannerProps) {
   const theme = getBossVisualTheme(boss.id);
+  const accent = corrupted ? '#EF4444' : theme.accentHex;
   const taunt = getBossTaunt(boss.id, {
     handsRemaining,
     hasSelection,
@@ -142,25 +160,25 @@ export const BossDealerBanner = memo(function BossDealerBanner({
     >
       <div
         className="flex max-w-2xl flex-wrap items-center justify-center gap-2 rounded-[4px] border bg-[#11091C]/95 px-3 py-1 text-center shadow-[0_4px_16px_rgba(0,0,0,0.82)]"
-        style={{ borderColor: `${theme.accentHex}CC` }}
+        style={{ borderColor: `${accent}CC` }}
       >
         <ShieldAlert
           className="h-3.5 w-3.5 shrink-0"
-          style={{ color: theme.accentHex }}
+          style={{ color: accent }}
         />
         <span
           className="font-mono-num text-[11px] font-bold uppercase tracking-wider"
-          style={{ color: theme.accentHex }}
+          style={{ color: accent }}
         >
-          {boss.name.toUpperCase()}:
+          {corrupted ? `CORRUPTED ${boss.name.toUpperCase()}:` : `${boss.name.toUpperCase()}:`}
         </span>
         <span className="text-xs italic text-[#F2E8D5]">{taunt}</span>
         <span
           className="font-mono-num rounded-[2px] border px-1.5 py-0.5 text-[10px] font-bold uppercase"
           style={{
-            borderColor: `${theme.accentHex}88`,
-            backgroundColor: `${theme.accentHex}22`,
-            color: theme.accentHex,
+            borderColor: `${accent}88`,
+            backgroundColor: `${accent}22`,
+            color: accent,
           }}
         >
           {theme.badgeText}

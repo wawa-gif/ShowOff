@@ -326,7 +326,7 @@ export const QuestionDisplay = memo(function QuestionDisplay({
           className={`vegas-led-screen relative overflow-hidden text-center ${
             compactLayout
               ? 'rounded-[4px] px-3 py-2 sm:px-5 sm:py-2'
-              : 'rounded-[5px] px-5 py-3.5 sm:px-7 sm:py-4'
+              : 'min-h-[82px] flex flex-col items-center justify-center rounded-[5px] px-5 py-4 sm:px-7 sm:py-5'
           }`}
         >
           {entityAwakened && corruptionLevel >= 2 && !reducedMotion && (

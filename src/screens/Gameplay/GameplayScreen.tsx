@@ -17,7 +17,6 @@ import { BossEncounterOverlay } from '@/components/gameplay/BossEncounterOverlay
 import { EntityAwakenOverlay } from '@/components/gameplay/DealerEntity';
 import { DeckInspectorModal } from '@/components/gameplay/DeckInspectorModal';
 import { HandDock } from '@/components/gameplay/HandDock';
-import { MobileHudBar } from '@/components/gameplay/MobileHudBar';
 import { QuestionDisplay } from '@/components/gameplay/QuestionDisplay';
 import { ScoreboardPanel } from '@/components/gameplay/ScoreboardPanel';
 import { ScoringFeedbackOverlay } from '@/components/gameplay/ScoringFeedbackOverlay';
@@ -426,22 +425,8 @@ export function GameplayScreen({
   );
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-[1680px] flex-col lg:flex-row gap-2.5 sm:gap-3.5 lg:gap-4 p-2 sm:p-4 safe-pb">
-      {/* Compact Mobile/Tablet Studio HUD */}
-      <MobileHudBar
-        run={run}
-        previewKnowledge={previewKnowledge}
-        previewMultiplier={comboPreview.combinedMultiplier}
-        previewCombo={comboPreview.best}
-        previewAllCombos={comboPreview.all}
-        settings={settings}
-        seasonTheme={seasonTheme}
-        onToggleMute={onToggleMute}
-        onOpenSettings={onOpenSettings}
-        onOpenPause={handleOpenPause}
-      />
-
-      {/* Desktop Left Scoreboard Panel */}
+    <div className="mx-auto flex min-h-screen w-full max-w-[1680px] flex-col lg:flex-row gap-3.5 lg:gap-4 p-3 sm:p-4">
+      {/* Left Scoreboard Panel */}
       <ScoreboardPanel
         run={run}
         previewKnowledge={previewKnowledge}
@@ -456,7 +441,7 @@ export function GameplayScreen({
       />
 
       {/* Right Main Stage */}
-      <main className="flex flex-1 flex-col gap-2 sm:gap-3.5 min-w-0">
+      <main className="flex flex-1 flex-col gap-3.5 min-w-0">
         <StageHeader
           run={run}
           seasonTheme={seasonTheme}

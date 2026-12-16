@@ -82,17 +82,6 @@ interface RectBox {
   height: number;
 }
 
-function findVisibleTourElement(target: string): Element | null {
-  const matches = document.querySelectorAll(`[data-tour="${target}"]`);
-  for (const candidate of matches) {
-    const rect = candidate.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      return candidate;
-    }
-  }
-  return matches[0] ?? null;
-}
-
 export function InteractiveTutorial({
   open,
   selectedCount,
@@ -117,7 +106,7 @@ export function InteractiveTutorial({
       const h = popoverRef.current.offsetHeight;
       if (h > 0) setPopHeight(h);
     }
-    const el = findVisibleTourElement(step.target);
+    const el = document.querySelector(`[data-tour="${step.target}"]`);
     if (!el) {
       setTargetRect(null);
       return;
@@ -136,7 +125,7 @@ export function InteractiveTutorial({
       setStepIdx(0);
       return;
     }
-    const el = findVisibleTourElement(step.target);
+    const el = document.querySelector(`[data-tour="${step.target}"]`);
     if (el && typeof el.scrollIntoView === 'function') {
       el.scrollIntoView({
         behavior: reducedMotion ? 'auto' : 'smooth',
@@ -152,7 +141,7 @@ export function InteractiveTutorial({
     window.addEventListener('resize', measureTarget);
     window.addEventListener('scroll', measureTarget, true);
 
-    const el = findVisibleTourElement(step.target);
+    const el = document.querySelector(`[data-tour="${step.target}"]`);
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(measureTarget);

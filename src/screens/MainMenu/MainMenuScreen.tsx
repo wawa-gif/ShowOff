@@ -69,11 +69,11 @@ export function MainMenuScreen({
       : 0;
 
   return (
-    <div className="relative z-10 flex min-h-[100dvh] flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-8 safe-pb">
+    <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-8">
       <motion.div
         initial={settings.reducedMotion ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-4xl space-y-4 sm:space-y-6 text-center"
+        className="w-full max-w-4xl space-y-6 text-center"
       >
         {/* Dimensional & Seasonal Broadcast Signal Pill */}
         <button
@@ -95,7 +95,7 @@ export function MainMenuScreen({
         {/* Prominent ShowOff Pixel Marquee Title */}
         <div className="space-y-1">
           <h1
-            className="font-marquee text-5xl min-[390px]:text-6xl sm:text-8xl leading-none tracking-wider uppercase text-[#F5C451]"
+            className="font-marquee text-6xl sm:text-8xl leading-none tracking-wider uppercase text-[#F5C451]"
             style={{
               textShadow:
                 '3px 3px 0 #171326, -2px 0 0 rgba(85,221,224,0.35), 2px 0 0 rgba(239,100,97,0.35)',
@@ -103,7 +103,7 @@ export function MainMenuScreen({
           >
             SHOWOFF
           </h1>
-          <p className="font-pixel text-sm sm:text-xl tracking-wide text-[#F2E8D5]">
+          <p className="font-pixel text-base sm:text-xl tracking-wide text-[#F2E8D5]">
             Knowing the answer is only half the game.
           </p>
           <p className="font-mono-num text-xs sm:text-sm text-[#55DDE0]">
@@ -112,7 +112,7 @@ export function MainMenuScreen({
         </div>
 
         {/* Fanned Floating Vintage Flashcards */}
-        <div className="flex items-end justify-center pt-3 pb-2 sm:pt-5 sm:pb-3 overflow-x-clip">
+        <div className="flex items-end justify-center pt-5 pb-3 overflow-x-clip">
           {SHOWCASE_CARDS.map((card, idx) => {
             const mid = (SHOWCASE_CARDS.length - 1) / 2;
             const norm = mid > 0 ? (idx - mid) / mid : 0;
@@ -132,7 +132,7 @@ export function MainMenuScreen({
                 hoverIndex={idx}
                 idleSway={!settings.reducedMotion}
                 reducedMotion={settings.reducedMotion}
-                className="-ml-3.5 first:ml-0 min-[400px]:-ml-2 sm:-ml-1.5"
+                className="-ml-2 first:ml-0 sm:-ml-1.5"
               />
             );
           })}

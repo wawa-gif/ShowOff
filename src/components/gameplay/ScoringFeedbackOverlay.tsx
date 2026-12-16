@@ -146,19 +146,19 @@ export function ScoringFeedbackOverlay({
     <motion.div
       initial={reducedMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="broadcast-panel flex-1 rounded-[8px] p-3.5 sm:p-6"
+      className="broadcast-panel flex-1 rounded-[8px] p-4 sm:p-6"
     >
       {/* Result Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--season-panel-border)] pb-3">
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-3">
           {result.isCorrect ? (
-            <CheckCircle2 className="h-7 w-7 sm:h-8 sm:w-8 text-[#65D6A6]" />
+            <CheckCircle2 className="h-8 w-8 text-[#65D6A6]" />
           ) : (
-            <XCircle className="h-7 w-7 sm:h-8 sm:w-8 text-[#EF6461]" />
+            <XCircle className="h-8 w-8 text-[#EF6461]" />
           )}
           <div>
             <h2
-              className={`font-marquee text-2xl sm:text-4xl leading-none uppercase ${
+              className={`font-marquee text-3xl sm:text-4xl leading-none uppercase ${
                 result.isCorrect ? 'text-[#65D6A6]' : 'text-[#EF6461]'
               }`}
             >
@@ -314,11 +314,11 @@ export function ScoringFeedbackOverlay({
       </div>
 
       {/* Continue Action */}
-      <div className="mt-4 sm:mt-5 flex items-center justify-end">
+      <div className="mt-5 flex items-center justify-end">
         <button
           type="button"
           onClick={onContinue}
-          className="arcade-btn touch-manipulation-safe w-full sm:w-auto rounded-[4px] border-2 border-[#F5C451] bg-[#F5C451] px-6 py-3 sm:py-2.5 font-pixel text-sm sm:text-base font-bold tracking-wider uppercase text-[#171326] shadow-[0_4px_0_#946809] hover:brightness-105 cursor-pointer"
+          className="arcade-btn rounded-[4px] border-2 border-[#F5C451] bg-[#F5C451] px-6 py-2.5 font-pixel text-sm sm:text-base font-bold tracking-wider uppercase text-[#171326] shadow-[0_4px_0_#946809] hover:brightness-105 cursor-pointer"
         >
           {ctaLabel} (Enter)
         </button>

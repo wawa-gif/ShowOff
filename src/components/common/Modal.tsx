@@ -35,19 +35,19 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#090712]/82 p-2.5 sm:p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#090712]/82 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className={`broadcast-panel relative w-full ${maxWidthClass} max-h-[90dvh] overflow-y-auto rounded-[6px] p-4 sm:p-6 text-[#F2E8D5]`}
+        className={`broadcast-panel relative w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-[6px] p-5 sm:p-6 text-[#F2E8D5]`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-3 sm:mb-4 flex items-start justify-between gap-3 sm:gap-4 border-b border-[#413363] pb-3">
+        <div className="mb-4 flex items-start justify-between gap-4 border-b border-[#413363] pb-3">
           <div>
-            <h2 className="font-pixel text-lg sm:text-2xl font-bold tracking-wide uppercase text-[#F5C451]">
+            <h2 className="font-pixel text-xl sm:text-2xl font-bold tracking-wide uppercase text-[#F5C451]">
               {title}
             </h2>
             {subtitle && (
@@ -61,7 +61,7 @@ export function Modal({
               type="button"
               onClick={onClose}
               aria-label="Close dialog"
-              className="touch-manipulation-safe shrink-0 rounded-[4px] border border-[#413363] bg-[#171326] p-2 text-[#D8CEE8] hover:border-[#F5C451] hover:text-[#F5C451] cursor-pointer"
+              className="rounded-[4px] border border-[#413363] bg-[#171326] p-1.5 text-[#D8CEE8] hover:border-[#F5C451] hover:text-[#F5C451] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>

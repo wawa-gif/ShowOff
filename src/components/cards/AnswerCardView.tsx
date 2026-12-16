@@ -8,7 +8,7 @@ import {
   useTransform,
 } from 'motion/react';
 import type React from 'react';
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { CardEnhancementOverlay } from '@/components/cards/CardEnhancementOverlay';
 import { CardSetArtwork } from '@/components/cards/CardSetArtwork';
 import { SUIT_META, SuitIcon } from '@/components/common/SuitIcon';
@@ -49,34 +49,6 @@ interface AnswerCardViewProps {
   onDrop?: () => void;
 }
 
-function useCanHover(): boolean {
-  const [canHover, setCanHover] = useState(() => {
-    if (
-      typeof window === 'undefined' ||
-      typeof window.matchMedia !== 'function'
-    ) {
-      return true;
-    }
-    return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  });
-
-  useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      typeof window.matchMedia !== 'function'
-    ) {
-      return;
-    }
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const onChange = () => setCanHover(mq.matches);
-    onChange();
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  return canHover;
-}
-
 export const AnswerCardView = memo(function AnswerCardView({
   card,
   cardSetId = 'vintage_ivory',
@@ -102,7 +74,6 @@ export const AnswerCardView = memo(function AnswerCardView({
   onDragOver,
   onDrop,
 }: AnswerCardViewProps) {
-  const canHover = useCanHover();
   const isWildcard = card.kind === 'wildcard';
   const displayVal = isWildcard
     ? card.assignedValue?.toUpperCase() || '?'
@@ -113,9 +84,9 @@ export const AnswerCardView = memo(function AnswerCardView({
   const isNumber = card.kind === 'number';
 
   const sizeClasses = inHandFan
-    ? 'w-[58px] h-[86px] min-[390px]:w-[64px] min-[390px]:h-[94px] sm:w-[78px] sm:h-[114px] lg:w-[86px] lg:h-[124px] xl:w-[98px] xl:h-[140px] 2xl:w-[106px] 2xl:h-[152px]'
+    ? 'w-[58px] h-[86px] sm:w-[78px] sm:h-[114px] lg:w-[86px] lg:h-[124px] xl:w-[98px] xl:h-[140px] 2xl:w-[106px] 2xl:h-[152px]'
     : compact
-      ? 'w-[60px] h-[88px] sm:w-[76px] sm:h-[108px] lg:w-[82px] lg:h-[118px]'
+      ? 'w-[64px] h-[92px] sm:w-[76px] sm:h-[108px] lg:w-[82px] lg:h-[118px]'
       : 'w-[72px] h-[102px] sm:w-[86px] sm:h-[122px]';
 
   const tooltipText = `${
@@ -163,19 +134,15 @@ export const AnswerCardView = memo(function AnswerCardView({
 
   const handlePointerEnter = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      if (reducedMotion || disabled || !canHover || e.pointerType === 'touch') {
-        return;
-      }
+      if (reducedMotion || disabled) return;
       cardRectRef.current = e.currentTarget.getBoundingClientRect();
     },
-    [reducedMotion, disabled, canHover]
+    [reducedMotion, disabled]
   );
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      if (reducedMotion || disabled || !canHover || e.pointerType === 'touch') {
-        return;
-      }
+      if (reducedMotion || disabled) return;
       if (!cardRectRef.current) {
         cardRectRef.current = e.currentTarget.getBoundingClientRect();
       }
@@ -305,7 +272,7 @@ export const AnswerCardView = memo(function AnswerCardView({
             }
       }
       whileHover={
-        reducedMotion || disabled || !canHover
+        reducedMotion || disabled
           ? undefined
           : {
               y: hoverLiftY,
@@ -386,9 +353,8 @@ export const AnswerCardView = memo(function AnswerCardView({
           onDragOver={onDragOver}
           onDrop={onDrop}
           onClick={handleButtonClick}
-          onPointerMove={undefined}
           style={
-            reducedMotion || disabled || !canHover
+            reducedMotion || disabled
               ? undefined
               : {
                   rotateX: tiltX,
@@ -409,7 +375,7 @@ export const AnswerCardView = memo(function AnswerCardView({
             reducedMotion || disabled ? undefined : { scale: 0.94 }
           }
           transition={{ type: 'spring', stiffness: 480, damping: 22 }}
-          className={`touch-manipulation-safe relative select-none overflow-hidden rounded-[5px] px-1 sm:px-1.5 py-1 sm:py-1.5 text-left transition-colors cursor-pointer disabled:cursor-default ${sizeClasses} ${surfaceClass} ${enhMeta.cssClass}`}
+          className={`relative select-none overflow-hidden rounded-[5px] px-1 sm:px-1.5 py-1 sm:py-1.5 text-left transition-colors cursor-pointer disabled:cursor-default ${sizeClasses} ${surfaceClass} ${enhMeta.cssClass}`}
         >
           {/* Specular card sheen overlay */}
           {!reducedMotion && (

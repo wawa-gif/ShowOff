@@ -32,26 +32,26 @@ export const StageHeader = memo(function StageHeader({
   return (
     <div
       data-tour="deck-pile"
-      className="flex flex-wrap items-stretch justify-between gap-2 sm:gap-3"
+      className="flex flex-wrap items-stretch justify-between gap-3"
     >
       {/* Holiday-Themed Scholar Rack */}
-      <div className="broadcast-panel relative flex flex-1 min-w-0 sm:min-w-[240px] flex-col overflow-hidden rounded-[8px]">
-        <div className="seasonal-trim-bar h-1 sm:h-1.5 w-full" aria-hidden="true" />
-        <div className="flex flex-1 flex-wrap items-center justify-between gap-2 sm:gap-3 px-2.5 py-2 sm:px-4 sm:py-2.5">
-          <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="broadcast-panel relative flex flex-1 min-w-[260px] flex-col overflow-hidden rounded-[8px]">
+        <div className="seasonal-trim-bar h-1.5 w-full" aria-hidden="true" />
+        <div className="flex flex-1 flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+          <div className="flex items-center gap-2">
             <SeasonalEmblem
               seasonId={seasonTheme.id}
-              className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0"
+              className="h-4 w-4 shrink-0"
             />
             <Sparkles
-              className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0"
+              className="h-4 w-4 shrink-0"
               style={{ color: seasonTheme.accentPrimary }}
             />
-            <span className="font-pixel text-xs sm:text-base font-bold tracking-wider uppercase text-[#F2E8D5]">
+            <span className="font-pixel text-sm sm:text-base font-bold tracking-wider uppercase text-[#F2E8D5]">
               Scholars ({run.scholars.length}/{maxScholars})
             </span>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-2">
             {Array.from({ length: maxScholars }).map((_, idx) => {
               const scholar = run.scholars[idx];
               if (scholar) {
@@ -86,10 +86,10 @@ export const StageHeader = memo(function StageHeader({
                 <div
                   key={idx}
                   title="Empty Scholar Slot — Hire Scholars in the Broadcast Store after clearing rounds"
-                  className="seasonal-slot-well flex h-11 w-9 sm:h-16 sm:w-12 xl:h-[72px] xl:w-[54px] flex-col items-center justify-center rounded-[5px] font-mono-num text-[10px] sm:text-xs font-semibold leading-tight"
+                  className="seasonal-slot-well flex h-14 w-11 sm:h-16 sm:w-12 xl:h-[72px] xl:w-[54px] flex-col items-center justify-center rounded-[5px] font-mono-num text-xs font-semibold leading-tight"
                 >
                   <span className="opacity-70">{idx + 1}</span>
-                  <span className="text-[10px] sm:text-[11px] opacity-65">
+                  <span className="text-[11px] opacity-65">
                     {seasonTheme.slotEmptyGlyph}
                   </span>
                 </div>
@@ -100,24 +100,24 @@ export const StageHeader = memo(function StageHeader({
       </div>
 
       {/* Holiday-Themed Items & Tactile Deck Stack */}
-      <div className="flex w-full sm:w-auto flex-wrap items-stretch gap-2 sm:gap-3">
-        <div className="broadcast-panel relative flex flex-1 sm:flex-initial flex-col overflow-hidden rounded-[8px]">
-          <div className="seasonal-trim-bar h-1 sm:h-1.5 w-full" aria-hidden="true" />
-          <div className="flex flex-1 items-center justify-between sm:justify-start gap-2 sm:gap-3 px-2.5 py-2 sm:px-4 sm:py-2.5">
-            <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex flex-wrap items-stretch gap-3">
+        <div className="broadcast-panel relative flex flex-col overflow-hidden rounded-[8px]">
+          <div className="seasonal-trim-bar h-1.5 w-full" aria-hidden="true" />
+          <div className="flex flex-1 items-center gap-3 px-4 py-2.5">
+            <div className="flex items-center gap-2">
               <SeasonalEmblem
                 seasonId={seasonTheme.id}
-                className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0"
+                className="h-4 w-4 shrink-0"
               />
               <BookOpen
-                className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0"
+                className="h-4 w-4 shrink-0"
                 style={{ color: seasonTheme.accentSecondary }}
               />
-              <span className="font-pixel text-xs sm:text-base font-bold tracking-wider uppercase text-[#F2E8D5]">
+              <span className="font-pixel text-sm sm:text-base font-bold tracking-wider uppercase text-[#F2E8D5]">
                 Items ({consumables.length}/{maxConsumables})
               </span>
             </div>
-            <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="flex items-center gap-2">
               {Array.from({ length: maxConsumables }).map((_, idx) => {
                 const item = consumables[idx];
                 if (item) {
@@ -137,9 +137,9 @@ export const StageHeader = memo(function StageHeader({
                   <div
                     key={idx}
                     title="Empty Item Slot — Buy single-use Items in the Broadcast Store"
-                    className="seasonal-slot-well flex h-11 w-9 sm:h-16 sm:w-12 xl:h-[72px] xl:w-[54px] flex-col items-center justify-center rounded-[5px] font-mono-num text-xs font-semibold"
+                    className="seasonal-slot-well flex h-14 w-11 sm:h-16 sm:w-12 xl:h-[72px] xl:w-[54px] flex-col items-center justify-center rounded-[5px] font-mono-num text-xs font-semibold"
                   >
-                    <span className="text-xs sm:text-sm opacity-75">
+                    <span className="text-sm opacity-75">
                       {seasonTheme.slotEmptyGlyph}
                     </span>
                   </div>
@@ -152,20 +152,20 @@ export const StageHeader = memo(function StageHeader({
         <button
           type="button"
           onClick={onInspectDeck}
-          className="broadcast-panel arcade-btn touch-manipulation-safe relative flex flex-col overflow-hidden rounded-[8px] text-left hover:border-[#F5C451] cursor-pointer"
+          className="broadcast-panel arcade-btn relative flex flex-col overflow-hidden rounded-[8px] text-left hover:border-[#F5C451] cursor-pointer"
         >
-          <div className="seasonal-trim-bar h-1 sm:h-1.5 w-full" aria-hidden="true" />
-          <div className="flex flex-1 items-center gap-2 sm:gap-3 px-2.5 py-2 sm:px-4 sm:py-2.5">
+          <div className="seasonal-trim-bar h-1.5 w-full" aria-hidden="true" />
+          <div className="flex flex-1 items-center gap-3 px-4 py-2.5">
             <DeckBackArt deckId={run.deckId} size="sm" />
             <div>
               <div
-                className="font-mono-num text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase"
+                className="font-mono-num text-[11px] font-semibold tracking-wider uppercase"
                 style={{ color: seasonTheme.badgeColor }}
               >
-                Deck
+                Deck Pile
               </div>
-              <div className="font-mono-num text-sm sm:text-lg font-bold text-[#F2E8D5]">
-                {run.drawPile.length}/{run.permanentDeck.length}
+              <div className="font-mono-num text-base sm:text-lg font-bold text-[#F2E8D5]">
+                {run.drawPile.length} / {run.permanentDeck.length}
               </div>
             </div>
           </div>

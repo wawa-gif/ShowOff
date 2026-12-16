@@ -154,7 +154,7 @@ export function App() {
       data-season={activeSeasonTheme.id}
       data-entity={entityActive ? 'active' : undefined}
       data-corruption={entityActive ? String(entityCorruption) : undefined}
-      className={`relative min-h-[100dvh] w-full overflow-x-clip text-[#F2E8D5] ${
+      className={`relative min-h-screen w-full text-[#F2E8D5] ${
         shaking ? 'screen-shake-active' : ''
       }`}
     >

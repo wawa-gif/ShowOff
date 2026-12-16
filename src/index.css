@@ -541,51 +541,6 @@
   animation: wildcard-hue 3.4s ease-in-out infinite;
 }
 
-/* Card Enhancement Treatments */
-.enh-foil {
-  background: linear-gradient(135deg, #E8EEF5 0%, #B8C7DC 45%, #F2F6FA 65%, #9DB0CA 100%);
-  border-color: #5A7394;
-}
-
-.enh-holographic {
-  background: linear-gradient(135deg, #F6E2FF 0%, #D9F7FF 35%, #FFE7CE 70%, #E7DCFF 100%);
-  border-color: #9B6DFF;
-}
-
-.enh-golden {
-  background: linear-gradient(150deg, #FFF3B0 0%, #F5C451 55%, #D99B16 100%);
-  border-color: #7D5406;
-}
-
-.enh-glass {
-  background: linear-gradient(145deg, rgba(226, 248, 255, 0.92) 0%, rgba(169, 226, 245, 0.85) 100%);
-  border-color: #55DDE0;
-  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.9), 0 6px 0 #18646E;
-}
-
-.enh-lucky {
-  background: linear-gradient(160deg, #E7FBEB 0%, #BDF2D2 50%, #F9F0C8 100%);
-  border-color: #2E8B5F;
-}
-
-.enh-reinforced {
-  border-width: 3px;
-  border-color: #4A5568;
-  box-shadow: inset 0 0 0 2px #CBD5E1, 0 6px 0 #1A202C;
-}
-
-.enh-echo {
-  box-shadow:
-    5px 5px 0 rgba(155, 109, 255, 0.45),
-    0 6px 0 #1B1410;
-}
-
-.enh-blank {
-  background: linear-gradient(170deg, #EDE7DC 0%, #D8CFC2 100%);
-  border-style: dashed;
-  border-color: #6B5B95;
-}
-
 /* Scholar Rarity Frames */
 .scholar-frame-common {
   background: linear-gradient(180deg, #27203A 0%, #191529 100%);
@@ -1242,6 +1197,155 @@
   border: 2px solid #F5C451;
   border-radius: 12px !important;
   box-shadow: inset 0 0 14px rgba(167, 139, 250, 0.22), 0 6px 0 #090317, 0 12px 22px rgba(4, 3, 10, 0.76);
+}
+
+/* Card Enhancement Material Treatments (placed after .cardset-* to override cleanly) */
+@keyframes enh-glint-sweep {
+  0% {
+    transform: translate3d(-150%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.78;
+  }
+  42% {
+    opacity: 0.72;
+  }
+  58%,
+  100% {
+    transform: translate3d(260%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes enh-prism-drift {
+  0%,
+  100% {
+    transform: translate3d(-24%, -16%, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(12%, 10%, 0) rotate(10deg);
+  }
+}
+
+@keyframes enh-echo-float {
+  0%,
+  100% {
+    transform: translate3d(5px, 4px, 0);
+    opacity: 0.46;
+  }
+  50% {
+    transform: translate3d(8px, 6px, 0);
+    opacity: 0.72;
+  }
+}
+
+@keyframes enh-twinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.enh-glint-bar {
+  animation: enh-glint-sweep 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.enh-prism-layer {
+  animation: enh-prism-drift 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.enh-echo-ghost {
+  animation: enh-echo-float 2.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.enh-twinkle-dot {
+  animation: enh-twinkle 2.1s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.enh-foil {
+  border-color: #7DD3FC;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 0 12px rgba(125, 211, 252, 0.42),
+    0 6px 0 #1E3A5F,
+    0 10px 20px rgba(56, 189, 248, 0.3);
+}
+
+.enh-holographic {
+  border-color: #C084FC;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 0 12px rgba(192, 132, 252, 0.38),
+    0 6px 0 #4C1D95,
+    0 10px 22px rgba(192, 132, 252, 0.42);
+}
+
+.enh-golden {
+  border-color: #F5C451;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 215, 0.95),
+    inset 0 0 14px rgba(245, 196, 81, 0.48),
+    0 6px 0 #784B04,
+    0 10px 22px rgba(245, 196, 81, 0.38);
+}
+
+.enh-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(224, 249, 255, 0.74) 0%,
+    rgba(154, 224, 248, 0.48) 52%,
+    rgba(235, 252, 255, 0.72) 100%
+  );
+  border-color: #67E8F9;
+  box-shadow:
+    inset 0 0 14px rgba(255, 255, 255, 0.9),
+    inset 0 1px 0 #FFFFFF,
+    0 6px 0 rgba(21, 116, 123, 0.82),
+    0 10px 20px rgba(103, 232, 249, 0.38);
+}
+
+.enh-lucky {
+  border-color: #34D399;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 12px rgba(250, 204, 21, 0.34),
+    0 6px 0 #065F46,
+    0 10px 20px rgba(52, 211, 153, 0.34);
+}
+
+.enh-reinforced {
+  border-width: 3px;
+  border-color: #CBD5E1;
+  box-shadow:
+    inset 0 0 0 2px #475569,
+    inset 0 0 14px rgba(15, 23, 42, 0.48),
+    0 6px 0 #1E293B,
+    0 12px 22px rgba(6, 5, 14, 0.72);
+}
+
+.enh-echo {
+  border-color: #A78BFA;
+  box-shadow:
+    inset 0 0 12px rgba(167, 139, 250, 0.42),
+    0 6px 0 #2E1065,
+    0 10px 22px rgba(139, 92, 246, 0.42);
+}
+
+.enh-blank {
+  border-style: dashed;
+  border-color: #A78BFA;
+  box-shadow:
+    inset 0 0 14px rgba(167, 139, 250, 0.3),
+    0 6px 0 #2E1F47,
+    0 10px 20px rgba(139, 92, 246, 0.25);
 }
 
 .cardset-selected-gold {

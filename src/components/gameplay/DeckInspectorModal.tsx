@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { SUIT_META, SuitIcon } from '@/components/common/SuitIcon';
 import { summarizeDeck } from '@/engine/deckEngine';
+import { ENHANCEMENT_META } from '@/theme/tokens';
 import type { ActiveRunState, AnswerCard } from '@/types/game';
 
 interface DeckInspectorModalProps {
@@ -25,20 +26,36 @@ function CardMiniGrid({ cards }: { cards: readonly AnswerCard[] }) {
 
   return (
     <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
-      {sorted.map((card) => (
-        <div
-          key={card.id}
-          className="flex items-center justify-between rounded-[3px] border border-[#35291E] bg-[#F2E8D5] px-2 py-1.5 text-[#171326]"
-        >
-          <div className="flex items-center gap-1">
-            <SuitIcon suit={card.suit} surface="light" className="h-3.5 w-3.5" />
-            <span className="font-card-serif text-sm font-bold">{card.value}</span>
+      {sorted.map((card) => {
+        const enhMeta = ENHANCEMENT_META[card.enhancement];
+        const hasEnh = card.enhancement !== 'none';
+        return (
+          <div
+            key={card.id}
+            title={
+              hasEnh ? `${enhMeta.label}: ${enhMeta.summary}` : undefined
+            }
+            className={`relative flex items-center justify-between overflow-hidden rounded-[3px] border border-[#35291E] bg-[#F2E8D5] px-2 py-1.5 text-[#171326] ${enhMeta.cssClass}`}
+          >
+            <div className="flex items-center gap-1">
+              <SuitIcon suit={card.suit} surface="light" className="h-3.5 w-3.5" />
+              <span className="font-card-serif text-sm font-bold">{card.value}</span>
+            </div>
+            <div className="flex flex-col items-end leading-none">
+              <span className="font-mono-num text-[10px] font-bold text-[#101521]">
+                +{card.points}
+              </span>
+              {hasEnh && (
+                <span
+                  className={`font-mono-num mt-0.5 rounded-[2px] px-1 py-[1px] text-[7px] font-bold uppercase ${enhMeta.badgeClass}`}
+                >
+                  {enhMeta.shortTag}
+                </span>
+              )}
+            </div>
           </div>
-          <span className="font-mono-num text-[10px] font-bold text-[#101521]">
-            +{card.points}
-          </span>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

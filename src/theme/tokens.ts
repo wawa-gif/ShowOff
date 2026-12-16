@@ -106,60 +106,75 @@ export const RARITY_THEMES: Record<
 
 export const ENHANCEMENT_META: Record<
   CardEnhancement,
-  { label: string; shortTag: string; summary: string; cssClass: string }
+  {
+    label: string;
+    shortTag: string;
+    summary: string;
+    cssClass: string;
+    badgeClass: string;
+  }
 > = {
   none: {
     label: 'Standard',
     shortTag: '',
     summary: 'Unmodified vintage flashcard stock.',
     cssClass: '',
+    badgeClass: '',
   },
   foil: {
     label: 'Foil',
     shortTag: 'FOIL',
     summary: 'Metallic reflective surface (+30 Knowledge Pts).',
     cssClass: 'enh-foil',
+    badgeClass: 'border border-[#7DD3FC] bg-[#0C2D48]/95 text-[#BAE6FD]',
   },
   holographic: {
     label: 'Holographic',
     shortTag: 'HOLO',
     summary: 'Animated prism reflection (+4 Mult).',
     cssClass: 'enh-holographic',
+    badgeClass: 'border border-[#D8B4FE] bg-[#2E1065]/95 text-[#F5D0FE]',
   },
   golden: {
     label: 'Golden',
     shortTag: 'GOLD',
     summary: 'Gilded stock that mints +$3 when played.',
     cssClass: 'enh-golden',
+    badgeClass: 'border border-[#FDE047] bg-[#451A03]/95 text-[#FEF08A]',
   },
   glass: {
     label: 'Glass',
     shortTag: 'GLASS',
     summary: 'Translucent x2 Mult lens with break risk.',
     cssClass: 'enh-glass',
+    badgeClass: 'border border-[#67E8F9] bg-[#083344]/90 text-[#CFFAFE]',
   },
   lucky: {
     label: 'Lucky',
     shortTag: 'LUCKY',
     summary: 'Star-flecked stock with bonus Knowledge/Cash odds.',
     cssClass: 'enh-lucky',
+    badgeClass: 'border border-[#6EE7B7] bg-[#064E3B]/95 text-[#A7F3D0]',
   },
   reinforced: {
     label: 'Reinforced',
     shortTag: 'STEEL',
     summary: 'Thick riveted metallic frame; immune to destruction.',
     cssClass: 'enh-reinforced',
+    badgeClass: 'border border-[#CBD5E1] bg-[#1E293B]/95 text-[#E2E8F0]',
   },
   echo: {
     label: 'Echo',
     shortTag: 'ECHO',
     summary: 'Ghost duplicate silhouette; retriggers card once.',
     cssClass: 'enh-echo',
+    badgeClass: 'border border-[#A78BFA] bg-[#1E1B4B]/95 text-[#DDD6FE]',
   },
   blank: {
     label: 'Blank',
     shortTag: 'BLANK',
     summary: 'Minimalist veil with shifting arcane symbols.',
     cssClass: 'enh-blank',
+    badgeClass: 'border border-[#C4B5FD] bg-[#1F1638]/95 text-[#EDE9FE]',
   },
 };

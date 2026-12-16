@@ -9,6 +9,7 @@ import {
 } from 'motion/react';
 import type React from 'react';
 import { memo, useCallback, useEffect, useRef } from 'react';
+import { CardEnhancementOverlay } from '@/components/cards/CardEnhancementOverlay';
 import { CardSetArtwork } from '@/components/cards/CardSetArtwork';
 import { SUIT_META, SuitIcon } from '@/components/common/SuitIcon';
 import { getCardEffectiveValue } from '@/engine/cardEngine';
@@ -107,7 +108,17 @@ export const AnswerCardView = memo(function AnswerCardView({
   const tiltX = useTransform(smoothY, [0, 1], [14, -14]);
   const sheenX = useTransform(smoothX, [0, 1], [0, 100]);
   const sheenY = useTransform(smoothY, [0, 1], [0, 100]);
-  const sheenGradient = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 42%, transparent 70%)`;
+  const sheenPalette =
+    card.enhancement === 'holographic'
+      ? { inner: 'rgba(244, 114, 182, 0.56)', mid: 'rgba(56, 189, 248, 0.34)' }
+      : card.enhancement === 'foil'
+        ? { inner: 'rgba(255, 255, 255, 0.68)', mid: 'rgba(186, 230, 253, 0.34)' }
+        : card.enhancement === 'golden'
+          ? { inner: 'rgba(255, 251, 210, 0.65)', mid: 'rgba(245, 196, 81, 0.36)' }
+          : card.enhancement === 'glass'
+            ? { inner: 'rgba(255, 255, 255, 0.72)', mid: 'rgba(165, 243, 252, 0.32)' }
+            : { inner: 'rgba(255, 255, 255, 0.42)', mid: 'rgba(255, 255, 255, 0.08)' };
+  const sheenGradient = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, ${sheenPalette.inner} 0%, ${sheenPalette.mid} 42%, transparent 72%)`;
 
   const cardRectRef = useRef<DOMRect | null>(null);
   const pointerRafRef = useRef<number | null>(null);
@@ -187,10 +198,16 @@ export const AnswerCardView = memo(function AnswerCardView({
         ? `${activeSurfaceClass} ${cardSet.selectedClass}`
         : activeSurfaceClass;
 
+  const isGlass =
+    card.enhancement === 'glass' && !isWildcard && !scoringActive;
+  const isEcho = card.enhancement === 'echo' && !isWildcard && !scoringActive;
+
   const useLightCardContrast =
-    !isWildcard && !scoringActive && activeDarkSurface;
+    !isWildcard && !scoringActive && !isGlass && activeDarkSurface;
   const suitSurface =
-    !isWildcard && !scoringActive && cardSet.id === 'polaroid_film'
+    !isWildcard &&
+    !scoringActive &&
+    (isGlass || cardSet.id === 'polaroid_film')
       ? 'light'
       : useLightCardContrast
         ? 'dark'
@@ -199,17 +216,23 @@ export const AnswerCardView = memo(function AnswerCardView({
     ? 'text-[#F5C451]'
     : scoringActive
       ? 'text-[#101521]'
-      : activeInkClass;
+      : isGlass
+        ? 'text-[#0A2540]'
+        : activeInkClass;
   const subLabelClass = isWildcard
     ? 'text-[#55DDE0]'
     : scoringActive
       ? 'text-[#475569]'
-      : activeSubInkClass;
+      : isGlass
+        ? 'text-[#0E5A70]'
+        : activeSubInkClass;
   const ruleClass = isWildcard
     ? 'border-[#9B6DFF]/55'
     : scoringActive
       ? 'border-[#55DDE0]/65'
-      : cardSet.ruleClass;
+      : isGlass
+        ? 'border-[#0891B2]/55'
+        : cardSet.ruleClass;
 
   return (
     <motion.div
@@ -294,15 +317,33 @@ export const AnswerCardView = memo(function AnswerCardView({
 
       {/* Idle breathing sway wrapper */}
       <div
-        className={
+        className={`relative ${
           idleSway && !reducedMotion && !scoringActive ? 'card-sway' : ''
-        }
+        }`}
         style={
           idleSway && !reducedMotion
             ? { animationDelay: `${(dealIndex % 5) * -0.65}s` }
             : undefined
         }
       >
+        {/* Spectral duplicate card silhouette behind Echo-enhanced cards */}
+        {isEcho && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 rounded-[5px] border-2 border-[#A78BFA]/80 bg-[#2E1065]/45 shadow-[0_0_16px_rgba(139,92,246,0.45)] ${
+              reducedMotion ? 'translate-x-1.5 translate-y-1.5 opacity-60' : 'enh-echo-ghost'
+            }`}
+          >
+            <div className="flex h-full w-full items-center justify-center opacity-55">
+              <span
+                className={`${cardSet.fontClass} text-2xl sm:text-[32px] font-bold text-[#DDD6FE]`}
+              >
+                {displayVal}
+              </span>
+            </div>
+          </div>
+        )}
+
         <motion.button
           type="button"
           title={tooltipText}
@@ -354,6 +395,15 @@ export const AnswerCardView = memo(function AnswerCardView({
             />
           )}
 
+          {/* Physical Enhancement Material Overlay (Foil, Holo, Gold, Glass, etc.) */}
+          {card.enhancement !== 'none' && !isWildcard && !scoringActive && (
+            <CardEnhancementOverlay
+              enhancement={card.enhancement}
+              isDarkSurface={useLightCardContrast}
+              reducedMotion={reducedMotion}
+            />
+          )}
+
           {/* Card inner double-rule frame */}
           {!cardSet.hideDefaultRules && (
             <>
@@ -384,7 +434,9 @@ export const AnswerCardView = memo(function AnswerCardView({
 
           {/* Enhancement Tag */}
           {card.enhancement !== 'none' && (
-            <span className="font-mono-num absolute bottom-1 left-1 z-10 rounded-[2px] bg-[#171326]/90 px-1 py-0.5 text-[7px] sm:text-[8px] font-bold tracking-wider uppercase text-[#F5C451]">
+            <span
+              className={`font-mono-num absolute bottom-1 left-1 z-20 rounded-[2px] px-1 py-0.5 text-[7px] sm:text-[8px] font-bold tracking-wider uppercase shadow-sm ${enhMeta.badgeClass}`}
+            >
               {enhMeta.shortTag}
             </span>
           )}

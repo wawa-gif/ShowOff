@@ -74,9 +74,9 @@ export const AnswerTray = memo(function AnswerTray({
 
   return (
     <div
-      className={`relative ${
-        hasEntityOrBoss ? 'mt-[128px] sm:mt-[164px] lg:mt-[182px]' : ''
-      }`}
+      className={`relative flex flex-1 flex-col ${
+        reducedMotion ? '' : 'transition-[margin] duration-300 ease-out'
+      } ${hasEntityOrBoss ? 'mt-[128px] sm:mt-[164px] lg:mt-[182px]' : ''}`}
     >
       {/* Layer 0: Dealer looming behind the casino playmat rail */}
       {entityAwakened ? (
@@ -97,7 +97,9 @@ export const AnswerTray = memo(function AnswerTray({
       {/* Layer 10: Casino Playmat sitting in front of the dealer */}
       <div
         data-tour="answer-mat"
-        className={`${playmat.railClass} relative z-10 flex flex-col rounded-[10px] p-2 sm:p-2.5 ${
+        className={`${playmat.railClass} relative z-10 flex flex-1 flex-col rounded-[10px] ${
+          hasEntityOrBoss ? 'p-2 sm:p-2.5' : 'p-2.5 sm:p-3'
+        } ${
           entityAwakened
             ? reducedMotion
               ? 'ring-2 ring-[#EF4444]/85 shadow-[0_0_28px_rgba(220,38,38,0.55)]'
@@ -133,12 +135,26 @@ export const AnswerTray = memo(function AnswerTray({
       />
 
       {/* Inlaid Gold Marquee Staging Strip */}
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 px-1 ${
+          hasEntityOrBoss ? 'mb-1.5' : 'mb-2'
+        }`}
+      >
         <div className="flex items-center gap-2.5">
-          <span className="font-mono-num text-[11px] font-bold tracking-wider uppercase text-[#F5C451]">
+          <span
+            className={`font-mono-num font-bold tracking-wider uppercase text-[#F5C451] ${
+              hasEntityOrBoss ? 'text-[11px]' : 'text-xs'
+            }`}
+          >
             Table Playmat:
           </span>
-          <span className="font-card-serif min-w-[100px] rounded-[4px] border-2 border-[#C89B3C]/70 bg-[#120A08] px-3 py-0.5 text-center text-base sm:text-lg font-bold tracking-[0.2em] text-[#F2E8D5]">
+          <span
+            className={`font-card-serif rounded-[4px] border-2 border-[#C89B3C]/70 bg-[#120A08] text-center font-bold tracking-[0.2em] text-[#F2E8D5] ${
+              hasEntityOrBoss
+                ? 'min-w-[100px] px-3 py-0.5 text-base sm:text-lg'
+                : 'min-w-[130px] px-4 py-1 text-lg sm:text-xl'
+            }`}
+          >
             {constructedText || '—'}
           </span>
         </div>
@@ -213,8 +229,10 @@ export const AnswerTray = memo(function AnswerTray({
 
       {/* Equipped Casino Baize Felt */}
       <div
-        className={`${playmat.feltClass} relative flex min-h-[96px] sm:min-h-[108px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[6px] px-3 ${
-          hasEntityOrBoss ? 'pt-3 pb-2.5' : 'py-2'
+        className={`${playmat.feltClass} relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[6px] ${
+          hasEntityOrBoss
+            ? 'min-h-[96px] sm:min-h-[108px] gap-1.5 px-3 pt-3 pb-2.5'
+            : 'min-h-[148px] lg:min-h-[176px] gap-2 px-4 py-3'
         }`}
       >
         {/* Subtle Gold-Leaf Casino Arc & Markings */}
@@ -294,17 +312,30 @@ export const AnswerTray = memo(function AnswerTray({
 
         {selectedCards.length === 0 ? (
           <div className="relative z-10 flex flex-col items-center gap-1.5 py-0.5">
-            <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
+            <div
+              className={`hidden sm:flex items-center ${
+                hasEntityOrBoss ? 'gap-1.5' : 'gap-2'
+              }`}
+              aria-hidden="true"
+            >
               {Array.from({ length: 5 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="casino-card-slot flex h-[48px] w-[36px] sm:h-[54px] sm:w-[40px] items-center justify-center rounded-[4px] font-mono-num text-[10px] font-bold text-[#F5C451]/45"
+                  className={`casino-card-slot flex items-center justify-center font-mono-num font-bold text-[#F5C451]/45 ${
+                    hasEntityOrBoss
+                      ? 'h-[48px] w-[36px] sm:h-[54px] sm:w-[40px] rounded-[4px] text-[10px]'
+                      : 'h-[68px] w-[50px] sm:h-[82px] sm:w-[60px] rounded-[5px] text-xs'
+                  }`}
                 >
                   {idx + 1}
                 </div>
               ))}
             </div>
-            <p className="text-center text-xs font-medium text-[#E4F5EC]/90">
+            <p
+              className={`text-center font-medium text-[#E4F5EC]/90 ${
+                hasEntityOrBoss ? 'text-xs' : 'text-sm'
+              }`}
+            >
               Deal cards from your hand onto the baize felt (or type letters/digits) to build your answer.
             </p>
           </div>
@@ -334,6 +365,7 @@ export const AnswerTray = memo(function AnswerTray({
                       card={card}
                       cardSetId={cardSetId}
                       compact
+                      spacious={!hasEntityOrBoss}
                       selected
                       fanRotate={tilt}
                       zIndex={index + 1}

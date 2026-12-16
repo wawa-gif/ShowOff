@@ -125,6 +125,7 @@ export function GameplayScreen({
   const corruptionLevel = run.corruptionLevel ?? 0;
   const isClockBoss = run.roundConfig.bossId === 'the_clock';
   const activeBoss = getBossById(run.roundConfig.bossId);
+  const dealerActive = Boolean(run.entityAwakened || activeBoss);
   const entityTimerMax = getEntityTimerSeconds(corruptionLevel);
   const activeTimerMax =
     run.entityAwakened && isClockBoss
@@ -441,7 +442,11 @@ export function GameplayScreen({
       />
 
       {/* Right Main Stage */}
-      <main className="flex flex-1 flex-col gap-2.5 min-w-0">
+      <main
+        className={`flex flex-1 flex-col min-w-0 ${
+          dealerActive ? 'gap-2.5' : 'gap-3.5'
+        }`}
+      >
         <StageHeader
           run={run}
           seasonTheme={seasonTheme}
@@ -483,6 +488,7 @@ export function GameplayScreen({
             corruptionLevel={corruptionLevel}
             activeBoss={activeBoss}
             clockActive={isClockBoss}
+            compactLayout={dealerActive}
             reducedMotion={settings.reducedMotion}
             onSkipQuestion={onSkipQuestion}
           />
@@ -538,6 +544,7 @@ export function GameplayScreen({
           playmatId={settings.equippedPlaymat}
           cardSetId={settings.equippedCardSet}
           disabled={phase !== 'playing'}
+          compactLayout={dealerActive}
           reducedMotion={settings.reducedMotion}
           entityAwakened={Boolean(run.entityAwakened)}
           corruptionLevel={corruptionLevel}

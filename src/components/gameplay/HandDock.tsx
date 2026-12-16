@@ -29,6 +29,7 @@ interface HandDockProps {
   playmatId: PlaymatId;
   cardSetId: CardSetId;
   disabled: boolean;
+  compactLayout?: boolean;
   reducedMotion: boolean;
   entityAwakened?: boolean;
   corruptionLevel?: number;
@@ -77,6 +78,7 @@ export const HandDock = memo(function HandDock({
   playmatId,
   cardSetId,
   disabled,
+  compactLayout = false,
   reducedMotion,
   entityAwakened = false,
   corruptionLevel = 0,
@@ -131,6 +133,7 @@ export const HandDock = memo(function HandDock({
               card={card}
               cardSetId={cardSetId}
               inHandFan
+              spacious={!compactLayout}
               fanRotate={fanRotate}
               fanY={fanY}
               zIndex={isSelected ? 22 + localIdx : localIdx + 1}
@@ -144,7 +147,9 @@ export const HandDock = memo(function HandDock({
               className={`${
                 mobileRow
                   ? ''
-                  : 'first:ml-0 sm:-ml-[15px] lg:-ml-[11px]'
+                  : compactLayout
+                    ? 'first:ml-0 sm:-ml-[15px] lg:-ml-[11px]'
+                    : 'first:ml-0 sm:-ml-[16px] lg:-ml-[22px] xl:-ml-[14px] 2xl:-ml-[8px]'
               } ${
                 entityAwakened && corruptionLevel >= 4 && globalIdx % 3 === 0
                   ? 'corrupt-card-taint'
@@ -159,7 +164,11 @@ export const HandDock = memo(function HandDock({
   };
 
   return (
-    <div className={`${playmat.railClass} relative rounded-[10px] p-2 sm:p-2.5`}>
+    <div
+      className={`${playmat.railClass} relative rounded-[10px] ${
+        compactLayout ? 'p-2 sm:p-2.5' : 'p-2.5 sm:p-3.5'
+      }`}
+    >
       {entityAwakened && corruptionLevel >= 2 && (
         <SymbioteHandTendrils
           corruptionLevel={corruptionLevel}
@@ -167,10 +176,18 @@ export const HandDock = memo(function HandDock({
         />
       )}
       {/* Sort, Customize Playmat/Cards & Deck Controls */}
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-0.5">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 px-0.5 ${
+          compactLayout ? 'mb-1.5' : 'mb-2'
+        }`}
+      >
         <div className="flex items-center gap-1.5">
           <ArrowDownAZ className="h-4 w-4 text-[#F5C451]" />
-          <span className="font-mono-num text-xs font-semibold uppercase tracking-wider text-[#F2E8D5]">
+          <span
+            className={`font-mono-num font-semibold uppercase tracking-wider text-[#F2E8D5] ${
+              compactLayout ? 'text-xs' : 'text-xs sm:text-sm'
+            }`}
+          >
             Sort:
           </span>
           {SORT_OPTIONS.map((opt) => (
@@ -178,7 +195,9 @@ export const HandDock = memo(function HandDock({
               key={opt.mode}
               type="button"
               onClick={() => onChangeSort(opt.mode)}
-              className={`rounded-[3px] border px-2 py-0.5 font-mono-num text-xs font-semibold transition-colors cursor-pointer ${
+              className={`rounded-[3px] border font-mono-num font-semibold transition-colors cursor-pointer ${
+                compactLayout ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs sm:text-sm'
+              } ${
                 sortMode === opt.mode
                   ? 'border-[#F5C451] bg-[#F5C451] text-[#171326]'
                   : 'border-[#C89B3C]/45 bg-[#120A08]/85 text-[#F2E8D5] hover:border-[#F5C451]'
@@ -189,25 +208,33 @@ export const HandDock = memo(function HandDock({
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <span className="hidden xl:inline font-mono-num text-[11px] text-[#F2E8D5]/70 mr-1">
+        <div className={`flex items-center ${compactLayout ? 'gap-1.5' : 'gap-2'}`}>
+          <span
+            className={`hidden xl:inline font-mono-num text-[#F2E8D5]/70 mr-1 ${
+              compactLayout ? 'text-[11px]' : 'text-xs'
+            }`}
+          >
             Keys: A–Z / 0–9 • Backspace • Enter • Esc
           </span>
           <button
             type="button"
             onClick={onOpenWardrobe}
             title={`Customize Playmat & Card Set (${playmat.name})`}
-            className="flex items-center gap-1.5 rounded-[3px] border border-[#C89B3C]/65 bg-[#120A08]/90 px-2.5 py-1 font-mono-num text-xs font-semibold text-[#F5C451] hover:border-[#F5C451] cursor-pointer"
+            className={`flex items-center gap-1.5 rounded-[3px] border border-[#C89B3C]/65 bg-[#120A08]/90 font-mono-num font-semibold text-[#F5C451] hover:border-[#F5C451] cursor-pointer ${
+              compactLayout ? 'px-2.5 py-1 text-xs' : 'px-3 py-1 text-xs sm:text-sm'
+            }`}
           >
-            <Palette className="h-3.5 w-3.5" />
+            <Palette className={compactLayout ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
             <span>Style</span>
           </button>
           <button
             type="button"
             onClick={onInspectDeck}
-            className="flex items-center gap-1.5 rounded-[3px] border border-[#C89B3C]/65 bg-[#120A08]/90 px-2.5 py-1 font-mono-num text-xs font-semibold text-[#55DDE0] hover:border-[#55DDE0] cursor-pointer"
+            className={`flex items-center gap-1.5 rounded-[3px] border border-[#C89B3C]/65 bg-[#120A08]/90 font-mono-num font-semibold text-[#55DDE0] hover:border-[#55DDE0] cursor-pointer ${
+              compactLayout ? 'px-2.5 py-1 text-xs' : 'px-3 py-1 text-xs sm:text-sm'
+            }`}
           >
-            <Layers className="h-3.5 w-3.5" />
+            <Layers className={compactLayout ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
             View Deck
           </button>
         </div>
@@ -216,7 +243,11 @@ export const HandDock = memo(function HandDock({
       {/* Customizable Held-Hand Casino Playmat */}
       <div
         data-tour="hand-fan"
-        className={`${playmat.feltClass} relative flex min-h-[132px] sm:min-h-[140px] items-end justify-center overflow-x-clip overflow-y-visible rounded-[6px] px-1 pt-4 pb-4 sm:px-3 sm:pt-4 sm:pb-4`}
+        className={`${playmat.feltClass} relative flex items-end justify-center overflow-x-clip overflow-y-visible rounded-[6px] ${
+          compactLayout
+            ? 'min-h-[132px] sm:min-h-[140px] px-1 pt-4 pb-4 sm:px-3 sm:pt-4 sm:pb-4'
+            : 'min-h-[164px] sm:min-h-[184px] xl:min-h-[208px] px-1 pt-5 pb-5 sm:px-4 sm:pt-5 sm:pb-5'
+        }`}
       >
         {/* Subtle Gold-Leaf Hand Zone Arc */}
         <svg
@@ -259,14 +290,18 @@ export const HandDock = memo(function HandDock({
       {/* Action Buttons Row */}
       <div
         data-tour="action-buttons"
-        className="mt-2 flex flex-wrap items-center justify-between gap-2 pt-0.5"
+        className={`flex flex-wrap items-center justify-between gap-2 pt-0.5 ${
+          compactLayout ? 'mt-2' : 'mt-2.5'
+        }`}
       >
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             disabled={!canSubmit}
             onClick={onSubmitAnswer}
-            className="arcade-btn flex items-center gap-2 rounded-[4px] border-2 border-[#65D6A6] bg-[#65D6A6] px-5 sm:px-6 py-2 font-pixel text-sm sm:text-base font-bold tracking-wider uppercase text-[#0E291F] shadow-[0_4px_0_#246B4F] hover:brightness-105 disabled:opacity-40 disabled:shadow-none cursor-pointer disabled:cursor-not-allowed"
+            className={`arcade-btn flex items-center gap-2 rounded-[4px] border-2 border-[#65D6A6] bg-[#65D6A6] font-pixel text-sm sm:text-base font-bold tracking-wider uppercase text-[#0E291F] shadow-[0_4px_0_#246B4F] hover:brightness-105 disabled:opacity-40 disabled:shadow-none cursor-pointer disabled:cursor-not-allowed ${
+              compactLayout ? 'px-5 sm:px-6 py-2' : 'px-6 sm:px-7 py-2.5'
+            }`}
           >
             <Play className="h-4 w-4 fill-current" />
             Play Answer ({selectedCardIds.length})
@@ -281,7 +316,9 @@ export const HandDock = memo(function HandDock({
                 ? `Select at most ${maxDiscard} cards to discard`
                 : 'Discard selected cards and draw replacements'
             }
-            className="arcade-btn flex items-center gap-1.5 rounded-[4px] border-2 border-[#EF6461] bg-[#2D1016] px-3.5 py-2 font-pixel text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F2E8D5] hover:bg-[#4A1721] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+            className={`arcade-btn flex items-center gap-1.5 rounded-[4px] border-2 border-[#EF6461] bg-[#2D1016] font-pixel text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F2E8D5] hover:bg-[#4A1721] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed ${
+              compactLayout ? 'px-3.5 py-2' : 'px-4 py-2.5'
+            }`}
           >
             <Trash2 className="h-4 w-4 text-[#EF6461]" />
             Discard
@@ -294,7 +331,9 @@ export const HandDock = memo(function HandDock({
             type="button"
             disabled={disabled || selectedCardIds.length === 0}
             onClick={onClear}
-            className="arcade-btn flex items-center gap-1.5 rounded-[4px] border border-[#C89B3C]/60 bg-[#120A08] px-3 py-2 font-mono-num text-xs sm:text-sm font-semibold text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+            className={`arcade-btn flex items-center gap-1.5 rounded-[4px] border border-[#C89B3C]/60 bg-[#120A08] font-mono-num text-xs sm:text-sm font-semibold text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed ${
+              compactLayout ? 'px-3 py-2' : 'px-4 py-2.5'
+            }`}
           >
             <Eraser className="h-4 w-4" />
             Clear
@@ -305,7 +344,9 @@ export const HandDock = memo(function HandDock({
           type="button"
           disabled={disabled || skipsRemaining <= 0}
           onClick={onSkipQuestion}
-          className="arcade-btn flex items-center gap-1.5 rounded-[4px] border border-[#F5C451]/70 bg-[#1F120E] px-3.5 py-2 font-pixel text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F5C451] hover:border-[#F5C451] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+          className={`arcade-btn flex items-center gap-1.5 rounded-[4px] border border-[#F5C451]/70 bg-[#1F120E] font-pixel text-xs sm:text-sm font-bold tracking-wider uppercase text-[#F5C451] hover:border-[#F5C451] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed ${
+            compactLayout ? 'px-3.5 py-2' : 'px-4 py-2.5'
+          }`}
         >
           <RotateCcw className="h-4 w-4" />
           Skip Question ({skipsRemaining})

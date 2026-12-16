@@ -56,9 +56,9 @@ export const BossPlaymatWrap = memo(function BossPlaymatWrap({
       />
 
       {/* Top-Center Looming Front-Facing Pixel-Art Boss Dealer */}
-      <div className="absolute -top-10 sm:-top-12 left-1/2 -translate-x-1/2 flex items-center justify-center">
+      <div className="absolute -top-[100px] sm:-top-[126px] left-1/2 -translate-x-1/2 flex items-center justify-center">
         <div
-          className="absolute h-20 w-24 sm:h-24 sm:w-28 rounded-full opacity-55 blur-md"
+          className="absolute h-32 w-40 sm:h-40 sm:w-48 rounded-full opacity-60 blur-md"
           style={{
             background: `radial-gradient(circle, ${theme.accentHex}88 0%, rgba(10,6,18,0) 72%)`,
           }}
@@ -68,7 +68,7 @@ export const BossPlaymatWrap = memo(function BossPlaymatWrap({
           alt=""
           aria-hidden="true"
           draggable={false}
-          className={`pixel-sprite relative h-[76px] w-[76px] sm:h-[94px] sm:w-[94px] object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.92)] ${
+          className={`pixel-sprite relative h-[144px] w-[144px] sm:h-[180px] sm:w-[180px] object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.94)] ${
             reducedMotion ? '' : 'boss-sprite-float'
           }`}
         />

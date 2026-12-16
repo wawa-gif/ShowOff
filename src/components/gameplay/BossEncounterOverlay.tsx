@@ -42,10 +42,10 @@ export function BossEncounterOverlay({
         <div className="seasonal-trim-bar h-2 w-full" aria-hidden="true" />
         <div className="space-y-4 p-6 text-center">
           <div
-            className="relative mx-auto flex h-36 w-36 items-center justify-center rounded-full border-2 bg-[#140E24] shadow-[0_0_28px_rgba(0,0,0,0.75)]"
+            className="relative mx-auto flex h-44 w-44 items-center justify-center rounded-full border-2 bg-[#140E24] shadow-[0_0_32px_rgba(0,0,0,0.8)]"
             style={{
               borderColor: theme.accentHex,
-              backgroundImage: `radial-gradient(circle, ${theme.accentHex}26 0%, #140E24 72%)`,
+              backgroundImage: `radial-gradient(circle, ${theme.accentHex}2A 0%, #140E24 72%)`,
             }}
           >
             <BossSprite

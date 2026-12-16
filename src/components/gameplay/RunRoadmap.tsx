@@ -140,7 +140,7 @@ export const RunRoadmap = memo(function RunRoadmap({
                       bossId={anteBoss.id}
                       size="xs"
                       animated={false}
-                      className="h-4 w-4"
+                      className="h-6 w-6"
                     />
                   ) : null}
                   <div className="min-w-0 leading-tight">
@@ -215,7 +215,7 @@ export const RunRoadmap = memo(function RunRoadmap({
               style={{ borderColor: bossTheme.accentHex }}
             >
               <div
-                className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[6px] border bg-[#0A0613]"
+                className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[6px] border bg-[#0A0613]"
                 style={{ borderColor: `${bossTheme.accentHex}88` }}
               >
                 <BossSprite

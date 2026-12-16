@@ -420,7 +420,7 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
                     bossId={upcomingBoss.id}
                     size="xs"
                     animated={false}
-                    className="h-4 w-4"
+                    className="h-6 w-6"
                   />
                   <span className="truncate">
                     Ante {run.ante} Boss: {upcomingBoss.name}

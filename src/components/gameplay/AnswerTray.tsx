@@ -68,14 +68,21 @@ export const AnswerTray = memo(function AnswerTray({
   const playmat = getPlaymat(playmatId);
   const bossTheme = activeBoss ? getBossVisualTheme(activeBoss.id) : null;
 
+  const hasEntityOrBoss = Boolean(entityAwakened || activeBoss);
+  const proctorUrgent = entitySecondsLeft <= 10 || corruptionLevel >= 4;
+
   return (
     <div
       data-tour="answer-mat"
-      className={`${playmat.railClass} relative flex flex-1 flex-col rounded-[10px] p-2.5 sm:p-3 ${
+      className={`${playmat.railClass} relative flex flex-col rounded-[10px] p-2 sm:p-2.5 ${
+        hasEntityOrBoss ? 'mt-[96px] sm:mt-[122px]' : ''
+      } ${
         entityAwakened
           ? reducedMotion
-            ? 'ring-2 ring-[#EF4444]/85 shadow-[0_0_28px_rgba(220,38,38,0.55)]'
-            : 'symbiote-mat-ring ring-2 ring-[#EF4444]/85'
+            ? proctorUrgent
+              ? 'ring-2 ring-[#EF4444]/90 shadow-[0_0_28px_rgba(220,38,38,0.55)]'
+              : 'ring-2 ring-[#904878]/90 shadow-[0_0_26px_rgba(104,44,104,0.55)]'
+            : 'symbiote-mat-ring ring-2 ring-[#904878]/90'
           : ''
       }`}
     >
@@ -112,12 +119,12 @@ export const AnswerTray = memo(function AnswerTray({
       />
 
       {/* Inlaid Gold Marquee Staging Strip */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2.5">
-          <span className="font-mono-num text-xs font-bold tracking-wider uppercase text-[#F5C451]">
+          <span className="font-mono-num text-[11px] font-bold tracking-wider uppercase text-[#F5C451]">
             Table Playmat:
           </span>
-          <span className="font-card-serif min-w-[130px] rounded-[4px] border-2 border-[#C89B3C]/70 bg-[#120A08] px-4 py-1 text-center text-lg sm:text-xl font-bold tracking-[0.2em] text-[#F2E8D5]">
+          <span className="font-card-serif min-w-[100px] rounded-[4px] border-2 border-[#C89B3C]/70 bg-[#120A08] px-3 py-0.5 text-center text-base sm:text-lg font-bold tracking-[0.2em] text-[#F2E8D5]">
             {constructedText || '—'}
           </span>
         </div>
@@ -192,8 +199,8 @@ export const AnswerTray = memo(function AnswerTray({
 
       {/* Equipped Casino Baize Felt */}
       <div
-        className={`${playmat.feltClass} relative flex flex-1 min-h-[136px] lg:min-h-[156px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[6px] px-4 ${
-          entityAwakened || activeBoss ? 'pt-10 sm:pt-12 pb-4' : 'py-3'
+        className={`${playmat.feltClass} relative flex min-h-[96px] sm:min-h-[108px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[6px] px-3 ${
+          hasEntityOrBoss ? 'pt-8 sm:pt-10 pb-2.5' : 'py-2'
         }`}
       >
         {/* Subtle Gold-Leaf Casino Arc & Markings */}
@@ -272,18 +279,18 @@ export const AnswerTray = memo(function AnswerTray({
         )}
 
         {selectedCards.length === 0 ? (
-          <div className="relative z-10 flex flex-col items-center gap-2 py-1">
-            <div className="hidden sm:flex items-center gap-2" aria-hidden="true">
+          <div className="relative z-10 flex flex-col items-center gap-1.5 py-0.5">
+            <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
               {Array.from({ length: 5 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="casino-card-slot flex h-[66px] w-[48px] sm:h-[78px] sm:w-[56px] items-center justify-center rounded-[5px] font-mono-num text-xs font-bold text-[#F5C451]/45"
+                  className="casino-card-slot flex h-[48px] w-[36px] sm:h-[54px] sm:w-[40px] items-center justify-center rounded-[4px] font-mono-num text-[10px] font-bold text-[#F5C451]/45"
                 >
                   {idx + 1}
                 </div>
               ))}
             </div>
-            <p className="text-center text-sm font-medium text-[#E4F5EC]/90">
+            <p className="text-center text-xs font-medium text-[#E4F5EC]/90">
               Deal cards from your hand onto the baize felt (or type letters/digits) to build your answer.
             </p>
           </div>

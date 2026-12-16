@@ -441,7 +441,7 @@ export function GameplayScreen({
       />
 
       {/* Right Main Stage */}
-      <main className="flex flex-1 flex-col gap-3.5 min-w-0">
+      <main className="flex flex-1 flex-col gap-2.5 min-w-0">
         <StageHeader
           run={run}
           seasonTheme={seasonTheme}

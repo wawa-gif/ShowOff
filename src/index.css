@@ -200,11 +200,15 @@
     --season-progress-gradient: linear-gradient(90deg, #55DDE0, #93C5FD, #9B6DFF);
   }
 
+  html,
   body {
     font-family: var(--font-sans);
     background-color: var(--color-navy);
     color: var(--color-ivory);
     overflow-x: hidden;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -231,6 +235,27 @@
 .font-mono-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.touch-manipulation-safe {
+  touch-action: manipulation;
+}
+
+.safe-pb {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.safe-pt {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+.mobile-scroll-x {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.mobile-scroll-x::-webkit-scrollbar {
+  display: none;
 }
 
 /* Handcrafted broadcast studio chassis & screens (adapts dynamically to active holiday/season) */

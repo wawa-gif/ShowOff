@@ -69,7 +69,7 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
   const upcomingBoss = !activeBoss ? getBossById(run.anteBossId) : null;
 
   return (
-    <aside className="broadcast-panel flex flex-col justify-between overflow-hidden rounded-[8px] lg:w-[320px] xl:w-[356px] lg:shrink-0">
+    <aside className="broadcast-panel hidden lg:flex flex-col justify-between overflow-hidden rounded-[8px] lg:w-[320px] xl:w-[356px] lg:shrink-0">
       {/* Festive Holiday / Season Garland Strip */}
       <SeasonalGarlandBar
         seasonTheme={seasonTheme}

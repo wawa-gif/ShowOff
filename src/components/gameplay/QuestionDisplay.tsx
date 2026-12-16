@@ -120,14 +120,14 @@ export const QuestionDisplay = memo(function QuestionDisplay({
           />
         )}
         <section
-          className={`vegas-slot-chassis relative h-full overflow-hidden rounded-[10px] p-3 sm:p-3.5 ${
+          className={`vegas-slot-chassis relative h-full overflow-hidden rounded-[10px] p-2 sm:p-3.5 ${
             entityAwakened && corruptionLevel >= 1
               ? 'ring-2 ring-[#EF4444]/70'
               : ''
           }`}
         >
         {/* Arched Marquee Crown Plate */}
-        <div className="vegas-slot-crown mb-2 flex items-center justify-between gap-2 rounded-[5px] px-3.5 py-1.5">
+        <div className="vegas-slot-crown mb-1.5 sm:mb-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 rounded-[5px] px-2.5 sm:px-3.5 py-1 sm:py-1.5">
           <div className="flex items-center gap-2">
             <div className="hidden sm:flex items-center gap-1" aria-hidden="true">
               {CROWN_BULBS.slice(0, 4).map((i) => (
@@ -142,16 +142,19 @@ export const QuestionDisplay = memo(function QuestionDisplay({
                 />
               ))}
             </div>
-            <span className="font-marquee text-base sm:text-lg xl:text-xl tracking-widest uppercase text-[#F5C451] drop-shadow-[0_1px_1px_#000]">
+            <span className="sm:hidden font-marquee text-sm tracking-wider uppercase text-[#F5C451] drop-shadow-[0_1px_1px_#000]">
+              ★ SHOWOFF 777 ★
+            </span>
+            <span className="hidden sm:inline font-marquee text-base sm:text-lg xl:text-xl tracking-widest uppercase text-[#F5C451] drop-shadow-[0_1px_1px_#000]">
               ★ SHOWOFF 777 CASINO TRIVIA ★
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             {activeBoss && bossTheme && (
               <span
                 title={activeBoss.description}
-                className="hidden sm:inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase"
+                className="inline-flex items-center gap-1 rounded-[3px] border px-1.5 sm:px-2 py-0.5 font-mono-num text-[9px] sm:text-[10px] font-bold uppercase"
                 style={{
                   borderColor: `${bossTheme.accentHex}99`,
                   backgroundColor: `${bossTheme.accentHex}22`,
@@ -159,7 +162,10 @@ export const QuestionDisplay = memo(function QuestionDisplay({
                 }}
               >
                 <ShieldAlert className="h-3 w-3" />
-                {activeBoss.name}: {bossTheme.badgeText}
+                <span className="sm:hidden">{bossTheme.badgeText}</span>
+                <span className="hidden sm:inline">
+                  {activeBoss.name}: {bossTheme.badgeText}
+                </span>
               </span>
             )}
             {showCountdown && (
@@ -236,22 +242,22 @@ export const QuestionDisplay = memo(function QuestionDisplay({
             className="pointer-events-none absolute inset-x-1 top-1/2 z-10 h-[1px] -translate-y-1/2 bg-[#EF6461]/25"
           />
 
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-3 gap-1 sm:gap-1.5">
             {/* Reel 1: Category */}
-            <div className="vegas-drum-reel overflow-hidden rounded-[3px] px-3 py-2 text-center">
+            <div className="vegas-drum-reel overflow-hidden rounded-[3px] px-1.5 py-1.5 sm:px-3 sm:py-2 text-center">
               <motion.div
                 key={`r1_${question.id}`}
                 initial={reducedMotion ? false : { y: -26, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 360, damping: 21 }}
-                className="truncate font-card-serif text-xs sm:text-sm xl:text-base font-bold uppercase tracking-wide text-[#1D1510]"
+                className="truncate font-card-serif text-[11px] sm:text-sm xl:text-base font-bold uppercase tracking-wide text-[#1D1510]"
               >
                 {question.category}
               </motion.div>
             </div>
 
             {/* Reel 2: Difficulty & Base Jackpot */}
-            <div className="vegas-drum-reel overflow-hidden rounded-[3px] px-3 py-2 text-center">
+            <div className="vegas-drum-reel overflow-hidden rounded-[3px] px-1.5 py-1.5 sm:px-3 sm:py-2 text-center">
               <motion.div
                 key={`r2_${question.id}`}
                 initial={reducedMotion ? false : { y: -26, opacity: 0 }}
@@ -262,14 +268,14 @@ export const QuestionDisplay = memo(function QuestionDisplay({
                   damping: 21,
                   delay: reducedMotion ? 0 : 0.07,
                 }}
-                className={`truncate font-mono-num text-xs sm:text-sm xl:text-base font-extrabold uppercase ${diffStyle.ink}`}
+                className={`truncate font-mono-num text-[11px] sm:text-sm xl:text-base font-extrabold uppercase ${diffStyle.ink}`}
               >
                 {diffStyle.stars} {diffStyle.label} +{question.basePoints}
               </motion.div>
             </div>
 
             {/* Reel 3: Question Index & Format */}
-            <div className="vegas-drum-reel overflow-hidden rounded-[3px] px-3 py-2 text-center">
+            <div className="vegas-drum-reel overflow-hidden rounded-[3px] px-1.5 py-1.5 sm:px-3 sm:py-2 text-center">
               <motion.div
                 key={`r3_${question.id}`}
                 initial={reducedMotion ? false : { y: -26, opacity: 0 }}
@@ -280,9 +286,9 @@ export const QuestionDisplay = memo(function QuestionDisplay({
                   damping: 21,
                   delay: reducedMotion ? 0 : 0.14,
                 }}
-                className="truncate font-mono-num text-xs sm:text-sm xl:text-base font-extrabold uppercase text-[#2A1B52]"
+                className="truncate font-mono-num text-[11px] sm:text-sm xl:text-base font-extrabold uppercase text-[#2A1B52]"
               >
-                777 · Q-{String(questionNumber).padStart(2, '0')} ·{' '}
+                Q-{String(questionNumber).padStart(2, '0')} ·{' '}
                 {question.type === 'numerical' || question.type === 'math'
                   ? 'NUM'
                   : 'LTR'}
@@ -292,7 +298,7 @@ export const QuestionDisplay = memo(function QuestionDisplay({
         </div>
 
         {/* Illuminated Jackpot Prompt Glass Display */}
-        <div className="vegas-led-screen relative overflow-hidden rounded-[5px] px-5 py-3.5 sm:px-7 sm:py-4 text-center">
+        <div className="vegas-led-screen relative overflow-hidden rounded-[5px] px-3.5 py-2.5 sm:px-7 sm:py-4 text-center">
           {entityAwakened && corruptionLevel >= 2 && !reducedMotion && (
             <div
               aria-hidden="true"
@@ -315,7 +321,7 @@ export const QuestionDisplay = memo(function QuestionDisplay({
               duration: reducedMotion ? 0 : 0.22,
               delay: reducedMotion ? 0 : 0.12,
             }}
-            className={`relative z-10 mx-auto max-w-4xl text-lg sm:text-xl xl:text-2xl font-bold leading-snug text-[#F2E8D5] ${
+            className={`relative z-10 mx-auto max-w-4xl text-base sm:text-xl xl:text-2xl font-bold leading-snug text-[#F2E8D5] ${
               activeCorruption >= 1 ? 'corrupt-text-chromatic' : ''
             }`}
           >

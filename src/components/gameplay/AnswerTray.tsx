@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
 import {
   DealerEntity,
@@ -54,13 +54,37 @@ export const AnswerTray = memo(function AnswerTray({
   onMoveCard,
 }: AnswerTrayProps) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [finePointer, setFinePointer] = useState(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return true;
+    }
+    return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  });
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      typeof window.matchMedia !== 'function'
+    ) {
+      return;
+    }
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const onChange = () => setFinePointer(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const constructedText = constructAnswerString(selectedCards);
   const playmat = getPlaymat(playmatId);
 
   return (
     <div
       data-tour="answer-mat"
-      className={`${playmat.railClass} relative flex flex-1 flex-col rounded-[10px] p-2.5 sm:p-3 ${
+      className={`${playmat.railClass} relative flex flex-1 flex-col rounded-[10px] p-2 sm:p-3 ${
         entityAwakened
           ? reducedMotion
             ? 'ring-2 ring-[#EF4444]/85 shadow-[0_0_28px_rgba(220,38,38,0.55)]'
@@ -94,12 +118,12 @@ export const AnswerTray = memo(function AnswerTray({
       />
 
       {/* Inlaid Gold Marquee Staging Strip */}
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-2.5">
-          <span className="font-mono-num text-xs font-bold tracking-wider uppercase text-[#F5C451]">
-            Table Playmat:
+      <div className="mb-1.5 sm:mb-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 px-0.5 sm:px-1">
+        <div className="flex items-center gap-2">
+          <span className="font-mono-num text-[11px] sm:text-xs font-bold tracking-wider uppercase text-[#F5C451]">
+            Playmat:
           </span>
-          <span className="font-card-serif min-w-[130px] rounded-[4px] border-2 border-[#C89B3C]/70 bg-[#120A08] px-4 py-1 text-center text-lg sm:text-xl font-bold tracking-[0.2em] text-[#F2E8D5]">
+          <span className="font-card-serif min-w-[96px] sm:min-w-[130px] rounded-[4px] border-2 border-[#C89B3C]/70 bg-[#120A08] px-3 sm:px-4 py-0.5 sm:py-1 text-center text-base sm:text-xl font-bold tracking-[0.16em] sm:tracking-[0.2em] text-[#F2E8D5]">
             {constructedText || '—'}
           </span>
         </div>
@@ -174,8 +198,8 @@ export const AnswerTray = memo(function AnswerTray({
 
       {/* Equipped Casino Baize Felt */}
       <div
-        className={`${playmat.feltClass} relative flex flex-1 min-h-[136px] lg:min-h-[156px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[6px] px-4 ${
-          entityAwakened ? 'pt-7 pb-4' : 'py-3'
+        className={`${playmat.feltClass} relative flex flex-1 min-h-[116px] sm:min-h-[136px] lg:min-h-[156px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[6px] px-2.5 sm:px-4 ${
+          entityAwakened ? 'pt-7 pb-3 sm:pb-4' : 'py-2.5 sm:py-3'
         }`}
       >
         {/* Subtle Gold-Leaf Casino Arc & Markings */}
@@ -272,7 +296,7 @@ export const AnswerTray = memo(function AnswerTray({
                       hoverIndex={index}
                       idleSway={!reducedMotion}
                       reducedMotion={reducedMotion}
-                      draggable
+                      draggable={finePointer}
                       onDragStart={() => setDragIndex(index)}
                       onDragOver={(e) => e.preventDefault()}
                       onDrop={() => {
@@ -290,26 +314,26 @@ export const AnswerTray = memo(function AnswerTray({
                         disabled={index === 0}
                         onClick={() => onMoveCard(index, index - 1)}
                         aria-label="Move card left"
-                        className="rounded-[3px] border border-[#C89B3C]/60 bg-[#120A08] p-0.5 text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                        className="touch-manipulation-safe rounded-[3px] border border-[#C89B3C]/60 bg-[#120A08] p-1.5 sm:p-1 text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                       >
-                        <ArrowLeft className="h-3 w-3" />
+                        <ArrowLeft className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                       </button>
                       <button
                         type="button"
                         onClick={() => onRemoveCard(card.id)}
                         aria-label="Remove card"
-                        className="rounded-[3px] border border-[#C89B3C]/60 bg-[#120A08] p-0.5 text-[#EF6461] hover:border-[#EF6461] cursor-pointer"
+                        className="touch-manipulation-safe rounded-[3px] border border-[#C89B3C]/60 bg-[#120A08] p-1.5 sm:p-1 text-[#EF6461] hover:border-[#EF6461] cursor-pointer"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                       </button>
                       <button
                         type="button"
                         disabled={index === selectedCards.length - 1}
                         onClick={() => onMoveCard(index, index + 1)}
                         aria-label="Move card right"
-                        className="rounded-[3px] border border-[#C89B3C]/60 bg-[#120A08] p-0.5 text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                        className="touch-manipulation-safe rounded-[3px] border border-[#C89B3C]/60 bg-[#120A08] p-1.5 sm:p-1 text-[#F2E8D5] hover:border-[#F5C451] disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                       >
-                        <ArrowRight className="h-3 w-3" />
+                        <ArrowRight className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                       </button>
                     </div>
                   </motion.div>

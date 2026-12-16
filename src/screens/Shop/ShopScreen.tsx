@@ -107,7 +107,7 @@ export function ShopScreen({
   };
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-[1680px] flex-col gap-4 p-3 sm:p-4 lg:p-5">
+    <div className="mx-auto flex min-h-[100dvh] w-full max-w-[1680px] flex-col gap-3 sm:gap-4 p-2.5 sm:p-4 lg:p-5 safe-pb">
       {/* Top Broadcast Store Marquee Bar */}
       <header className="broadcast-panel overflow-hidden rounded-[10px]">
         <SeasonalGarlandBar
@@ -115,7 +115,7 @@ export function ShopScreen({
           reducedMotion={settings.reducedMotion}
         />
 
-        <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 px-3 py-3 sm:px-5 sm:py-3.5">
           <div className="flex items-center gap-3">
             <div className="seasonal-well-cell flex h-12 w-12 items-center justify-center rounded-[6px]">
               <Store
@@ -149,11 +149,11 @@ export function ShopScreen({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex w-full sm:w-auto flex-wrap items-center gap-2 sm:gap-2.5">
             {/* Available Currency */}
-            <div className="seasonal-well-cell flex items-center gap-1.5 rounded-[5px] px-3.5 py-2">
-              <DollarSign className="h-5 w-5 text-[#F5C451]" />
-              <span className="font-marquee text-3xl leading-none text-[#F5C451]">
+            <div className="seasonal-well-cell flex items-center gap-1.5 rounded-[5px] px-3 py-1.5 sm:px-3.5 sm:py-2">
+              <DollarSign className="h-4 w-4 sm:h-5 sm:w-5 text-[#F5C451]" />
+              <span className="font-marquee text-2xl sm:text-3xl leading-none text-[#F5C451]">
                 {run.currency}
               </span>
             </div>
@@ -161,17 +161,17 @@ export function ShopScreen({
             <button
               type="button"
               onClick={() => setDeckModalOpen(true)}
-              className="seasonal-well-cell arcade-btn flex items-center gap-1.5 rounded-[5px] px-3.5 py-2.5 font-mono-num text-xs sm:text-sm font-bold text-[#55DDE0] hover:border-[#55DDE0] cursor-pointer"
+              className="seasonal-well-cell arcade-btn touch-manipulation-safe flex items-center gap-1.5 rounded-[5px] px-3 py-2 sm:px-3.5 sm:py-2.5 font-mono-num text-xs sm:text-sm font-bold text-[#55DDE0] hover:border-[#55DDE0] cursor-pointer"
             >
               <Layers className="h-4 w-4" />
-              View Deck ({run.permanentDeck.length})
+              Deck ({run.permanentDeck.length})
             </button>
 
             <button
               type="button"
               disabled={!shop || run.currency < shop.rerollCost}
               onClick={onReroll}
-              className="arcade-btn flex items-center gap-1.5 rounded-[5px] border-2 border-[#9B6DFF] bg-[#24193E] px-4 py-2.5 font-pixel text-xs sm:text-sm font-bold uppercase tracking-wider text-[#F2E8D5] hover:brightness-110 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              className="arcade-btn touch-manipulation-safe flex items-center gap-1.5 rounded-[5px] border-2 border-[#9B6DFF] bg-[#24193E] px-3 sm:px-4 py-2 sm:py-2.5 font-pixel text-xs sm:text-sm font-bold uppercase tracking-wider text-[#F2E8D5] hover:brightness-110 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
             >
               <RefreshCw className="h-4 w-4 text-[#C8AEFF]" />
               Reroll (${shop?.rerollCost ?? 4})
@@ -181,7 +181,7 @@ export function ShopScreen({
               type="button"
               onClick={onExitToMenu}
               title="Save & Return to Main Menu"
-              className="seasonal-well-cell arcade-btn flex items-center gap-1.5 rounded-[5px] px-3 py-2.5 font-mono-num text-xs sm:text-sm font-bold text-[#D8CEE8] hover:border-[#F5C451] cursor-pointer"
+              className="seasonal-well-cell arcade-btn touch-manipulation-safe flex items-center gap-1.5 rounded-[5px] px-3 py-2 sm:py-2.5 font-mono-num text-xs sm:text-sm font-bold text-[#D8CEE8] hover:border-[#F5C451] cursor-pointer"
             >
               <Home className="h-4 w-4" />
               Menu
@@ -190,7 +190,7 @@ export function ShopScreen({
             <button
               type="button"
               onClick={onProceedNextRound}
-              className="arcade-btn flex items-center gap-2 rounded-[5px] border-2 border-[#65D6A6] bg-[#65D6A6] px-5 sm:px-6 py-2.5 font-pixel text-sm sm:text-base font-bold uppercase tracking-wider text-[#0E291F] shadow-[0_4px_0_#246B4F] hover:brightness-105 cursor-pointer"
+              className="arcade-btn touch-manipulation-safe flex w-full sm:w-auto items-center justify-center gap-2 rounded-[5px] border-2 border-[#65D6A6] bg-[#65D6A6] px-5 sm:px-6 py-2.5 font-pixel text-sm sm:text-base font-bold uppercase tracking-wider text-[#0E291F] shadow-[0_4px_0_#246B4F] hover:brightness-105 cursor-pointer"
             >
               Next Round
               <ArrowRight className="h-4 w-4" />

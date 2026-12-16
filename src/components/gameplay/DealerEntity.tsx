@@ -1,6 +1,7 @@
 import { AlertOctagon, Eye } from 'lucide-react';
 import { motion } from 'motion/react';
 import { memo, useEffect } from 'react';
+import { PROCTOR_SPRITE_SRC } from '@/assets/sprites/bosses';
 import {
   getEntityWhisper,
   getProctorScoreMultiplier,
@@ -224,92 +225,26 @@ export const SymbiotePlaymatWrap = memo(function SymbiotePlaymatWrap({
         />
       </svg>
 
-      {/* Top-Center Symbiote Crown Biomass + 5 Eyes Spilling Over Playmat */}
-      <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-        <svg
-          viewBox="0 0 280 78"
-          className={`h-[56px] w-[200px] sm:h-[66px] sm:w-[238px] drop-shadow-[0_6px_14px_rgba(0,0,0,0.9)] ${
-            reducedMotion ? '' : 'symbiote-tendril-a'
+      {/* Top-Center Looming Front-Facing Pixel-Art Proctor + Crimson Aura */}
+      <div className="absolute -top-10 sm:-top-12 left-1/2 -translate-x-1/2 flex items-center justify-center">
+        <div
+          className="absolute h-20 w-24 sm:h-24 sm:w-28 rounded-full opacity-65 blur-md"
+          style={{
+            background: heavy
+              ? 'radial-gradient(circle, rgba(239,68,68,0.68) 0%, rgba(10,1,4,0) 72%)'
+              : 'radial-gradient(circle, rgba(185,28,28,0.55) 0%, rgba(10,1,4,0) 72%)',
+          }}
+        />
+        <img
+          src={PROCTOR_SPRITE_SRC}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className={`pixel-sprite relative h-[78px] w-[78px] sm:h-[96px] sm:w-[96px] object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.92)] ${
+            reducedMotion ? '' : 'boss-sprite-float'
           }`}
-          style={heavy && !reducedMotion ? { animationDuration: '2.6s' } : undefined}
-        >
-          {/* Side spreading liquid arms */}
-          <path
-            d="M 10 12 C 42 4, 88 2, 140 4 C 192 2, 238 4, 270 12 C 254 22, 232 18, 212 30 C 198 38, 195 24, 178 36 C 166 44, 160 58, 152 64 C 148 48, 144 46, 140 70 C 136 46, 132 48, 128 64 C 120 58, 114 44, 102 36 C 85 24, 82 38, 68 30 C 48 18, 26 22, 10 12 Z"
-            fill="#070204"
-            stroke="#B91C1C"
-            strokeWidth="1.3"
-          />
-          {/* Glossy wet specular streaks */}
-          <path
-            d="M 52 14 Q 82 10 105 22 M 176 22 Q 202 10 228 14 M 126 12 Q 140 8 154 12"
-            fill="none"
-            stroke="rgba(254, 202, 202, 0.35)"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 90 18 Q 108 32 126 42 M 190 18 Q 172 32 154 42"
-            fill="none"
-            stroke="#7F1D1D"
-            strokeWidth="1.1"
-          />
-          {/* 5 Watching Symbiote Eyes */}
-          <SymbioteEye
-            cx={74}
-            cy={20}
-            rx={6.5}
-            ry={4.6}
-            urgent={urgent}
-            tiltDeg={-12}
-            blinkDuration="5.2s"
-            blinkDelay="0.6s"
-            reducedMotion={reducedMotion}
-          />
-          <SymbioteEye
-            cx={112}
-            cy={25}
-            rx={8}
-            ry={5.6}
-            urgent={urgent}
-            tiltDeg={6}
-            blinkDuration="4.1s"
-            blinkDelay="1.9s"
-            reducedMotion={reducedMotion}
-          />
-          <SymbioteEye
-            cx={140}
-            cy={20}
-            rx={10.5}
-            ry={7.2}
-            urgent={urgent}
-            blinkDuration="6.0s"
-            blinkDelay="0.2s"
-            reducedMotion={reducedMotion}
-          />
-          <SymbioteEye
-            cx={168}
-            cy={25}
-            rx={8}
-            ry={5.6}
-            urgent={urgent}
-            tiltDeg={-6}
-            blinkDuration="4.5s"
-            blinkDelay="2.8s"
-            reducedMotion={reducedMotion}
-          />
-          <SymbioteEye
-            cx={206}
-            cy={20}
-            rx={6.5}
-            ry={4.6}
-            urgent={urgent}
-            tiltDeg={12}
-            blinkDuration="5.7s"
-            blinkDelay="1.1s"
-            reducedMotion={reducedMotion}
-          />
-        </svg>
+          style={heavy && !reducedMotion ? { animationDuration: '2.2s' } : undefined}
+        />
       </div>
 
       {/* Top-Left Coiling Symbiote Tentacle + 2 Eyes */}
@@ -804,30 +739,15 @@ export function EntityAwakenOverlay({
       >
         <div className="seasonal-trim-bar h-2 w-full" aria-hidden="true" />
         <div className="space-y-4 p-6 text-center">
-          {/* Writhing multi-eyed symbiote centerpiece */}
-          <div className="mx-auto flex h-24 w-48 items-center justify-center rounded-[6px] border border-[#EF4444]/60 bg-[#0A0103]">
-            <svg viewBox="0 0 180 86" className="h-20 w-44" aria-hidden="true">
-              <path
-                d="M 14 70 C 26 44, 42 22, 64 20 C 78 8, 102 8, 116 20 C 138 22, 154 44, 166 70 C 142 64, 130 76, 114 70 C 102 78, 78 78, 66 70 C 50 76, 38 64, 14 70 Z"
-                fill="#070103"
-                stroke="#DC2626"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M 10 30 Q 42 36 52 52 M 170 30 Q 138 36 128 52 M 90 6 Q 90 18 90 26"
-                fill="none"
-                stroke="#991B1B"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-              <SymbioteEye cx={90} cy={38} rx={11} ry={8} urgent staticEye />
-              <SymbioteEye cx={62} cy={46} rx={7.5} ry={5.4} urgent tiltDeg={-10} staticEye />
-              <SymbioteEye cx={118} cy={46} rx={7.5} ry={5.4} urgent tiltDeg={10} staticEye />
-              <SymbioteEye cx={72} cy={26} rx={5.5} ry={4} urgent tiltDeg={12} staticEye />
-              <SymbioteEye cx={108} cy={26} rx={5.5} ry={4} urgent tiltDeg={-12} staticEye />
-              <SymbioteEye cx={44} cy={58} rx={4.8} ry={3.6} urgent staticEye />
-              <SymbioteEye cx={136} cy={58} rx={4.8} ry={3.6} urgent staticEye />
-            </svg>
+          {/* Front-facing pixel-art symbiote centerpiece */}
+          <div className="mx-auto flex h-32 w-32 items-center justify-center rounded-full border-2 border-[#EF4444]/80 bg-[#0A0103] shadow-[0_0_24px_rgba(239,68,68,0.45)]">
+            <img
+              src={PROCTOR_SPRITE_SRC}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="pixel-sprite h-28 w-28 object-contain drop-shadow-[0_0_16px_rgba(239,68,68,0.6)]"
+            />
           </div>
 
           <div className="inline-flex items-center gap-1.5 rounded-[3px] border border-[#EF4444]/70 bg-[#EF4444]/15 px-2.5 py-1 font-mono-num text-xs font-bold uppercase tracking-widest text-[#FCA5A5]">

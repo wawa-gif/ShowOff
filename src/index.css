@@ -1681,6 +1681,11 @@
   will-change: transform;
 }
 
+.pixel-sprite {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
 .boss-clock-tick {
   animation: boss-clock-tick 1.2s ease-in-out infinite;
   transform-box: fill-box;

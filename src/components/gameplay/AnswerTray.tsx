@@ -193,7 +193,7 @@ export const AnswerTray = memo(function AnswerTray({
       {/* Equipped Casino Baize Felt */}
       <div
         className={`${playmat.feltClass} relative flex flex-1 min-h-[136px] lg:min-h-[156px] flex-col items-center justify-center gap-2 overflow-hidden rounded-[6px] px-4 ${
-          entityAwakened || activeBoss ? 'pt-8 pb-4' : 'py-3'
+          entityAwakened || activeBoss ? 'pt-10 sm:pt-12 pb-4' : 'py-3'
         }`}
       >
         {/* Subtle Gold-Leaf Casino Arc & Markings */}

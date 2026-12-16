@@ -1,13 +1,14 @@
-import { Clock, Flame, Lightbulb } from 'lucide-react';
+import { Clock, Flame, Lightbulb, ShieldAlert } from 'lucide-react';
 import { motion } from 'motion/react';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { SymbioteQuestionTendrils } from '@/components/gameplay/DealerEntity';
+import { getBossVisualTheme } from '@/engine/bossEngine';
 import {
   ENTITY_TIMER_SECONDS,
   getWordCorruptionEffects,
   glitchWordDisplay,
 } from '@/engine/entityEngine';
-import type { Difficulty, TriviaQuestion } from '@/types/game';
+import type { BossDefinition, Difficulty, TriviaQuestion } from '@/types/game';
 import { audioEngine } from '@/utilities/audioEngine';
 
 interface QuestionDisplayProps {
@@ -22,6 +23,8 @@ interface QuestionDisplayProps {
   entitySecondsLeft?: number;
   entityTimerMax?: number;
   corruptionLevel?: number;
+  activeBoss?: BossDefinition | null;
+  clockActive?: boolean;
   reducedMotion?: boolean;
   onSkipQuestion?: () => void;
 }
@@ -61,12 +64,16 @@ export const QuestionDisplay = memo(function QuestionDisplay({
   entitySecondsLeft = ENTITY_TIMER_SECONDS,
   entityTimerMax = ENTITY_TIMER_SECONDS,
   corruptionLevel = 0,
+  activeBoss = null,
+  clockActive = false,
   reducedMotion = false,
   onSkipQuestion,
 }: QuestionDisplayProps) {
   const [glitchTick, setGlitchTick] = useState(0);
   const diffStyle = DIFFICULTY_STYLES[question.difficulty];
   const leverActive = Boolean(canSkip && skipsRemaining > 0 && onSkipQuestion);
+  const showCountdown = entityAwakened || clockActive;
+  const bossTheme = activeBoss ? getBossVisualTheme(activeBoss.id) : null;
   const timerPct = Math.max(
     0,
     Math.min(100, Math.round((entitySecondsLeft / Math.max(1, entityTimerMax)) * 100))
@@ -141,9 +148,23 @@ export const QuestionDisplay = memo(function QuestionDisplay({
           </div>
 
           <div className="flex items-center gap-1.5">
-            {entityAwakened && (
+            {activeBoss && bossTheme && (
+              <span
+                title={activeBoss.description}
+                className="hidden sm:inline-flex items-center gap-1 rounded-[3px] border px-2 py-0.5 font-mono-num text-[10px] font-bold uppercase"
+                style={{
+                  borderColor: `${bossTheme.accentHex}99`,
+                  backgroundColor: `${bossTheme.accentHex}22`,
+                  color: bossTheme.accentHex,
+                }}
+              >
+                <ShieldAlert className="h-3 w-3" />
+                {activeBoss.name}: {bossTheme.badgeText}
+              </span>
+            )}
+            {showCountdown && (
               <>
-                {corruptionLevel > 0 && (
+                {entityAwakened && corruptionLevel > 0 && (
                   <span className="rounded-[3px] border border-[#EF4444]/60 bg-[#450A0A] px-1.5 py-0.5 font-mono-num text-[10px] font-bold uppercase text-[#F5C451]">
                     CORRUPT {corruptionLevel}/5
                   </span>
@@ -352,7 +373,7 @@ export const QuestionDisplay = memo(function QuestionDisplay({
             </div>
           )}
 
-          {entityAwakened && (
+          {showCountdown && (
             <div className="mt-2.5 mx-auto max-w-md">
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#2B060D] border border-[#991B1B]/60">
                 <div

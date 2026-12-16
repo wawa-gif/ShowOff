@@ -7,98 +7,60 @@ import {
 } from './cardEngine';
 import { SeededRNG } from './randomEngine';
 
-// Balanced English distribution (~64 letters + 20 digits = 84 cards in Standard)
-const STANDARD_LETTER_COUNTS: Record<string, number> = {
-  A: 5,
-  B: 2,
-  C: 3,
-  D: 3,
-  E: 6,
-  F: 2,
-  G: 2,
-  H: 3,
-  I: 5,
-  J: 1,
-  K: 2,
-  L: 3,
-  M: 2,
-  N: 4,
-  O: 5,
-  P: 2,
-  Q: 1,
-  R: 4,
-  S: 4,
-  T: 4,
-  U: 3,
-  V: 1,
-  W: 2,
-  X: 1,
-  Y: 2,
-  Z: 1,
-};
+const ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const ALPHABET_BONUS_LETTERS = new Set([
+  'A',
+  'E',
+  'I',
+  'O',
+  'U',
+  'R',
+  'S',
+  'T',
+  'N',
+]);
 
-const ALPHABET_EXTRA_LETTERS: Record<string, number> = {
-  A: 2,
-  E: 2,
-  I: 2,
-  O: 2,
-  R: 1,
-  S: 1,
-  T: 1,
-  N: 1,
-  L: 1,
-  K: 1,
-  Y: 1,
-};
-
+/**
+ * Creates a starting deck where EVERY letter (A-Z) and EVERY digit (0-9)
+ * exists in ALL FOUR SUITS (Hearts, Diamonds, Clubs, Spades) so Suit/Poker
+ * combinations can be built intentionally without locking any character to one suit.
+ */
 export function createStartingDeck(deckId: string, rng: SeededRNG): AnswerCard[] {
   const cards: AnswerCard[] = [];
   let seq = 0;
 
-  const pickSuitOffset = (index: number, offset: number): Suit =>
-    ALL_SUITS[(index + offset) % ALL_SUITS.length];
+  // Add full 4-suit coverage for every letter A-Z
+  for (const letter of ALL_LETTERS) {
+    const sets =
+      deckId === 'alphabet' && ALPHABET_BONUS_LETTERS.has(letter) ? 2 : 1;
 
-  const suitOffset = rng.nextInt(0, 3);
-
-  // Add letter cards
-  const letterEntries = Object.entries(STANDARD_LETTER_COUNTS);
-  for (const [letter, baseCount] of letterEntries) {
-    let count = baseCount;
-    if (deckId === 'alphabet') {
-      count += ALPHABET_EXTRA_LETTERS[letter] ?? 0;
-    } else if (deckId === 'numerical' && count > 2) {
-      count -= 1;
-    }
-
-    for (let i = 0; i < count; i++) {
-      seq += 1;
-      cards.push(
-        createLetterCard(
-          `card_${deckId}_${seq}`,
-          letter,
-          pickSuitOffset(i + seq, suitOffset)
-        )
-      );
+    for (let s = 0; s < sets; s++) {
+      for (const suit of ALL_SUITS) {
+        seq += 1;
+        cards.push(createLetterCard(`card_${deckId}_${seq}`, letter, suit));
+      }
     }
   }
 
-  // Add number cards (0-9)
-  const digitCopies = deckId === 'numerical' ? 4 : deckId === 'alphabet' ? 1 : 2;
+  // Add full 4-suit coverage for every digit 0-9
+  const digitSets = deckId === 'numerical' ? 2 : 1;
   const digitBonus = deckId === 'numerical' ? 2 : 0;
 
   for (let d = 0; d <= 9; d++) {
     const digit = String(d);
-    for (let i = 0; i < digitCopies; i++) {
-      seq += 1;
-      cards.push(
-        createNumberCard(
-          `card_${deckId}_${seq}`,
-          digit,
-          pickSuitOffset(d + i, suitOffset),
-          'none',
-          digitBonus
-        )
-      );
+    for (let s = 0; s < digitSets; s++) {
+      for (const suit of ALL_SUITS) {
+        seq += 1;
+        cards.push(
+          createNumberCard(
+            `card_${deckId}_${seq}`,
+            digit,
+            suit,
+            'none',
+            digitBonus
+          )
+        );
+      }
     }
   }
 

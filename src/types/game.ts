@@ -62,18 +62,30 @@ export interface TriviaQuestion {
   basePoints: number;
 }
 
+export type CombinationCategory = 'poker' | 'trivia';
+
 export type CombinationType =
   | 'standard'
+  | 'suit_pair'
+  | 'two_pair'
   | 'double_letter'
+  | 'three_of_a_kind'
   | 'triple_letter'
+  | 'straight'
   | 'flush'
   | 'rainbow'
+  | 'full_house'
   | 'pure_knowledge'
+  | 'four_of_a_kind'
+  | 'five_of_a_kind'
   | 'perfect_answer'
+  | 'straight_flush'
+  | 'flush_five'
   | 'royal_answer';
 
 export interface CombinationDefinition {
   id: CombinationType;
+  category: CombinationCategory;
   name: string;
   description: string;
   baseMultiplier: number;
@@ -83,6 +95,7 @@ export interface CombinationDefinition {
 
 export interface DetectedCombination {
   id: CombinationType;
+  category: CombinationCategory;
   name: string;
   description: string;
   level: number;
@@ -124,6 +137,9 @@ export interface ScoringResult {
   finalMultiplier: number;
   finalScore: number;
   bestCombination: DetectedCombination | null;
+  bestPokerCombination?: DetectedCombination | null;
+  bestTriviaCombination?: DetectedCombination | null;
+  isSynergyCombo?: boolean;
   allCombinations: DetectedCombination[];
   steps: ScoringStep[];
   brokenCardIds: string[];
@@ -362,6 +378,11 @@ export interface ActiveRunState {
   entityAwakened?: boolean;
   entityJustAwakened?: boolean;
   corruptionLevel?: number;
+  anteBossId?: string | null;
+  encounteredBossIds?: string[];
+  bossJustRevealed?: boolean;
+  disabledScholarId?: string | null;
+  lastQuestionCategory?: TriviaCategory | null;
 }
 
 export interface PersistedSaveData {

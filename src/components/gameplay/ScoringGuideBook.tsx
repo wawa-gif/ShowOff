@@ -1,14 +1,19 @@
-import { BookOpen, Calculator, Maximize2, Sparkles } from 'lucide-react';
+import { BookOpen, Calculator, Maximize2, ShieldAlert, Sparkles } from 'lucide-react';
 import { memo, useMemo, useState } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { SeasonalEmblem } from '@/components/common/SeasonalDecor';
 import balance from '@/data/balance.json';
+import { getAllBosses } from '@/engine/bossEngine';
 import {
   type CombinationGuideEntry,
   getAllCombinationsWithLevels,
 } from '@/engine/combinationEngine';
 import type { SeasonThemeConfig } from '@/theme/seasonalThemes';
-import type { CombinationType, DetectedCombination } from '@/types/game';
+import type {
+  CombinationCategory,
+  CombinationType,
+  DetectedCombination,
+} from '@/types/game';
 
 interface ScoringGuideBookProps {
   combinationLevels: Partial<Record<CombinationType, number>>;
@@ -21,14 +26,25 @@ type GuideTab = 'combos' | 'rules';
 
 const COMBO_EXAMPLES: Record<CombinationType, string> = {
   royal_answer: 'e.g. Foil + Holo cards',
-  perfect_answer: 'e.g. All 10 hand cards',
+  flush_five: 'e.g. 5 Enhanced ♥',
+  straight_flush: 'e.g. C♥ H♥ I♥ L♥',
+  perfect_answer: 'e.g. 8+ pure or all 10',
+  five_of_a_kind: 'e.g. T♥ O♥ K♥ Y♥ O♥',
+  four_of_a_kind: 'e.g. 4 ♥ in answer',
   pure_knowledge: 'e.g. 6+ clean cards',
+  full_house: 'e.g. 3 ♥ + 2 ♣',
   rainbow: 'e.g. Include ♥ ♦ ♣ ♠',
   flush: 'e.g. T♥ O♥ P♥ (3+)',
+  straight: 'e.g. C-H-I-L-E or ♥♦♣♠',
   triple_letter: 'e.g. B-A-N-A-N-A',
+  three_of_a_kind: 'e.g. 3 matching suits',
   double_letter: 'e.g. T-O-K-Y-O',
+  two_pair: 'e.g. 2 ♥ + 2 ♣',
+  suit_pair: 'e.g. 2 cards same suit',
   standard: 'e.g. M-A-R-S',
 };
+
+type ComboFilter = 'all' | CombinationCategory;
 
 export const ScoringGuideBook = memo(function ScoringGuideBook({
   combinationLevels,
@@ -37,6 +53,7 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
   seasonTheme,
 }: ScoringGuideBookProps) {
   const [tab, setTab] = useState<GuideTab>('combos');
+  const [comboFilter, setComboFilter] = useState<ComboFilter>('all');
   const [hoveredComboId, setHoveredComboId] = useState<CombinationType | null>(
     null
   );
@@ -49,6 +66,16 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
     () => getAllCombinationsWithLevels(combinationLevels),
     [combinationLevels]
   );
+
+  const filteredEntries = useMemo(
+    () =>
+      comboFilter === 'all'
+        ? entries
+        : entries.filter((e) => e.category === comboFilter),
+    [entries, comboFilter]
+  );
+
+  const allBosses = useMemo(() => getAllBosses(), []);
 
   const activeIds = useMemo(
     () => new Set(activeCombinations.map((c) => c.id)),
@@ -123,9 +150,38 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
 
         {/* Tab Body */}
         {tab === 'combos' ? (
-          <div className="flex flex-1 flex-col justify-between gap-2 min-h-0">
-            <div className="flex-1 space-y-1 overflow-y-auto pr-0.5">
-              {entries.map((entry) => {
+          <div className="flex flex-1 flex-col justify-between gap-1.5 min-h-0">
+            {/* Suit/Poker vs Trivia filter + Synergy callout */}
+            <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center gap-1">
+                {(
+                  [
+                    { id: 'all', label: 'All' },
+                    { id: 'poker', label: 'Suit/Poker' },
+                    { id: 'trivia', label: 'Trivia' },
+                  ] as const
+                ).map((pill) => (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => setComboFilter(pill.id)}
+                    className={`rounded-[2px] border px-1.5 py-0.5 font-mono-num text-[9px] font-bold uppercase cursor-pointer ${
+                      comboFilter === pill.id
+                        ? 'border-[#55DDE0] bg-[#55DDE0]/20 text-[#55DDE0]'
+                        : 'border-[var(--season-panel-border)] bg-black/25 text-[#B8AED1] hover:text-white'
+                    }`}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
+              </div>
+              <span className="font-mono-num text-[9px] font-bold text-[#F5C451]">
+                Poker × Trivia!
+              </span>
+            </div>
+
+            <div className="flex-1 space-y-1 overflow-y-auto pr-0.5 max-h-[160px]">
+              {filteredEntries.map((entry) => {
                 const isBest = bestCombination?.id === entry.id;
                 const isSecondary = !isBest && activeIds.has(entry.id);
                 const isPinned = pinnedComboId === entry.id;
@@ -152,6 +208,15 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-1.5">
+                      <span
+                        className={`font-mono-num shrink-0 rounded-[2px] px-1 py-0.2 text-[8px] font-bold uppercase ${
+                          entry.category === 'poker'
+                            ? 'bg-[#4C1D42] text-[#FBCFE8]'
+                            : 'bg-[#1D3B52] text-[#55DDE0]'
+                        }`}
+                      >
+                        {entry.category === 'poker' ? 'SUIT' : 'TRIV'}
+                      </span>
                       <span className="font-mono-num shrink-0 rounded-[2px] border border-[var(--season-panel-border)] bg-black/25 px-1 py-0.2 text-[9px] font-bold text-[#B8AED1]">
                         Lv.{entry.level}
                       </span>
@@ -225,10 +290,10 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
                 Scoring Formula
               </div>
               <p className="mt-1 font-mono-num text-xs font-bold text-[#F2E8D5]">
-                Score = (Question + Card Pts) × Best Combo
+                Score = (Q + Cards) × (Trivia × Suit/Poker)
               </p>
               <p className="mt-0.5 text-[10px] text-[#B8AED1]">
-                Highest matching combination sets your base multiplier; Scholars and enhancements trigger afterward.
+                Match both a Suit/Poker hand and a special Trivia combo (Double Letter+) to multiply them together!
               </p>
             </div>
 
@@ -294,9 +359,9 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
 
           <div className="space-y-1.5">
             <div className="font-pixel text-xs font-bold uppercase tracking-wider text-[#F5C451]">
-              Answer Combinations (Highest Matching Applies)
+              Answer Combinations (Suit/Poker × Trivia Synergy Multiply!)
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid max-h-[260px] gap-1.5 overflow-y-auto pr-1">
               {entries.map((entry) => {
                 const isBest = bestCombination?.id === entry.id;
                 const isSecondary = !isBest && activeIds.has(entry.id);
@@ -364,6 +429,21 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
               <div>
                 <strong className="text-[#C8AEFF]">Echo:</strong> Retriggers card +{enh.echo.retriggers} additional time
               </div>
+            </div>
+          </div>
+
+          <div className="seasonal-well-cell rounded-[5px] p-3">
+            <div className="mb-1.5 flex items-center gap-1.5 font-pixel text-xs font-bold uppercase tracking-wider text-[#EF6461]">
+              <ShieldAlert className="h-3.5 w-3.5" />
+              Final Exam Bosses
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#D8CEE8]">
+              {allBosses.map((b) => (
+                <div key={b.id}>
+                  <strong className="text-[#F5C451]">{b.name}:</strong>{' '}
+                  {b.description}
+                </div>
+              ))}
             </div>
           </div>
         </div>

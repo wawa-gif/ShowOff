@@ -6,6 +6,7 @@ import {
   Home,
   Layers,
   RefreshCw,
+  ShieldAlert,
   ShoppingBag,
   Sparkles,
   Store,
@@ -23,6 +24,7 @@ import {
 import { DeckInspectorModal } from '@/components/gameplay/DeckInspectorModal';
 import { UseConsumableModal } from '@/components/gameplay/UseConsumableModal';
 import balance from '@/data/balance.json';
+import { getBossById } from '@/engine/bossEngine';
 import { isConsumableUsableInShop } from '@/engine/consumableEngine';
 import { getNextRoundPosition, getRoundConfig } from '@/engine/progressionEngine';
 import {
@@ -86,6 +88,10 @@ export function ShopScreen({
 
   const nextPos = getNextRoundPosition(run.ante, run.roundIndex);
   const nextRoundConfig = getRoundConfig(nextPos.ante, nextPos.roundIndex);
+  const upcomingBoss =
+    nextRoundConfig.roundType === 'final_exam'
+      ? getBossById(run.anteBossId)
+      : null;
 
   const pendingItem: ConsumableCard | null =
     pendingItemIndex !== null ? run.consumables[pendingItemIndex] ?? null : null;
@@ -134,6 +140,12 @@ export function ShopScreen({
                 </strong>{' '}
                 (Target {nextRoundConfig.targetScore.toLocaleString()})
               </p>
+              {upcomingBoss && (
+                <p className="mt-0.5 flex items-center gap-1.5 font-mono-num text-xs font-bold text-[#EF6461]">
+                  <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+                  Boss Ahead: {upcomingBoss.name} — {upcomingBoss.description}
+                </p>
+              )}
             </div>
           </div>
 

@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScholarCardView } from '@/components/cards/ScholarCardView';
 import { Modal } from '@/components/common/Modal';
 import { AnswerTray } from '@/components/gameplay/AnswerTray';
+import { BossEncounterOverlay } from '@/components/gameplay/BossEncounterOverlay';
 import { EntityAwakenOverlay } from '@/components/gameplay/DealerEntity';
 import { DeckInspectorModal } from '@/components/gameplay/DeckInspectorModal';
 import { HandDock } from '@/components/gameplay/HandDock';
@@ -22,6 +23,8 @@ import { ScoringFeedbackOverlay } from '@/components/gameplay/ScoringFeedbackOve
 import { StageHeader } from '@/components/gameplay/StageHeader';
 import { UseConsumableModal } from '@/components/gameplay/UseConsumableModal';
 import { InteractiveTutorial } from '@/components/tutorial/InteractiveTutorial';
+import { BOSS_CLOCK_TIMER_SECONDS, getBossById } from '@/engine/bossEngine';
+import { isVowelCard } from '@/engine/cardEngine';
 import { detectCombinations } from '@/engine/combinationEngine';
 import { getEntityTimerSeconds } from '@/engine/entityEngine';
 import { RoundTransitionModal } from '@/screens/Results/RoundTransitionModal';
@@ -65,6 +68,7 @@ interface GameplayScreenProps {
   onMoveScholar: (fromIndex: number, toIndex: number) => void;
   onRecordTabSwitch: () => void;
   onAcknowledgeEntity: () => void;
+  onAcknowledgeBoss: () => void;
   onExpireQuestionTimer: () => void;
   onToggleMute: () => void;
   onOpenSettings: () => void;
@@ -101,6 +105,7 @@ export function GameplayScreen({
   onMoveScholar,
   onRecordTabSwitch,
   onAcknowledgeEntity,
+  onAcknowledgeBoss,
   onExpireQuestionTimer,
   onToggleMute,
   onOpenSettings,
@@ -118,8 +123,17 @@ export function GameplayScreen({
     number | null
   >(null);
   const corruptionLevel = run.corruptionLevel ?? 0;
+  const isClockBoss = run.roundConfig.bossId === 'the_clock';
+  const activeBoss = getBossById(run.roundConfig.bossId);
   const entityTimerMax = getEntityTimerSeconds(corruptionLevel);
-  const [secondsLeft, setSecondsLeft] = useState(entityTimerMax);
+  const activeTimerMax =
+    run.entityAwakened && isClockBoss
+      ? Math.min(entityTimerMax, BOSS_CLOCK_TIMER_SECONDS)
+      : isClockBoss
+        ? BOSS_CLOCK_TIMER_SECONDS
+        : entityTimerMax;
+  const timerActive = Boolean(run.entityAwakened || isClockBoss);
+  const [secondsLeft, setSecondsLeft] = useState(activeTimerMax);
 
   const leftTabAtRef = useRef<number | null>(null);
   const lastTabCountedAtRef = useRef<number>(0);
@@ -161,9 +175,13 @@ export function GameplayScreen({
 
   const previewKnowledge = useMemo(() => {
     if (selectedCards.length === 0 || !run.currentQuestion) return 0;
-    const cardPts = selectedCards.reduce((sum, c) => sum + c.points, 0);
+    const vowelsZero = run.roundConfig.bossId === 'the_linguist';
+    const cardPts = selectedCards.reduce(
+      (sum, c) => sum + (vowelsZero && isVowelCard(c) ? 0 : c.points),
+      0
+    );
     return run.currentQuestion.basePoints + cardPts;
-  }, [selectedCards, run.currentQuestion]);
+  }, [selectedCards, run.currentQuestion, run.roundConfig.bossId]);
 
   // Keyboard interaction for fast card construction
   useEffect(() => {
@@ -173,7 +191,8 @@ export function GameplayScreen({
         pauseModalOpen ||
         pendingItem !== null ||
         inspectedScholar !== null ||
-        run.entityJustAwakened
+        run.entityJustAwakened ||
+        run.bossJustRevealed
       ) {
         return;
       }
@@ -232,6 +251,7 @@ export function GameplayScreen({
     pendingItem,
     inspectedScholar,
     run.entityJustAwakened,
+    run.bossJustRevealed,
     run.selectedCardIds.length,
     run.handsRemaining,
     onSelectByChar,
@@ -307,23 +327,29 @@ export function GameplayScreen({
     };
   }, [phase, onRecordTabSwitch]);
 
-  // Reset countdown whenever question changes or entity awakens
+  // Reset countdown whenever question changes, entity awakens, or boss clock starts
   useEffect(() => {
-    setSecondsLeft(entityTimerMax);
+    setSecondsLeft(activeTimerMax);
     expiredKeyRef.current = null;
-  }, [run.currentQuestion?.id, run.entityAwakened, run.handsRemaining]);
+  }, [
+    run.currentQuestion?.id,
+    run.entityAwakened,
+    isClockBoss,
+    run.handsRemaining,
+  ]);
 
   // Immediately tighten active countdown if Corruption escalates mid-question
   useEffect(() => {
-    setSecondsLeft((prev) => Math.min(prev, entityTimerMax));
-  }, [entityTimerMax]);
+    setSecondsLeft((prev) => Math.min(prev, activeTimerMax));
+  }, [activeTimerMax]);
 
-  // 30-second per-question timer once The Proctor awakens
+  // Per-question countdown timer (when Proctor is awakened or The Clock boss is active)
   useEffect(() => {
     if (
-      !run.entityAwakened ||
+      !timerActive ||
       phase !== 'playing' ||
       run.entityJustAwakened ||
+      run.bossJustRevealed ||
       deckModalOpen ||
       pauseModalOpen ||
       pendingItem !== null ||
@@ -347,8 +373,9 @@ export function GameplayScreen({
 
     return () => window.clearInterval(id);
   }, [
-    run.entityAwakened,
+    timerActive,
     run.entityJustAwakened,
+    run.bossJustRevealed,
     phase,
     deckModalOpen,
     pauseModalOpen,
@@ -359,7 +386,7 @@ export function GameplayScreen({
 
   // Claim hand once countdown reaches zero
   useEffect(() => {
-    if (!run.entityAwakened || phase !== 'playing' || !run.currentQuestion) {
+    if (!timerActive || phase !== 'playing' || !run.currentQuestion) {
       return;
     }
     if (secondsLeft > 0) return;
@@ -370,7 +397,7 @@ export function GameplayScreen({
     onExpireQuestionTimer();
   }, [
     secondsLeft,
-    run.entityAwakened,
+    timerActive,
     phase,
     run.currentQuestion,
     run.handsRemaining,
@@ -403,6 +430,7 @@ export function GameplayScreen({
       <ScoreboardPanel
         run={run}
         previewKnowledge={previewKnowledge}
+        previewMultiplier={comboPreview.combinedMultiplier}
         previewCombo={comboPreview.best}
         previewAllCombos={comboPreview.all}
         settings={settings}
@@ -451,8 +479,10 @@ export function GameplayScreen({
             revealedClue={run.revealedClue}
             entityAwakened={Boolean(run.entityAwakened)}
             entitySecondsLeft={secondsLeft}
-            entityTimerMax={entityTimerMax}
+            entityTimerMax={activeTimerMax}
             corruptionLevel={corruptionLevel}
+            activeBoss={activeBoss}
+            clockActive={isClockBoss}
             reducedMotion={settings.reducedMotion}
             onSkipQuestion={onSkipQuestion}
           />
@@ -479,6 +509,10 @@ export function GameplayScreen({
           <AnswerTray
             selectedCards={selectedCards}
             bestCombination={comboPreview.best}
+            bestPoker={comboPreview.bestPoker}
+            bestTrivia={comboPreview.bestTrivia}
+            isSynergy={comboPreview.isSynergy}
+            combinedMultiplier={comboPreview.combinedMultiplier}
             allCombinations={comboPreview.all}
             playmatId={settings.equippedPlaymat}
             cardSetId={settings.equippedCardSet}
@@ -680,11 +714,21 @@ export function GameplayScreen({
           !pauseModalOpen &&
           !pendingItem &&
           !inspectedScholar &&
-          !run.entityJustAwakened
+          !run.entityJustAwakened &&
+          !run.bossJustRevealed
         }
         selectedCount={run.selectedCardIds.length}
         reducedMotion={settings.reducedMotion}
         onComplete={onCompleteTutorial}
+      />
+
+      <BossEncounterOverlay
+        open={Boolean(run.bossJustRevealed)}
+        boss={activeBoss}
+        ante={run.ante}
+        targetScore={run.roundConfig.targetScore}
+        reducedMotion={settings.reducedMotion}
+        onAcknowledge={onAcknowledgeBoss}
       />
 
       <EntityAwakenOverlay

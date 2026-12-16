@@ -57,6 +57,7 @@
   "combinations": [
     {
       "id": "standard",
+      "category": "trivia",
       "name": "Standard Answer",
       "description": "Any valid sequence of cards.",
       "baseMultiplier": 2,
@@ -64,7 +65,26 @@
       "minCards": 1
     },
     {
+      "id": "suit_pair",
+      "category": "poker",
+      "name": "Suit Pair",
+      "description": "At least 2 played cards share the same suit.",
+      "baseMultiplier": 2,
+      "upgradeIncrement": 1,
+      "minCards": 2
+    },
+    {
+      "id": "two_pair",
+      "category": "poker",
+      "name": "Two Pair",
+      "description": "Two different suits each appear at least twice.",
+      "baseMultiplier": 3,
+      "upgradeIncrement": 1,
+      "minCards": 4
+    },
+    {
       "id": "double_letter",
+      "category": "trivia",
       "name": "Double Letter",
       "description": "Contains at least two identical characters.",
       "baseMultiplier": 3,
@@ -72,7 +92,17 @@
       "minCards": 2
     },
     {
+      "id": "three_of_a_kind",
+      "category": "poker",
+      "name": "Three of a Kind",
+      "description": "At least 3 played cards share the same suit.",
+      "baseMultiplier": 4,
+      "upgradeIncrement": 2,
+      "minCards": 3
+    },
+    {
       "id": "triple_letter",
+      "category": "trivia",
       "name": "Triple Letter",
       "description": "Contains at least three identical characters.",
       "baseMultiplier": 4,
@@ -80,23 +110,44 @@
       "minCards": 3
     },
     {
+      "id": "straight",
+      "category": "poker",
+      "name": "Straight",
+      "description": "4+ cards with a 3+ ascending A–Z / 0–9 run or 4-suit cycle.",
+      "baseMultiplier": 5,
+      "upgradeIncrement": 2,
+      "minCards": 4
+    },
+    {
       "id": "flush",
+      "category": "poker",
       "name": "Suit Flush",
-      "description": "All played cards (3+) share the same suit.",
+      "description": "All played cards (3+) share the exact same suit.",
       "baseMultiplier": 5,
       "upgradeIncrement": 2,
       "minCards": 3
     },
     {
       "id": "rainbow",
+      "category": "poker",
       "name": "Rainbow",
-      "description": "All four card suits are represented.",
+      "description": "All four card suits (♥ ♦ ♣ ♠) are represented.",
       "baseMultiplier": 6,
       "upgradeIncrement": 2,
       "minCards": 4
     },
     {
+      "id": "full_house",
+      "category": "poker",
+      "name": "Full House",
+      "description": "3+ cards of one suit paired with 2+ cards of another suit.",
+      "baseMultiplier": 6,
+      "upgradeIncrement": 2,
+      "minCards": 5
+    },
+    {
       "id": "pure_knowledge",
+      "category": "trivia",
       "name": "Pure Knowledge",
       "description": "6+ cards played with no wildcards, hints, or temp cards.",
       "baseMultiplier": 7,
@@ -104,15 +155,53 @@
       "minCards": 6
     },
     {
+      "id": "four_of_a_kind",
+      "category": "poker",
+      "name": "Four of a Kind",
+      "description": "At least 4 played cards share the same suit.",
+      "baseMultiplier": 7,
+      "upgradeIncrement": 2,
+      "minCards": 4
+    },
+    {
+      "id": "five_of_a_kind",
+      "category": "poker",
+      "name": "Five of a Kind",
+      "description": "At least 5 played cards share the same suit.",
+      "baseMultiplier": 9,
+      "upgradeIncrement": 3,
+      "minCards": 5
+    },
+    {
       "id": "perfect_answer",
+      "category": "trivia",
       "name": "Perfect Answer",
-      "description": "Every card in your 10-card hand is played.",
+      "description": "8+ pure cards (no hints/wildcards/temp) or every card in hand.",
       "baseMultiplier": 10,
       "upgradeIncrement": 3,
-      "minCards": 10
+      "minCards": 8
+    },
+    {
+      "id": "straight_flush",
+      "category": "poker",
+      "name": "Straight Flush",
+      "description": "4+ cards all in one suit with a 3+ ascending character run.",
+      "baseMultiplier": 12,
+      "upgradeIncrement": 3,
+      "minCards": 4
+    },
+    {
+      "id": "flush_five",
+      "category": "poker",
+      "name": "Flush Five",
+      "description": "5+ cards all sharing the same suit and all carrying Enhancements.",
+      "baseMultiplier": 14,
+      "upgradeIncrement": 4,
+      "minCards": 5
     },
     {
       "id": "royal_answer",
+      "category": "trivia",
       "name": "Royal Answer",
       "description": "All played cards (2+) carry a Card Enhancement.",
       "baseMultiplier": 15,

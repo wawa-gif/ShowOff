@@ -19,6 +19,10 @@ import type {
 interface AnswerTrayProps {
   selectedCards: AnswerCard[];
   bestCombination: DetectedCombination | null;
+  bestPoker?: DetectedCombination | null;
+  bestTrivia?: DetectedCombination | null;
+  isSynergy?: boolean;
+  combinedMultiplier?: number;
   allCombinations: DetectedCombination[];
   playmatId: PlaymatId;
   cardSetId: CardSetId;
@@ -34,6 +38,10 @@ interface AnswerTrayProps {
 export const AnswerTray = memo(function AnswerTray({
   selectedCards,
   bestCombination,
+  bestPoker = null,
+  bestTrivia = null,
+  isSynergy = false,
+  combinedMultiplier = 0,
   allCombinations,
   playmatId,
   cardSetId,
@@ -97,7 +105,42 @@ export const AnswerTray = memo(function AnswerTray({
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {bestCombination ? (
+          {isSynergy && bestTrivia && bestPoker ? (
+            <>
+              <motion.div
+                key={`syn_${bestTrivia.id}_${bestPoker.id}`}
+                initial={reducedMotion ? false : { scale: 0.85, opacity: 0.7 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 20 }}
+                title={`${bestTrivia.description} × ${bestPoker.description}`}
+                className="flex flex-wrap items-center gap-1 rounded-[4px] border border-[#F5C451] bg-[#120A08] px-2 py-0.5 text-xs font-bold text-[#F5C451] shadow-[0_0_12px_rgba(245,196,81,0.22)]"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#55DDE0]" />
+                <span className="font-pixel uppercase text-[#55DDE0]">
+                  {bestTrivia.name}
+                </span>
+                <span className="font-marquee rounded-[2px] bg-[#1D3B52] px-1 py-0.5 text-xs leading-none text-[#55DDE0]">
+                  {bestTrivia.multiplier}×
+                </span>
+                <span className="font-marquee text-xs text-[#F5C451]">×</span>
+                <span className="font-pixel uppercase text-[#F5C451]">
+                  {bestPoker.name}
+                </span>
+                <span className="font-marquee rounded-[2px] bg-[#4C1D42] px-1 py-0.5 text-xs leading-none text-[#FBCFE8]">
+                  {bestPoker.multiplier}×
+                </span>
+                <span className="font-marquee text-xs text-[#F5C451]">=</span>
+                <span className="font-marquee rounded-[2px] bg-[#EF6461] px-1.5 py-0.5 text-sm leading-none text-white">
+                  {combinedMultiplier}×
+                </span>
+              </motion.div>
+              {allCombinations.length > 2 && (
+                <span className="hidden sm:inline font-mono-num text-[11px] text-[#F2E8D5]/80">
+                  (+{allCombinations.length - 2} more)
+                </span>
+              )}
+            </>
+          ) : bestCombination ? (
             <>
               <motion.div
                 key={bestCombination.id}
@@ -123,7 +166,7 @@ export const AnswerTray = memo(function AnswerTray({
             </>
           ) : (
             <span className="font-mono-num text-[11px] uppercase tracking-wider text-[#F5C451]/80">
-              Combos Pay 2× to 15×
+              Pair Suit + Trivia Combos to Multiply!
             </span>
           )}
         </div>

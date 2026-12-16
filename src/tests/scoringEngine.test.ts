@@ -39,7 +39,7 @@ describe('scoringEngine', () => {
 
   it('calculates Knowledge Points x Multiplier deterministically in exact order', () => {
     // INCA: I(2) + N(3) + C(4) + A(2) = 11 card pts + 100 question pts = 111
-    // All Hearts (4 cards) => Flush = 5x => 111 * 5 = 555
+    // All Hearts (4 cards) => Four of a Kind = 7x => 111 * 7 = 777
     const cards = [
       createLetterCard('1', 'I', 'hearts'),
       createLetterCard('2', 'N', 'hearts'),
@@ -55,8 +55,8 @@ describe('scoringEngine', () => {
 
     expect(res.isCorrect).toBe(true);
     expect(res.knowledgePoints).toBe(111);
-    expect(res.finalMultiplier).toBe(5);
-    expect(res.finalScore).toBe(555);
+    expect(res.finalMultiplier).toBe(7);
+    expect(res.finalScore).toBe(777);
     expect(res.steps.map((s) => s.kind)).toEqual([
       'validation',
       'base_question',
@@ -67,6 +67,34 @@ describe('scoringEngine', () => {
       'combination',
       'final',
     ]);
+  });
+
+  it('multiplies Poker/Suit and Trivia combinations together in Synergy answers', () => {
+    const qTokyo: TriviaQuestion = {
+      ...Q_MEDIUM,
+      answer: 'TOKYO',
+      acceptedAnswers: ['TOKYO'],
+    };
+    // T(3)+O(2)+K(7)+Y(6)+O(2) = 20 card pts + 100 base = 120 KP
+    // Double Letter (3x) * Five of a Kind (9x) = 27x => 120 * 27 = 3240
+    const cards = [
+      createLetterCard('1', 'T', 'hearts'),
+      createLetterCard('2', 'O', 'hearts'),
+      createLetterCard('3', 'K', 'hearts'),
+      createLetterCard('4', 'Y', 'hearts'),
+      createLetterCard('5', 'O', 'hearts'),
+    ];
+
+    const res = evaluateAnswerScore({
+      selectedCards: cards,
+      question: qTokyo,
+      handSize: 10,
+    });
+
+    expect(res.isCorrect).toBe(true);
+    expect(res.isSynergyCombo).toBe(true);
+    expect(res.baseMultiplier).toBe(27);
+    expect(res.finalScore).toBe(3240);
   });
 
   it('applies card enhancements and Scholar modifiers in deterministic order', () => {
@@ -97,10 +125,10 @@ describe('scoringEngine', () => {
     });
 
     // Knowledge: 100 + 11 + 30 = 141
-    // Base Mult: 2 (Standard), +4 (Holo) = 6, * 2 (Historian) = 12
+    // Base Mult: 3 (Two Pair from 2 Hearts + 2 Clubs), +4 (Holo) = 7, * 2 (Historian) = 14
     expect(res.knowledgePoints).toBe(141);
-    expect(res.finalMultiplier).toBe(12);
-    expect(res.finalScore).toBe(1692);
+    expect(res.finalMultiplier).toBe(14);
+    expect(res.finalScore).toBe(1974);
   });
 
   it('activates newly added Scholars (Minimalist, Librarian, Procrastinator, Collector, Mathematician, Perfectionist)', () => {
@@ -225,9 +253,9 @@ describe('scoringEngine', () => {
       proctorCorruptionLevel: 5,
     });
 
-    // KP: 111, Flush 5x * 2.5 (Proctor Lv.5) = 12.5 => round(111 * 12.5) = 1388
-    expect(res.finalMultiplier).toBe(12.5);
-    expect(res.finalScore).toBe(1388);
+    // KP: 111, Four of a Kind 7x * 2.5 (Proctor Lv.5) = 17.5 => round(111 * 17.5) = 1943
+    expect(res.finalMultiplier).toBe(17.5);
+    expect(res.finalScore).toBe(1943);
     expect(res.steps.some((s) => s.kind === 'proctor')).toBe(true);
   });
 });

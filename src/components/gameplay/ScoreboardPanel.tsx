@@ -15,6 +15,7 @@ import {
   SeasonalGarlandBar,
 } from '@/components/common/SeasonalDecor';
 import { ScoringGuideBook } from '@/components/gameplay/ScoringGuideBook';
+import { getBossById } from '@/engine/bossEngine';
 import {
   ENTITY_MAX_CORRUPTION,
   getEntityTimerSeconds,
@@ -30,6 +31,7 @@ import type {
 interface ScoreboardPanelProps {
   run: ActiveRunState;
   previewKnowledge: number;
+  previewMultiplier?: number;
   previewCombo: DetectedCombination | null;
   previewAllCombos?: DetectedCombination[];
   settings: GameSettings;
@@ -42,6 +44,7 @@ interface ScoreboardPanelProps {
 export const ScoreboardPanel = memo(function ScoreboardPanel({
   run,
   previewKnowledge,
+  previewMultiplier,
   previewCombo,
   previewAllCombos = [],
   settings,
@@ -54,7 +57,7 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
     100,
     Math.round((run.roundScore / Math.max(1, run.roundConfig.targetScore)) * 100)
   );
-  const multValue = previewCombo ? previewCombo.multiplier : 0;
+  const multValue = previewMultiplier ?? (previewCombo ? previewCombo.multiplier : 0);
   const corruptionLevel = run.corruptionLevel ?? 0;
   const proctorMult = getProctorScoreMultiplier(
     Boolean(run.entityAwakened),
@@ -62,6 +65,8 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
   );
   const timerSecs = getEntityTimerSeconds(corruptionLevel);
   const isFinalExam = run.roundConfig.roundType === 'final_exam';
+  const activeBoss = getBossById(run.roundConfig.bossId);
+  const upcomingBoss = !activeBoss ? getBossById(run.anteBossId) : null;
 
   return (
     <aside className="broadcast-panel flex flex-col justify-between overflow-hidden rounded-[8px] lg:w-[320px] xl:w-[356px] lg:shrink-0">
@@ -364,27 +369,36 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <div className="font-pixel text-xs font-bold uppercase text-[#F5C451]">
-                  Final Exam Broadcast
+                  {activeBoss ? `Boss: ${activeBoss.name}` : 'Final Exam Broadcast'}
                 </div>
-                <p className="text-xs text-[#F2E8D5]/85">
-                  Escalated score target &amp; harder trivia feed.
+                <p className="text-xs text-[#FEE2E2]/90">
+                  {activeBoss
+                    ? activeBoss.description
+                    : 'Escalated score target & harder trivia feed.'}
                 </p>
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-2 text-[#B8AED1]">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <SeasonalEmblem
-                  seasonId={seasonTheme.id}
-                  className="h-3.5 w-3.5 shrink-0"
-                />
-                <span className="truncate font-mono-num text-xs uppercase">
-                  Signal: Nominal
+            <div className="space-y-1 text-[#B8AED1]">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <SeasonalEmblem
+                    seasonId={seasonTheme.id}
+                    className="h-3.5 w-3.5 shrink-0"
+                  />
+                  <span className="truncate font-mono-num text-xs uppercase">
+                    Signal: Nominal
+                  </span>
+                </div>
+                <span className="font-mono-num whitespace-nowrap text-xs font-bold text-[#65D6A6]">
+                  Streak {run.streak}
                 </span>
               </div>
-              <span className="font-mono-num whitespace-nowrap text-xs font-bold text-[#65D6A6]">
-                Streak {run.streak}
-              </span>
+              {upcomingBoss && (
+                <div className="truncate font-mono-num text-[10px] text-[#F5C451]/85">
+                  Ante {run.ante} Boss: {upcomingBoss.name}
+                </div>
+              )}
             </div>
           )}
         </div>

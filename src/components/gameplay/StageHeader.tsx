@@ -55,16 +55,31 @@ export const StageHeader = memo(function StageHeader({
             {Array.from({ length: maxScholars }).map((_, idx) => {
               const scholar = run.scholars[idx];
               if (scholar) {
+                const isDisabled = run.disabledScholarId === scholar.id;
                 return (
-                  <ScholarCardView
+                  <div
                     key={scholar.id}
-                    scholar={scholar}
-                    compact
-                    reducedMotion={reducedMotion}
-                    onClick={
-                      onClickScholar ? () => onClickScholar(idx) : undefined
+                    className={`relative ${isDisabled ? 'opacity-45 grayscale' : ''}`}
+                    title={
+                      isDisabled
+                        ? 'Disabled for this question by The Principal'
+                        : undefined
                     }
-                  />
+                  >
+                    <ScholarCardView
+                      scholar={scholar}
+                      compact
+                      reducedMotion={reducedMotion}
+                      onClick={
+                        onClickScholar ? () => onClickScholar(idx) : undefined
+                      }
+                    />
+                    {isDisabled && (
+                      <span className="pointer-events-none absolute inset-x-0.5 bottom-1 z-20 rounded-[2px] border border-[#EF4444] bg-[#450A0A]/95 px-1 py-0.5 text-center font-mono-num text-[7px] font-extrabold uppercase text-[#FCA5A5]">
+                        SEALED
+                      </span>
+                    )}
+                  </div>
                 );
               }
               return (

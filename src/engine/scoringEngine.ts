@@ -25,6 +25,8 @@ export interface EvaluateScoreParams {
   enhancedCardsInDeck?: number;
   proctorMultiplier?: number;
   proctorCorruptionLevel?: number;
+  bossId?: string | null;
+  disabledScholarId?: string | null;
   rng?: SeededRNG;
 }
 
@@ -51,8 +53,13 @@ export function evaluateAnswerScore({
   enhancedCardsInDeck = 0,
   proctorMultiplier = 1,
   proctorCorruptionLevel = 0,
+  bossId = null,
+  disabledScholarId = null,
   rng,
 }: EvaluateScoreParams): ScoringResult {
+  const activeScholars = disabledScholarId
+    ? scholars.filter((s) => s.id !== disabledScholarId)
+    : scholars;
   const validation = validateAnswer(selectedCards, question);
   const comboEval = detectCombinations(selectedCards, {
     handSize,
@@ -85,6 +92,9 @@ export function evaluateAnswerScore({
       finalMultiplier: 0,
       finalScore: 0,
       bestCombination: comboEval.best,
+      bestPokerCombination: comboEval.bestPoker,
+      bestTriviaCombination: comboEval.bestTrivia,
+      isSynergyCombo: comboEval.isSynergy,
       allCombinations: comboEval.all,
       steps,
       brokenCardIds,
@@ -120,9 +130,10 @@ export function evaluateAnswerScore({
 
   // 3. Individual Card Activation (in play order)
   let cardPointsTotal = 0;
-  const hasRetriggerAll = scholars.some(
+  const hasRetriggerAll = activeScholars.some(
     (s) => s.effectType === 'retrigger_card'
   );
+  const vowelsWorthZero = bossId === 'the_linguist';
 
   for (let i = 0; i < selectedCards.length; i++) {
     const card = selectedCards[i];
@@ -132,16 +143,21 @@ export function evaluateAnswerScore({
     for (let t = 0; t < triggers; t++) {
       const labelPrefix = t > 0 ? 'Retrigger ' : '';
       const val = getCardEffectiveValue(card) || '?';
-      knowledgePoints += card.points;
-      cardPointsTotal += card.points;
+      const effectivePoints =
+        vowelsWorthZero && isVowelCard(card) ? 0 : card.points;
+      knowledgePoints += effectivePoints;
+      cardPointsTotal += effectivePoints;
 
       steps.push({
         id: `step_card_${i}_${t}`,
         kind: 'card_points',
         label: `${labelPrefix}Card "${val}"`,
-        detail: `+${card.points} Knowledge`,
+        detail:
+          vowelsWorthZero && isVowelCard(card)
+            ? '0 Knowledge (The Linguist)'
+            : `+${effectivePoints} Knowledge`,
         cardId: card.id,
-        deltaKnowledge: card.points,
+        deltaKnowledge: effectivePoints,
         knowledgeTotal: knowledgePoints,
         multiplierTotal: multiplier,
       });
@@ -198,7 +214,7 @@ export function evaluateAnswerScore({
       }
 
       // Per-card Scholar hooks
-      for (const scholar of scholars) {
+      for (const scholar of activeScholars) {
         if (scholar.timing !== 'on_card_scored') continue;
         const matchesCondition =
           (scholar.condition === 'is_vowel' && isVowelCard(card)) ||
@@ -220,20 +236,9 @@ export function evaluateAnswerScore({
     }
   }
 
-  // 4. Answer Combination Multiplier
-  const baseMultiplier = comboEval.best?.multiplier ?? 2;
-  // Set base multiplier from combination (replacing initial 1, preserving any additive holo/scholar mults added during card phase)
-  const cardPhaseMultAdded = multiplier - 1;
-  multiplier = baseMultiplier + cardPhaseMultAdded;
-  // Reapply any multiplicative glass multipliers? Keep exact multiplicative precision by applying combination first conceptually:
-  // Wait: let's keep combination cleanly setting base mult before glass/scholars? Let's ensure deterministic clarity:
-  // Actually, if Glass ran in step 3, multiplying *after* base combo is much stronger and fairer; let's compute combo multiplier cleanly:
-  // Let's apply combination by adding (baseMultiplier - 1) if no multiplicative factor occurred, or cleanly:
-  // Re-evaluate cleanly: start multiplier at baseMultiplier? No, step animation starts at 1x -> cards -> combo sets/boosts mult!
-  // Let's make combo multiply/set cleanly: in Balatro, Hand base Chips & Mult happen BEFORE played cards, or Combo adds +(baseMultiplier - 1) if 1 was initial, OR Combo multiplies if we started at 1.
-  //Wait: in Section 10 example: Question 100 + Card 20 = 120, Base Multiplier = 5, Passive = x2 -> (100+20)*5*2 = 1,200.
-  // If we add (baseMultiplier - 1) when starting from 1 (and if no glass ran yet, multiplier === baseMultiplier; if glass x2 ran, wait: (baseMultiplier + holo) * glass!).
-  // Let's keep `baseMultiplier` as the clean base and accumulate `additiveMult` + `multiplicativeFactor` so steps and math always match Section 10!
+  // 4. Answer Combination Multiplier (with Poker/Suit × Trivia synergy support)
+  const baseMultiplier =
+    comboEval.combinedMultiplier > 0 ? comboEval.combinedMultiplier : 2;
   let additiveBonusMult = 0;
   let multiplicativeFactor = 1;
   for (const s of steps) {
@@ -245,14 +250,18 @@ export function evaluateAnswerScore({
   steps.push({
     id: 'step_combination',
     kind: 'combination',
-    label: comboEval.best?.name ?? 'Standard Answer',
-    detail: `${baseMultiplier}x Base Mult`,
+    label:
+      comboEval.displayName || comboEval.best?.name || 'Standard Answer',
+    detail:
+      comboEval.isSynergy && comboEval.bestTrivia && comboEval.bestPoker
+        ? `${comboEval.bestTrivia.multiplier}× × ${comboEval.bestPoker.multiplier}× = ${baseMultiplier}× Synergy`
+        : `${baseMultiplier}× Base Mult`,
     knowledgeTotal: knowledgePoints,
     multiplierTotal: multiplier,
   });
 
   // 5. Passive Scholar Modifiers (on_final_score)
-  for (const scholar of scholars) {
+  for (const scholar of activeScholars) {
     if (scholar.timing !== 'on_final_score') continue;
     let applies = false;
     let scaleCount = 1;
@@ -396,6 +405,9 @@ export function evaluateAnswerScore({
     finalMultiplier: multiplier,
     finalScore,
     bestCombination: comboEval.best,
+    bestPokerCombination: comboEval.bestPoker,
+    bestTriviaCombination: comboEval.bestTrivia,
+    isSynergyCombo: comboEval.isSynergy,
     allCombinations: comboEval.all,
     steps,
     brokenCardIds,

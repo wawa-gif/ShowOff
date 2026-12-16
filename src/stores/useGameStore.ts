@@ -2,6 +2,10 @@ import { create } from 'zustand';
 import balance from '@/data/balance.json';
 import coreQuestionsRaw from '@/data/questions/coreQuestions.json';
 import { applyConsumableEffect } from '@/engine/consumableEngine';
+import {
+  pickDisabledScholarId,
+  selectBossForAnte,
+} from '@/engine/bossEngine';
 import { createStartingDeck, sortCards } from '@/engine/deckEngine';
 import {
   discardAndRedraw,
@@ -42,6 +46,7 @@ import type {
   RoundConfig,
   RunPhase,
   RunStatistics,
+  TriviaCategory,
   TriviaQuestion,
 } from '@/types/game';
 import { audioEngine } from '@/utilities/audioEngine';
@@ -76,9 +81,13 @@ function dealQuestionAndHand(params: {
   roundConfig: RoundConfig;
   sortMode: HandSortMode;
   rngState: number;
+  bossId?: string | null;
+  excludeCategory?: TriviaCategory | null;
 }): RoundDealResult {
   const rng = SeededRNG.fromState(params.rngState);
   const handSize = balance.roundDefaults.handSize;
+  const activeBossId = params.bossId ?? params.roundConfig.bossId ?? null;
+  const disableWildcards = activeBossId === 'the_librarian';
 
   const question = selectCompatibleQuestion(
     QUESTIONS,
@@ -86,7 +95,13 @@ function dealQuestionAndHand(params: {
     params.usedQuestionIds,
     params.roundConfig.difficultyWeights,
     handSize,
-    rng
+    rng,
+    {
+      numericalOnly: activeBossId === 'the_mathematician',
+      excludeCategory:
+        activeBossId === 'the_final_exam' ? params.excludeCategory : null,
+      disableWildcards,
+    }
   );
 
   if (!question) {
@@ -106,6 +121,7 @@ function dealQuestionAndHand(params: {
     question,
     handSize,
     rng,
+    disableWildcards,
   });
 
   // Track used question; if all questions were exhausted, reset pool except the one just drawn
@@ -220,9 +236,10 @@ interface GameStoreState {
   skipCurrentQuestion: () => void;
   proceedToNextRound: () => void;
 
-  // Anti-cheat Entity Actions
+  // Anti-cheat Entity & Boss Actions
   recordTabSwitch: () => void;
   acknowledgeEntityAwakening: () => void;
+  acknowledgeBossEncounter: () => void;
   expireQuestionTimer: () => void;
 
   // Broadcast Store & Inventory Actions
@@ -284,6 +301,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       customSeed?.trim().toUpperCase() || generateRandomSeedString();
     const rng = new SeededRNG(seed);
     const permanentDeck = createStartingDeck(deckId, rng);
+    const firstBoss = selectBossForAnte(1, [], rng);
     const roundConfig = getRoundConfig(1, 0);
     const sortMode: HandSortMode = 'dealt';
 
@@ -336,6 +354,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       entityAwakened: false,
       entityJustAwakened: false,
       corruptionLevel: 0,
+      anteBossId: firstBoss.id,
+      encounteredBossIds: [],
+      bossJustRevealed: false,
+      disabledScholarId: null,
+      lastQuestionCategory: deal.question?.category ?? null,
     };
 
     const nextStats: RunStatistics = {
@@ -378,6 +401,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       entityAwakened: saved.run.entityAwakened ?? false,
       entityJustAwakened: saved.run.entityJustAwakened ?? false,
       corruptionLevel: saved.run.corruptionLevel ?? 0,
+      anteBossId: saved.run.anteBossId ?? null,
+      encounteredBossIds: saved.run.encounteredBossIds ?? [],
+      bossJustRevealed: saved.run.bossJustRevealed ?? false,
+      disabledScholarId: saved.run.disabledScholarId ?? null,
+      lastQuestionCategory: saved.run.lastQuestionCategory ?? null,
     };
     set({
       phase: resumePhase,
@@ -392,6 +420,19 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     if (!run || phase !== 'playing') return;
 
     const exists = run.selectedCardIds.includes(cardId);
+    const targetCard = run.hand.find((c) => c.id === cardId);
+    if (
+      !exists &&
+      run.roundConfig.bossId === 'the_librarian' &&
+      targetCard?.kind === 'wildcard'
+    ) {
+      audioEngine.playIncorrect();
+      set({
+        itemToast: 'The Librarian disabled Wildcards for this Final Exam!',
+      });
+      return;
+    }
+
     const nextSelected = exists
       ? run.selectedCardIds.filter((id) => id !== cardId)
       : [...run.selectedCardIds, cardId];
@@ -533,6 +574,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       enhancedCardsInDeck,
       proctorMultiplier,
       proctorCorruptionLevel: run.corruptionLevel ?? 0,
+      bossId: run.roundConfig.bossId,
+      disabledScholarId: run.disabledScholarId,
       rng,
     });
 
@@ -542,7 +585,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       audioEngine.playIncorrect();
     }
 
-    const nextHands = Math.max(0, run.handsRemaining - 1);
+    const missPenalty =
+      !result.isCorrect && run.roundConfig.bossId === 'the_professor' ? 2 : 1;
+    const nextHands = Math.max(
+      0,
+      run.handsRemaining - (result.isCorrect ? 1 : missPenalty)
+    );
     const nextRoundScore = run.roundScore + result.finalScore;
     const nextTotalRunScore = run.totalRunScore + result.finalScore;
     const nextStreak = result.isCorrect ? run.streak + 1 : 0;
@@ -695,12 +743,21 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       roundConfig: run.roundConfig,
       sortMode: run.sortMode,
       rngState: run.rngState,
+      bossId: run.roundConfig.bossId,
+      excludeCategory: run.currentQuestion?.category ?? null,
     });
+
+    const postDealRng = SeededRNG.fromState(deal.rngState);
+    const nextDisabledScholar = pickDisabledScholarId(
+      run.roundConfig.bossId,
+      run.scholars,
+      postDealRng
+    );
 
     audioEngine.playCardDeal(deal.hand.length);
     const updatedRun: ActiveRunState = {
       ...run,
-      rngState: deal.rngState,
+      rngState: postDealRng.getState(),
       drawPile: deal.drawPile,
       discardPile: deal.discardPile,
       hand: deal.hand,
@@ -712,6 +769,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       revealedHint: null,
       revealedClue: null,
       lastScoringResult: null,
+      disabledScholarId: nextDisabledScholar,
+      lastQuestionCategory: deal.question?.category ?? null,
     };
 
     persistState('playing', updatedRun, true);
@@ -747,6 +806,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       question: run.currentQuestion,
       handSize: balance.roundDefaults.handSize,
       rng,
+      disableWildcards: run.roundConfig.bossId === 'the_librarian',
     });
 
     audioEngine.playDiscard(toDiscard.length);
@@ -778,12 +838,21 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       roundConfig: run.roundConfig,
       sortMode: run.sortMode,
       rngState: run.rngState,
+      bossId: run.roundConfig.bossId,
+      excludeCategory: run.currentQuestion?.category ?? null,
     });
+
+    const postDealRng = SeededRNG.fromState(deal.rngState);
+    const nextDisabledScholar = pickDisabledScholarId(
+      run.roundConfig.bossId,
+      run.scholars,
+      postDealRng
+    );
 
     audioEngine.playCardDeal(deal.hand.length);
     const updatedRun: ActiveRunState = {
       ...run,
-      rngState: deal.rngState,
+      rngState: postDealRng.getState(),
       drawPile: deal.drawPile,
       discardPile: deal.discardPile,
       hand: deal.hand,
@@ -794,6 +863,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       revealedHint: null,
       revealedClue: null,
       skipsRemaining: run.skipsRemaining - 1,
+      disabledScholarId: nextDisabledScholar,
+      lastQuestionCategory: deal.question?.category ?? null,
     };
 
     persistState('playing', updatedRun, true);
@@ -805,8 +876,25 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     if (!run || (phase !== 'round_won' && phase !== 'shop')) return;
 
     const nextPos = getNextRoundPosition(run.ante, run.roundIndex);
-    const nextRoundConfig = getRoundConfig(nextPos.ante, nextPos.roundIndex);
     const rng = SeededRNG.fromState(run.rngState);
+    const encountered = run.encounteredBossIds ?? [];
+    const isNewAnte = nextPos.ante > run.ante;
+    const anteBossId = isNewAnte
+      ? selectBossForAnte(nextPos.ante, encountered, rng).id
+      : run.anteBossId ??
+        selectBossForAnte(nextPos.ante, encountered, rng).id;
+    const isFinalExam = nextPos.roundIndex === 2;
+    const activeBossId = isFinalExam ? anteBossId : null;
+    const nextEncountered =
+      activeBossId && !encountered.includes(activeBossId)
+        ? [...encountered, activeBossId]
+        : encountered;
+
+    const nextRoundConfig = getRoundConfig(
+      nextPos.ante,
+      nextPos.roundIndex,
+      activeBossId
+    );
     const freshDrawPile = rng.shuffle(run.permanentDeck);
 
     const deal = dealQuestionAndHand({
@@ -817,7 +905,16 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       roundConfig: nextRoundConfig,
       sortMode: run.sortMode,
       rngState: rng.getState(),
+      bossId: activeBossId,
+      excludeCategory: run.currentQuestion?.category ?? null,
     });
+
+    const postDealRng = SeededRNG.fromState(deal.rngState);
+    const nextDisabledScholar = pickDisabledScholarId(
+      activeBossId,
+      run.scholars,
+      postDealRng
+    );
 
     const nextStats: RunStatistics = {
       ...stats,
@@ -825,11 +922,15 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     };
     saveStatistics(nextStats);
     const newlyUnlocked = getNewlyUnlockedCosmetics(stats, nextStats);
-    audioEngine.playCardDeal(deal.hand.length);
+    if (isFinalExam) {
+      audioEngine.playBossEncounter();
+    } else {
+      audioEngine.playCardDeal(deal.hand.length);
+    }
 
     const updatedRun: ActiveRunState = {
       ...run,
-      rngState: deal.rngState,
+      rngState: postDealRng.getState(),
       ante: nextPos.ante,
       roundIndex: nextPos.roundIndex,
       roundConfig: nextRoundConfig,
@@ -850,6 +951,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       lastScoringResult: null,
       lastRewardBreakdown: null,
       shop: null,
+      anteBossId,
+      encounteredBossIds: nextEncountered,
+      bossJustRevealed: isFinalExam,
+      disabledScholarId: nextDisabledScholar,
+      lastQuestionCategory: deal.question?.category ?? null,
     };
 
     persistState('playing', updatedRun, true);
@@ -1079,6 +1185,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       selectedCardIds: run.selectedCardIds,
       currentQuestion: phase === 'playing' ? run.currentQuestion : null,
       combinationLevels: run.combinationLevels,
+      bossId: phase === 'playing' ? run.roundConfig.bossId : null,
       rng,
     });
 
@@ -1103,6 +1210,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         roundConfig: run.roundConfig,
         sortMode: run.sortMode,
         rngState: rng.getState(),
+        bossId: run.roundConfig.bossId,
+        excludeCategory: run.currentQuestion?.category ?? null,
       });
       const updatedRun: ActiveRunState = {
         ...run,
@@ -1199,20 +1308,42 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set({ run: updatedRun });
   },
 
+  acknowledgeBossEncounter: () => {
+    const { run, phase } = get();
+    if (!run || !run.bossJustRevealed) return;
+    const updatedRun: ActiveRunState = {
+      ...run,
+      bossJustRevealed: false,
+    };
+    persistState(phase, updatedRun, true);
+    set({ run: updatedRun });
+  },
+
   expireQuestionTimer: () => {
     const { run, phase, stats } = get();
-    if (!run || phase !== 'playing' || !run.entityAwakened || !run.currentQuestion) {
+    const isBossClock = run?.roundConfig.bossId === 'the_clock';
+    if (
+      !run ||
+      phase !== 'playing' ||
+      (!run.entityAwakened && !isBossClock) ||
+      !run.currentQuestion
+    ) {
       return;
     }
 
-    const timerSeconds = getEntityTimerSeconds(run.corruptionLevel ?? 0);
+    const entityTimer = run.entityAwakened
+      ? getEntityTimerSeconds(run.corruptionLevel ?? 0)
+      : 999;
+    const bossTimer = isBossClock ? 20 : 999;
+    const timerSeconds = Math.min(entityTimer, bossTimer);
     const result = createTimeoutScoringResult(
       run.currentQuestion,
       timerSeconds
     );
     audioEngine.playIncorrect();
 
-    const nextHands = Math.max(0, run.handsRemaining - 1);
+    const penalty = run.roundConfig.bossId === 'the_professor' ? 2 : 1;
+    const nextHands = Math.max(0, run.handsRemaining - penalty);
     const updatedScholars = run.scholars.map((s) =>
       s.condition === 'streak_scaling' ? { ...s, storedValue: 1 } : s
     );

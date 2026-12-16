@@ -59,6 +59,9 @@ export function App() {
   const acknowledgeEntityAwakening = useGameStore(
     (s) => s.acknowledgeEntityAwakening
   );
+  const acknowledgeBossEncounter = useGameStore(
+    (s) => s.acknowledgeBossEncounter
+  );
   const expireQuestionTimer = useGameStore((s) => s.expireQuestionTimer);
   const updateSettings = useGameStore((s) => s.updateSettings);
   const dismissUnlock = useGameStore((s) => s.dismissUnlock);
@@ -212,6 +215,7 @@ export function App() {
               onMoveScholar={moveScholar}
               onRecordTabSwitch={recordTabSwitch}
               onAcknowledgeEntity={acknowledgeEntityAwakening}
+              onAcknowledgeBoss={acknowledgeBossEncounter}
               onExpireQuestionTimer={expireQuestionTimer}
               onToggleMute={handleToggleMute}
               onOpenSettings={handleOpenSettings}

@@ -254,7 +254,11 @@ export function ScoringFeedbackOverlay({
             {result.bestCombination && (
               <span className="flex items-center gap-1.5 rounded-[3px] border border-[#F5C451]/60 bg-[#292039] px-2.5 py-0.5 font-pixel text-xs font-bold uppercase text-[#F5C451]">
                 <Sparkles className="h-3.5 w-3.5 text-[#9B6DFF]" />
-                {result.bestCombination.name} ({result.bestCombination.multiplier}×)
+                {result.isSynergyCombo &&
+                result.bestTriviaCombination &&
+                result.bestPokerCombination
+                  ? `${result.bestTriviaCombination.name} (${result.bestTriviaCombination.multiplier}×) × ${result.bestPokerCombination.name} (${result.bestPokerCombination.multiplier}×) = ${result.baseMultiplier}×`
+                  : `${result.bestCombination.name} (${result.baseMultiplier}×)`}
               </span>
             )}
           </div>

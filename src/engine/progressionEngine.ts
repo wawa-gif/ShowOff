@@ -21,7 +21,11 @@ interface BalanceAnteEntry {
 const ANTES = balance.antes as BalanceAnteEntry[];
 export const MAX_STANDARD_ANTE = ANTES.length;
 
-export function getRoundConfig(ante: number, roundIndex: number): RoundConfig {
+export function getRoundConfig(
+  ante: number,
+  roundIndex: number,
+  bossId: string | null = null
+): RoundConfig {
   const clampedIdx = Math.max(0, Math.min(2, roundIndex));
   const entry = ANTES.find((a) => a.ante === ante);
 
@@ -35,7 +39,7 @@ export function getRoundConfig(ante: number, roundIndex: number): RoundConfig {
       targetScore: r.targetScore,
       baseReward: r.baseReward,
       difficultyWeights: { ...r.difficultyWeights },
-      bossId: null,
+      bossId: r.roundType === 'final_exam' ? bossId : null,
     };
   }
 
@@ -53,7 +57,7 @@ export function getRoundConfig(ante: number, roundIndex: number): RoundConfig {
     targetScore: Math.round((baseRound.targetScore * scaleFactor) / 100) * 100,
     baseReward: baseRound.baseReward + extraAntes * 2,
     difficultyWeights: { ...baseRound.difficultyWeights },
-    bossId: null,
+    bossId: baseRound.roundType === 'final_exam' ? bossId : null,
   };
 }
 

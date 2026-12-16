@@ -3,7 +3,7 @@
     "id": "standard",
     "name": "Standard Deck",
     "tagline": "Balanced studio issue",
-    "description": "A well-rounded 84-card archive containing balanced English letter frequencies and a full set of digits across all four suits.",
+    "description": "A complete 144-card studio archive where every letter (A–Z) and digit (0–9) appears across all four suits (♥ ♦ ♣ ♠).",
     "badgeColor": "#f5b935",
     "unlockedByDefault": true
   },
@@ -11,7 +11,7 @@
     "id": "alphabet",
     "name": "Alphabet Deck",
     "tagline": "Letter-rich lexicon",
-    "description": "Packed with extra vowels, high-frequency consonants, and bonus high-value letters for consistent Flush and Double Letter setups.",
+    "description": "A 180-card deck featuring every character in all four suits plus an extra full 4-suit set of core vowels and frequent consonants (A, E, I, O, U, R, S, T, N).",
     "badgeColor": "#22d3ee",
     "unlockedByDefault": true
   },
@@ -19,7 +19,7 @@
     "id": "numerical",
     "name": "Numerical Deck",
     "tagline": "Precision digits",
-    "description": "Reinforced with double the number cards (0-9) at +2 bonus card points each, paired with core letters for dates, constants, and math.",
+    "description": "A 184-card deck packing every A–Z letter in all 4 suits alongside double 4-suit digit sets (0–9) worth +2 bonus card points each.",
     "badgeColor": "#f43f5e",
     "unlockedByDefault": true
   },

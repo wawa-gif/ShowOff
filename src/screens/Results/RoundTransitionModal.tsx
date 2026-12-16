@@ -1,5 +1,7 @@
-import { ArrowRight, DollarSign, Store, Trophy } from 'lucide-react';
+import { ArrowRight, DollarSign, ShieldAlert, Store, Trophy } from 'lucide-react';
 import { Modal } from '@/components/common/Modal';
+import { getBossById } from '@/engine/bossEngine';
+import { getNextRoundPosition, getRoundConfig } from '@/engine/progressionEngine';
 import type { ActiveRunState } from '@/types/game';
 
 interface RoundTransitionModalProps {
@@ -16,6 +18,12 @@ export function RoundTransitionModal({
   onNextRound,
 }: RoundTransitionModalProps) {
   const reward = run.lastRewardBreakdown;
+  const nextPos = getNextRoundPosition(run.ante, run.roundIndex);
+  const nextRoundCfg = getRoundConfig(nextPos.ante, nextPos.roundIndex);
+  const nextBoss =
+    nextRoundCfg.roundType === 'final_exam'
+      ? getBossById(run.anteBossId)
+      : null;
 
   return (
     <Modal
@@ -75,6 +83,18 @@ export function RoundTransitionModal({
         <p className="text-center font-mono-num text-xs text-[#B8AED1]">
           Visit the Broadcast Store to hire Scholars, buy Items, and upgrade your deck.
         </p>
+
+        {nextBoss && (
+          <div className="flex items-start gap-2 rounded-[4px] border border-[#EF6461]/70 bg-[#2A1019] px-3 py-2 text-xs">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#EF6461]" />
+            <div>
+              <div className="font-pixel font-bold uppercase text-[#F5C451]">
+                Next Exam Boss: {nextBoss.name}
+              </div>
+              <p className="text-[#FEE2E2]/90">{nextBoss.description}</p>
+            </div>
+          </div>
+        )}
 
         <div className="space-y-2">
           <button

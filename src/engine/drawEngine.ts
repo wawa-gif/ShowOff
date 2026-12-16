@@ -1,6 +1,7 @@
 import type {
   AnswerCard,
   Difficulty,
+  TriviaCategory,
   TriviaQuestion,
 } from '@/types/game';
 import {
@@ -29,7 +30,8 @@ function getCardTokens(card: AnswerCard): string[] {
  */
 export function canConstructTarget(
   cards: readonly AnswerCard[],
-  normalizedTarget: string
+  normalizedTarget: string,
+  disableWildcards = false
 ): boolean {
   if (!normalizedTarget) return false;
   if (cards.length === 0) return false;
@@ -39,6 +41,7 @@ export function canConstructTarget(
   // Group cards by token to dramatically prune duplicate search branches
   const tokenCounts = new Map<string, number>();
   for (const card of cards) {
+    if (disableWildcards && card.kind === 'wildcard') continue;
     for (const token of getCardTokens(card)) {
       tokenCounts.set(token, (tokenCounts.get(token) ?? 0) + 1);
     }
@@ -78,10 +81,13 @@ export function canConstructTarget(
 
 export function canConstructAnyValidAnswer(
   cards: readonly AnswerCard[],
-  question: TriviaQuestion
+  question: TriviaQuestion,
+  disableWildcards = false
 ): boolean {
   const targets = getAllValidNormalizedAnswers(question);
-  return targets.some((target) => canConstructTarget(cards, target));
+  return targets.some((target) =>
+    canConstructTarget(cards, target, disableWildcards)
+  );
 }
 
 export interface SubsetMatchResult {
@@ -98,7 +104,8 @@ export interface SubsetMatchResult {
 export function findConstructibleSubset(
   pool: readonly AnswerCard[],
   normalizedTarget: string,
-  rng: SeededRNG
+  rng: SeededRNG,
+  disableWildcards = false
 ): SubsetMatchResult {
   const candidates = rng.shuffle(pool);
   const usedIndices = new Set<number>();
@@ -124,8 +131,8 @@ export function findConstructibleSubset(
       }
     }
 
-    // 2. Fallback to wildcard in pool if no exact token matches
-    if (chosenIdx === -1) {
+    // 2. Fallback to wildcard in pool if no exact token matches (unless disabled by boss)
+    if (chosenIdx === -1 && !disableWildcards) {
       for (let i = 0; i < candidates.length; i++) {
         if (usedIndices.has(i)) continue;
         if (candidates[i].kind === 'wildcard') {
@@ -193,19 +200,40 @@ function drawFromPiles(
   return { drawn, drawPile: activeDraw, discardPile: activeDiscard };
 }
 
+export interface QuestionSelectionOptions {
+  numericalOnly?: boolean;
+  excludeCategory?: TriviaCategory | null;
+  disableWildcards?: boolean;
+}
+
 export function selectCompatibleQuestion(
   questions: readonly TriviaQuestion[],
   permanentDeck: readonly AnswerCard[],
   usedQuestionIds: readonly string[],
   difficultyWeights: Record<Difficulty, number>,
   handSize: number,
-  rng: SeededRNG
+  rng: SeededRNG,
+  options: QuestionSelectionOptions = {}
 ): TriviaQuestion | null {
   if (questions.length === 0) return null;
 
+  let baseQuestions = [...questions];
+  if (options.numericalOnly) {
+    const numFiltered = baseQuestions.filter(
+      (q) => q.type === 'numerical' || q.type === 'math'
+    );
+    if (numFiltered.length > 0) baseQuestions = numFiltered;
+  }
+  if (options.excludeCategory) {
+    const catFiltered = baseQuestions.filter(
+      (q) => q.category !== options.excludeCategory
+    );
+    if (catFiltered.length > 0) baseQuestions = catFiltered;
+  }
+
   const usedSet = new Set(usedQuestionIds);
-  const unused = questions.filter((q) => !usedSet.has(q.id));
-  const pool = unused.length > 0 ? unused : [...questions];
+  const unused = baseQuestions.filter((q) => !usedSet.has(q.id));
+  const pool = unused.length > 0 ? unused : baseQuestions;
 
   // Prefer questions whose shortest valid answer fits in handSize
   const fitting = pool.filter((q) => {
@@ -216,7 +244,7 @@ export function selectCompatibleQuestion(
 
   // Prefer questions constructible using the permanent deck directly
   const constructible = candidates.filter((q) =>
-    canConstructAnyValidAnswer(permanentDeck, q)
+    canConstructAnyValidAnswer(permanentDeck, q, options.disableWildcards)
   );
   const weightedPool = constructible.length > 0 ? constructible : candidates;
 
@@ -258,6 +286,7 @@ export interface DrawHandParams {
   question: TriviaQuestion;
   handSize: number;
   rng: SeededRNG;
+  disableWildcards?: boolean;
 }
 
 export interface DrawHandResult {
@@ -278,13 +307,19 @@ export function drawAnswerAwareHand({
   question,
   handSize,
   rng,
+  disableWildcards = false,
 }: DrawHandParams): DrawHandResult {
   const normalizedTarget = normalizeAnswer(question.answer);
   let activeDraw = [...drawPile];
   let activeDiscard = [...discardPile];
 
   // Step 1: Match as many required cards as possible from activeDraw
-  const pass1 = findConstructibleSubset(activeDraw, normalizedTarget, rng);
+  const pass1 = findConstructibleSubset(
+    activeDraw,
+    normalizedTarget,
+    rng,
+    disableWildcards
+  );
   const requiredCards: AnswerCard[] = [...pass1.matched];
   activeDraw = pass1.remainingPool;
   let missingChars = pass1.missingChars;
@@ -296,7 +331,8 @@ export function drawAnswerAwareHand({
     const pass2 = findConstructibleSubset(
       activeDraw,
       missingChars.join(''),
-      rng
+      rng,
+      disableWildcards
     );
     requiredCards.push(...pass2.matched);
     activeDraw = pass2.remainingPool;
@@ -347,6 +383,7 @@ export interface DiscardParams {
   question: TriviaQuestion;
   handSize: number;
   rng: SeededRNG;
+  disableWildcards?: boolean;
 }
 
 export interface DiscardResult {
@@ -369,6 +406,7 @@ export function discardAndRedraw({
   question,
   handSize,
   rng,
+  disableWildcards = false,
 }: DiscardParams): DiscardResult {
   const selectedSet = new Set(selectedCardIds);
   const keptHand = currentHand.filter((c) => !selectedSet.has(c.id));
@@ -397,11 +435,16 @@ export function discardAndRedraw({
   let recoveredWithFallback = false;
 
   // Verify constructibility; recover if the player discarded critical cards
-  if (!canConstructAnyValidAnswer(candidateHand, question)) {
+  if (!canConstructAnyValidAnswer(candidateHand, question, disableWildcards)) {
     const normalizedTarget = normalizeAnswer(question.answer);
 
     // Figure out which characters of normalizedTarget are NOT yet covered by keptHand
-    const keptMatch = findConstructibleSubset(keptHand, normalizedTarget, rng);
+    const keptMatch = findConstructibleSubset(
+      keptHand,
+      normalizedTarget,
+      rng,
+      disableWildcards
+    );
     const neededChars = keptMatch.missingChars;
 
     // Pull needed cards from activeDraw (reshuffling activeDiscard if needed)
@@ -412,7 +455,8 @@ export function discardAndRedraw({
       const pull1 = findConstructibleSubset(
         activeDraw,
         stillMissing.join(''),
-        rng
+        rng,
+        disableWildcards
       );
       recoveredCards.push(...pull1.matched);
       activeDraw = pull1.remainingPool;
@@ -425,7 +469,8 @@ export function discardAndRedraw({
       const pull2 = findConstructibleSubset(
         activeDraw,
         stillMissing.join(''),
-        rng
+        rng,
+        disableWildcards
       );
       recoveredCards.push(...pull2.matched);
       activeDraw = pull2.remainingPool;

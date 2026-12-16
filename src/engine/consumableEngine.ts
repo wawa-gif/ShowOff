@@ -24,6 +24,7 @@ export interface ConsumableExecutionContext {
   selectedCardIds: readonly string[];
   currentQuestion: TriviaQuestion | null;
   combinationLevels: Partial<Record<CombinationType, number>>;
+  bossId?: string | null;
   rng: SeededRNG;
 }
 
@@ -93,6 +94,14 @@ export function applyConsumableEffect(
 
   switch (ctx.consumable.effectType) {
     case 'reveal_hint': {
+      if (ctx.bossId === 'the_examiner') {
+        return {
+          ...basePassThrough,
+          ok: false,
+          message:
+            'Blocked by The Examiner: hints cannot be used during this Final Exam.',
+        };
+      }
       if (!ctx.currentQuestion) {
         return {
           ...basePassThrough,
@@ -113,6 +122,14 @@ export function applyConsumableEffect(
     }
 
     case 'reveal_letter': {
+      if (ctx.bossId === 'the_examiner') {
+        return {
+          ...basePassThrough,
+          ok: false,
+          message:
+            'Blocked by The Examiner: clues cannot be used during this Final Exam.',
+        };
+      }
       if (!ctx.currentQuestion) {
         return {
           ...basePassThrough,

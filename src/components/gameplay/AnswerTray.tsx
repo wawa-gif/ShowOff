@@ -3,11 +3,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { memo, useState } from 'react';
 import { AnswerCardView } from '@/components/cards/AnswerCardView';
 import {
+  BossDealerBackdrop,
   BossDealerBanner,
   BossPlaymatWrap,
 } from '@/components/gameplay/BossPlaymatDealer';
 import {
   DealerEntity,
+  ProctorDealerBackdrop,
   SymbiotePlaymatWrap,
 } from '@/components/gameplay/DealerEntity';
 import { constructAnswerString } from '@/engine/answerValidator';
@@ -69,37 +71,49 @@ export const AnswerTray = memo(function AnswerTray({
   const bossTheme = activeBoss ? getBossVisualTheme(activeBoss.id) : null;
 
   const hasEntityOrBoss = Boolean(entityAwakened || activeBoss);
-  const proctorUrgent = entitySecondsLeft <= 10 || corruptionLevel >= 4;
 
   return (
     <div
-      data-tour="answer-mat"
-      className={`${playmat.railClass} relative flex flex-col rounded-[10px] p-2 sm:p-2.5 ${
-        hasEntityOrBoss ? 'mt-[96px] sm:mt-[122px]' : ''
-      } ${
-        entityAwakened
-          ? reducedMotion
-            ? proctorUrgent
-              ? 'ring-2 ring-[#EF4444]/90 shadow-[0_0_28px_rgba(220,38,38,0.55)]'
-              : 'ring-2 ring-[#904878]/90 shadow-[0_0_26px_rgba(104,44,104,0.55)]'
-            : 'symbiote-mat-ring ring-2 ring-[#904878]/90'
-          : ''
+      className={`relative ${
+        hasEntityOrBoss ? 'mt-[128px] sm:mt-[164px] lg:mt-[182px]' : ''
       }`}
     >
+      {/* Layer 0: Dealer looming behind the casino playmat rail */}
       {entityAwakened ? (
-        <SymbiotePlaymatWrap
+        <ProctorDealerBackdrop
           isUrgent={entitySecondsLeft <= 10}
           corruptionLevel={corruptionLevel}
           reducedMotion={reducedMotion}
         />
       ) : (
         activeBoss && (
-          <BossPlaymatWrap
+          <BossDealerBackdrop
             bossId={activeBoss.id}
             reducedMotion={reducedMotion}
           />
         )
       )}
+
+      {/* Layer 10: Casino Playmat sitting in front of the dealer */}
+      <div
+        data-tour="answer-mat"
+        className={`${playmat.railClass} relative z-10 flex flex-col rounded-[10px] p-2 sm:p-2.5 ${
+          entityAwakened
+            ? reducedMotion
+              ? 'ring-2 ring-[#EF4444]/85 shadow-[0_0_28px_rgba(220,38,38,0.55)]'
+              : 'symbiote-mat-ring ring-2 ring-[#EF4444]/85'
+            : ''
+        }`}
+      >
+        {entityAwakened ? (
+          <SymbiotePlaymatWrap
+            isUrgent={entitySecondsLeft <= 10}
+            corruptionLevel={corruptionLevel}
+            reducedMotion={reducedMotion}
+          />
+        ) : (
+          activeBoss && <BossPlaymatWrap bossId={activeBoss.id} />
+        )}
       {/* Brass corner rivets */}
       <span
         aria-hidden="true"
@@ -200,7 +214,7 @@ export const AnswerTray = memo(function AnswerTray({
       {/* Equipped Casino Baize Felt */}
       <div
         className={`${playmat.feltClass} relative flex min-h-[96px] sm:min-h-[108px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[6px] px-3 ${
-          hasEntityOrBoss ? 'pt-8 sm:pt-10 pb-2.5' : 'py-2'
+          hasEntityOrBoss ? 'pt-3 pb-2.5' : 'py-2'
         }`}
       >
         {/* Subtle Gold-Leaf Casino Arc & Markings */}
@@ -372,6 +386,7 @@ export const AnswerTray = memo(function AnswerTray({
             </AnimatePresence>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

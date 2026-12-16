@@ -31,18 +31,55 @@ function getCornerBadgeInfo(bossId: string): {
   }
 }
 
-interface BossPlaymatWrapProps {
+interface BossDealerBackdropProps {
   bossId: string;
   reducedMotion?: boolean;
 }
 
-export const BossPlaymatWrap = memo(function BossPlaymatWrap({
+/**
+ * Renders the enlarged front-facing Boss dealer standing *behind* the casino playmat (z-0),
+ * so the z-10 mahogany rail and felt sit in front of its lower torso like a table dealer.
+ */
+export const BossDealerBackdrop = memo(function BossDealerBackdrop({
   bossId,
   reducedMotion = false,
+}: BossDealerBackdropProps) {
+  const theme = getBossVisualTheme(bossId);
+  const spriteSrc = getBossSpriteSrc(bossId);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -top-[132px] sm:-top-[168px] lg:-top-[186px] left-1/2 z-0 flex -translate-x-1/2 select-none items-center justify-center"
+    >
+      <div
+        className="absolute h-44 w-56 sm:h-56 sm:w-72 rounded-full opacity-60 blur-xl"
+        style={{
+          background: `radial-gradient(circle, ${theme.accentHex}88 0%, rgba(10,6,18,0) 72%)`,
+        }}
+      />
+      <img
+        src={spriteSrc}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className={`pixel-sprite relative h-[192px] w-[192px] sm:h-[244px] sm:w-[244px] lg:h-[272px] lg:w-[272px] object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.96)] ${
+          reducedMotion ? '' : 'boss-sprite-float'
+        }`}
+      />
+    </div>
+  );
+});
+
+interface BossPlaymatWrapProps {
+  bossId: string;
+}
+
+export const BossPlaymatWrap = memo(function BossPlaymatWrap({
+  bossId,
 }: BossPlaymatWrapProps) {
   const theme = getBossVisualTheme(bossId);
   const corner = getCornerBadgeInfo(bossId);
-  const spriteSrc = getBossSpriteSrc(bossId);
 
   return (
     <div
@@ -54,25 +91,6 @@ export const BossPlaymatWrap = memo(function BossPlaymatWrap({
         className="absolute inset-1 rounded-[10px] border-2 opacity-65"
         style={{ borderColor: theme.accentHex }}
       />
-
-      {/* Top-Center Looming Front-Facing Pixel-Art Boss Dealer */}
-      <div className="absolute -top-[100px] sm:-top-[126px] left-1/2 -translate-x-1/2 flex items-center justify-center">
-        <div
-          className="absolute h-32 w-40 sm:h-40 sm:w-48 rounded-full opacity-60 blur-md"
-          style={{
-            background: `radial-gradient(circle, ${theme.accentHex}88 0%, rgba(10,6,18,0) 72%)`,
-          }}
-        />
-        <img
-          src={spriteSrc}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className={`pixel-sprite relative h-[144px] w-[144px] sm:h-[180px] sm:w-[180px] object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.94)] ${
-            reducedMotion ? '' : 'boss-sprite-float'
-          }`}
-        />
-      </div>
 
       {/* 4 Themed Corner Clasps Gripping the Playmat Rail */}
       {[

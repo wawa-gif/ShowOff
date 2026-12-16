@@ -1505,9 +1505,8 @@
 
 .symbiote-mat-ring {
   box-shadow:
-    0 0 28px rgba(90, 38, 94, 0.68),
-    0 0 18px rgba(220, 38, 38, 0.42),
-    inset 0 0 24px rgba(42, 21, 56, 0.55);
+    0 0 28px rgba(220, 38, 38, 0.62),
+    inset 0 0 24px rgba(153, 27, 27, 0.48);
 }
 
 /* Escalating Symbiote Corruption Effects */

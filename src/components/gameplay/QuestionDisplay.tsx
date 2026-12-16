@@ -109,7 +109,7 @@ export const QuestionDisplay = memo(function QuestionDisplay({
   return (
     <div
       data-tour="slot-question"
-      className="relative flex items-stretch gap-1.5 sm:gap-2"
+      className="relative z-20 flex items-stretch gap-1.5 sm:gap-2"
     >
       {/* Authentic Vegas Casino Slot-Machine Cabinet */}
       <div className="relative flex-1">
@@ -122,7 +122,7 @@ export const QuestionDisplay = memo(function QuestionDisplay({
         <section
           className={`vegas-slot-chassis relative h-full overflow-hidden rounded-[10px] p-2 sm:p-2.5 ${
             entityAwakened && corruptionLevel >= 1
-              ? 'ring-2 ring-[#904878]/85'
+              ? 'ring-2 ring-[#EF4444]/75'
               : ''
           }`}
         >

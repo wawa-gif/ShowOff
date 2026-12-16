@@ -95,7 +95,7 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
     <>
       <section
         aria-label="Scoring Guide Book"
-        className="broadcast-screen relative flex flex-1 min-h-[210px] flex-col overflow-hidden rounded-[6px] pl-2.5 pr-2.5 py-2.5"
+        className="broadcast-screen relative flex flex-1 min-h-[260px] flex-col overflow-hidden rounded-[6px] pl-2.5 pr-2.5 py-2.5"
         style={{
           borderLeftWidth: '4px',
           borderLeftColor: seasonTheme.accentPrimary,
@@ -180,8 +180,9 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
               </span>
             </div>
 
-            <div className="flex-1 space-y-1">
-              {filteredEntries.map((entry) => {
+            <div className="relative flex-1 min-h-[200px]">
+              <div className="guidebook-scroll max-h-[260px] lg:max-h-none lg:absolute lg:inset-0 space-y-1 overflow-y-auto overscroll-contain pr-1">
+                {filteredEntries.map((entry) => {
                 const isBest = bestCombination?.id === entry.id;
                 const isSecondary = !isBest && activeIds.has(entry.id);
                 const isPinned = pinnedComboId === entry.id;
@@ -252,6 +253,7 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
                   </button>
                 );
               })}
+              </div>
             </div>
 
             {/* Footnote Box: description + example for hovered, pinned, or best active combo */}
@@ -282,8 +284,9 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
             </div>
           </div>
         ) : (
-          <div className="flex flex-1 flex-col justify-between gap-2 text-[11px]">
-            {/* Equation */}
+          <div className="relative flex-1 min-h-[200px]">
+            <div className="guidebook-scroll max-h-[260px] lg:max-h-none lg:absolute lg:inset-0 flex flex-col justify-between gap-2 overflow-y-auto overscroll-contain pr-1 text-[11px]">
+              {/* Equation */}
             <div className="seasonal-well-cell rounded-[4px] p-2">
               <div className="flex items-center gap-1.5 font-mono-num text-[10px] font-bold uppercase text-[#F5C451]">
                 <Calculator className="h-3 w-3" />
@@ -331,6 +334,7 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
                 <span>Lucky: +{enh.lucky.bonusKnowledge} KP / +${enh.lucky.bonusCurrency}</span>
                 <span>Echo: +{enh.echo.retriggers} Retrigger</span>
               </div>
+            </div>
             </div>
           </div>
         )}

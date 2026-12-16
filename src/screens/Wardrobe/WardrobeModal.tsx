@@ -134,7 +134,7 @@ export function WardrobeModal({
 
         {/* Playmats Grid */}
         {tab === 'playmats' && (
-          <div className="grid max-h-[64vh] grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredPlaymats.map((pm) => {
               const prog = getCosmeticProgress(pm, stats);
               const equipped = settings.equippedPlaymat === pm.id;
@@ -256,7 +256,7 @@ export function WardrobeModal({
 
         {/* Card Sets Grid */}
         {tab === 'card_sets' && (
-          <div className="grid max-h-[64vh] grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredCardSets.map((cs) => {
               const prog = getCosmeticProgress(cs, stats);
               const equipped = settings.equippedCardSet === cs.id;

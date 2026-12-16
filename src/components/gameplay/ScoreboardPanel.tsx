@@ -14,6 +14,8 @@ import {
   SeasonalEmblem,
   SeasonalGarlandBar,
 } from '@/components/common/SeasonalDecor';
+import { BossSprite } from '@/components/gameplay/BossSprite';
+import { RunRoadmap } from '@/components/gameplay/RunRoadmap';
 import { ScoringGuideBook } from '@/components/gameplay/ScoringGuideBook';
 import { getBossById } from '@/engine/bossEngine';
 import {
@@ -156,6 +158,16 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
                 SEED: {run.seed}
               </span>
             </div>
+
+            {/* Compact Ante & Boss Progression Roadmap */}
+            <RunRoadmap
+              ante={run.ante}
+              roundIndex={run.roundIndex}
+              anteBossId={run.anteBossId}
+              encounteredBossIds={run.encounteredBossIds}
+              reducedMotion={settings.reducedMotion}
+              variant="compact"
+            />
           </div>
 
           {/* Target & Telemetry Group */}
@@ -365,9 +377,17 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
               </div>
             </div>
           ) : isFinalExam ? (
-            <div className="flex items-start gap-2 text-[#EF6461]">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-              <div>
+            <div className="flex items-center gap-2.5 text-[#EF6461]">
+              {activeBoss ? (
+                <BossSprite
+                  bossId={activeBoss.id}
+                  size="sm"
+                  animated={!settings.reducedMotion}
+                />
+              ) : (
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+              )}
+              <div className="min-w-0">
                 <div className="font-pixel text-xs font-bold uppercase text-[#F5C451]">
                   {activeBoss ? `Boss: ${activeBoss.name}` : 'Final Exam Broadcast'}
                 </div>
@@ -395,8 +415,16 @@ export const ScoreboardPanel = memo(function ScoreboardPanel({
                 </span>
               </div>
               {upcomingBoss && (
-                <div className="truncate font-mono-num text-[10px] text-[#F5C451]/85">
-                  Ante {run.ante} Boss: {upcomingBoss.name}
+                <div className="flex items-center gap-1.5 font-mono-num text-[10px] text-[#F5C451]/90">
+                  <BossSprite
+                    bossId={upcomingBoss.id}
+                    size="xs"
+                    animated={false}
+                    className="h-4 w-4"
+                  />
+                  <span className="truncate">
+                    Ante {run.ante} Boss: {upcomingBoss.name}
+                  </span>
                 </div>
               )}
             </div>

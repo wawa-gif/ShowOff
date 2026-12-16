@@ -1,5 +1,6 @@
-import { ShieldAlert, Skull } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { motion } from 'motion/react';
+import { BossSprite } from '@/components/gameplay/BossSprite';
 import { getBossVisualTheme } from '@/engine/bossEngine';
 import type { BossDefinition } from '@/types/game';
 
@@ -40,8 +41,15 @@ export function BossEncounterOverlay({
       >
         <div className="seasonal-trim-bar h-2 w-full" aria-hidden="true" />
         <div className="space-y-4 p-6 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 bg-[#140E24] shadow-inner" style={{ borderColor: theme.accentHex }}>
-            <Skull className="h-8 w-8" style={{ color: theme.accentHex }} />
+          <div
+            className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border-2 bg-[#140E24] shadow-[0_0_24px_rgba(0,0,0,0.65)]"
+            style={{ borderColor: theme.accentHex }}
+          >
+            <BossSprite
+              bossId={boss.id}
+              size="lg"
+              animated={!reducedMotion}
+            />
           </div>
 
           <div

@@ -18,7 +18,7 @@ const BOSS_THEMES: Record<string, BossVisualTheme> = {
     accentHex: '#EF6461',
     badgeText: 'DOUBLE PENALTY',
     subtitle: 'Department Chair of Harsh Grading',
-    flavorLabel: 'CHALKBOARD審 · 2× HAND LOSS ON MISS',
+    flavorLabel: 'CHALKBOARD EXAM · 2× HAND LOSS ON MISS',
   },
   the_librarian: {
     accentHex: '#A78BFA',

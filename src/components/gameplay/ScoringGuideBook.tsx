@@ -2,6 +2,7 @@ import { BookOpen, Calculator, Maximize2, ShieldAlert, Sparkles } from 'lucide-r
 import { memo, useMemo, useState } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { SeasonalEmblem } from '@/components/common/SeasonalDecor';
+import { BossSprite } from '@/components/gameplay/BossSprite';
 import balance from '@/data/balance.json';
 import { getAllBosses } from '@/engine/bossEngine';
 import {
@@ -449,11 +450,14 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
               <ShieldAlert className="h-3.5 w-3.5" />
               Final Exam Bosses
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#D8CEE8]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#D8CEE8]">
               {allBosses.map((b) => (
-                <div key={b.id}>
-                  <strong className="text-[#F5C451]">{b.name}:</strong>{' '}
-                  {b.description}
+                <div key={b.id} className="flex items-center gap-2">
+                  <BossSprite bossId={b.id} size="xs" animated={false} />
+                  <div className="min-w-0">
+                    <strong className="text-[#F5C451]">{b.name}:</strong>{' '}
+                    {b.description}
+                  </div>
                 </div>
               ))}
             </div>

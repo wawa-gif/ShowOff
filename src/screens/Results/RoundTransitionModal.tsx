@@ -1,5 +1,7 @@
-import { ArrowRight, DollarSign, ShieldAlert, Store, Trophy } from 'lucide-react';
+import { ArrowRight, DollarSign, Store, Trophy } from 'lucide-react';
 import { Modal } from '@/components/common/Modal';
+import { BossSprite } from '@/components/gameplay/BossSprite';
+import { RunRoadmap } from '@/components/gameplay/RunRoadmap';
 import { getBossById } from '@/engine/bossEngine';
 import { getNextRoundPosition, getRoundConfig } from '@/engine/progressionEngine';
 import type { ActiveRunState } from '@/types/game';
@@ -84,10 +86,19 @@ export function RoundTransitionModal({
           Visit the Broadcast Store to hire Scholars, buy Items, and upgrade your deck.
         </p>
 
+        <RunRoadmap
+          ante={run.ante}
+          roundIndex={run.roundIndex}
+          roundCompleted
+          anteBossId={run.anteBossId}
+          encounteredBossIds={run.encounteredBossIds}
+          variant="banner"
+        />
+
         {nextBoss && (
-          <div className="flex items-start gap-2 rounded-[4px] border border-[#EF6461]/70 bg-[#2A1019] px-3 py-2 text-xs">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#EF6461]" />
-            <div>
+          <div className="flex items-center gap-3 rounded-[4px] border border-[#EF6461]/70 bg-[#2A1019] px-3 py-2 text-xs">
+            <BossSprite bossId={nextBoss.id} size="sm" />
+            <div className="min-w-0">
               <div className="font-pixel font-bold uppercase text-[#F5C451]">
                 Next Exam Boss: {nextBoss.name}
               </div>

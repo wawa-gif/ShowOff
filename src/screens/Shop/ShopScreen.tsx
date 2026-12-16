@@ -6,7 +6,6 @@ import {
   Home,
   Layers,
   RefreshCw,
-  ShieldAlert,
   ShoppingBag,
   Sparkles,
   Store,
@@ -22,6 +21,8 @@ import {
   SeasonalGarlandBar,
 } from '@/components/common/SeasonalDecor';
 import { DeckInspectorModal } from '@/components/gameplay/DeckInspectorModal';
+import { BossSprite } from '@/components/gameplay/BossSprite';
+import { RunRoadmap } from '@/components/gameplay/RunRoadmap';
 import { UseConsumableModal } from '@/components/gameplay/UseConsumableModal';
 import balance from '@/data/balance.json';
 import { getBossById } from '@/engine/bossEngine';
@@ -141,10 +142,19 @@ export function ShopScreen({
                 (Target {nextRoundConfig.targetScore.toLocaleString()})
               </p>
               {upcomingBoss && (
-                <p className="mt-0.5 flex items-center gap-1.5 font-mono-num text-xs font-bold text-[#EF6461]">
-                  <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                  Boss Ahead: {upcomingBoss.name} — {upcomingBoss.description}
-                </p>
+                <div className="mt-1 flex items-center gap-2 rounded-[4px] border border-[#EF6461]/60 bg-[#2A1019] px-2.5 py-1.5 font-mono-num text-xs text-[#FEE2E2]">
+                  <BossSprite
+                    bossId={upcomingBoss.id}
+                    size="sm"
+                    animated={!settings.reducedMotion}
+                  />
+                  <div>
+                    <div className="font-bold text-[#F5C451]">
+                      Boss Ahead: {upcomingBoss.name}
+                    </div>
+                    <div className="text-[11px]">{upcomingBoss.description}</div>
+                  </div>
+                </div>
               )}
             </div>
           </div>
@@ -196,6 +206,19 @@ export function ShopScreen({
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
+        </div>
+
+        {/* Store Progression & Boss Roadmap Strip */}
+        <div className="border-t border-[var(--season-panel-border)] px-4 pb-3 pt-2 sm:px-5">
+          <RunRoadmap
+            ante={run.ante}
+            roundIndex={run.roundIndex}
+            roundCompleted
+            anteBossId={run.anteBossId}
+            encounteredBossIds={run.encounteredBossIds}
+            reducedMotion={settings.reducedMotion}
+            variant="banner"
+          />
         </div>
       </header>
 

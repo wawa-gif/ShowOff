@@ -95,7 +95,7 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
     <>
       <section
         aria-label="Scoring Guide Book"
-        className="broadcast-screen relative flex flex-1 min-h-[260px] flex-col overflow-hidden rounded-[6px] pl-2.5 pr-2.5 py-2.5"
+        className="broadcast-screen relative flex flex-col overflow-hidden rounded-[6px] pl-2.5 pr-2.5 py-2.5"
         style={{
           borderLeftWidth: '4px',
           borderLeftColor: seasonTheme.accentPrimary,
@@ -150,7 +150,7 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
 
         {/* Tab Body */}
         {tab === 'combos' ? (
-          <div className="flex flex-1 flex-col justify-between gap-1.5 min-h-0">
+          <div className="flex flex-col gap-1.5">
             {/* Suit/Poker vs Trivia filter + Synergy callout */}
             <div className="flex items-center justify-between gap-1">
               <div className="flex items-center gap-1">
@@ -180,8 +180,8 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
               </span>
             </div>
 
-            <div className="relative flex-1 min-h-[200px]">
-              <div className="guidebook-scroll max-h-[260px] lg:max-h-none lg:absolute lg:inset-0 space-y-1 overflow-y-auto overscroll-contain pr-1">
+            <div className="relative">
+              <div className="guidebook-scroll h-[180px] space-y-1 overflow-y-auto overscroll-contain pr-1 pb-4">
                 {filteredEntries.map((entry) => {
                 const isBest = bestCombination?.id === entry.id;
                 const isSecondary = !isBest && activeIds.has(entry.id);
@@ -254,6 +254,10 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
                 );
               })}
               </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[var(--season-screen-bottom)] to-transparent"
+              />
             </div>
 
             {/* Footnote Box: description + example for hovered, pinned, or best active combo */}
@@ -284,8 +288,8 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
             </div>
           </div>
         ) : (
-          <div className="relative flex-1 min-h-[200px]">
-            <div className="guidebook-scroll max-h-[260px] lg:max-h-none lg:absolute lg:inset-0 flex flex-col justify-between gap-2 overflow-y-auto overscroll-contain pr-1 text-[11px]">
+          <div className="relative">
+            <div className="guidebook-scroll h-[204px] space-y-2 overflow-y-auto overscroll-contain pr-1 pb-4 text-[11px]">
               {/* Equation */}
             <div className="seasonal-well-cell rounded-[4px] p-2">
               <div className="flex items-center gap-1.5 font-mono-num text-[10px] font-bold uppercase text-[#F5C451]">
@@ -336,6 +340,10 @@ export const ScoringGuideBook = memo(function ScoringGuideBook({
               </div>
             </div>
             </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-[var(--season-screen-bottom)] to-transparent"
+            />
           </div>
         )}
       </section>
